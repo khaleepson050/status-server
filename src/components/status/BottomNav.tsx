@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -6,6 +5,8 @@ import { Home, Download, Settings, Crown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { TabType } from '@/app/page';
+import { adService } from '@/lib/ad-service';
+import { usePremium } from '@/hooks/use-premium';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -13,12 +14,26 @@ interface BottomNavProps {
 }
 
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
+  const { isAdsRemoved } = usePremium();
   const navItems: { label: string; icon: any; id: TabType }[] = [
     { label: 'Home', icon: Home, id: 'home' },
     { label: 'Saved', icon: Download, id: 'saved' },
     { label: 'Premium', icon: Crown, id: 'premium' },
     { label: 'Settings', icon: Settings, id: 'settings' },
   ];
+
+  const handleTabClick = (id: TabType) => {
+    if (id === activeTab) return;
+
+    // Trigger interstitial logic on tab change
+    if (!isAdsRemoved()) {
+      adService.showInterstitial(() => {
+        onTabChange(id);
+      });
+    } else {
+      onTabChange(id);
+    }
+  };
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[94%] max-w-lg h-20 glass rounded-[2.5rem] flex items-center justify-around px-2 z-[100] shadow-xl safe-area-bottom border border-black/5">
@@ -27,7 +42,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
         return (
           <button 
             key={item.id} 
-            onClick={() => onTabChange(item.id)}
+            onClick={() => handleTabClick(item.id)}
             className="relative flex-1 flex flex-col items-center justify-center h-full active:scale-90 transition-transform outline-none"
           >
             <div className={cn(

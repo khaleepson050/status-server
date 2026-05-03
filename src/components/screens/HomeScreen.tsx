@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -7,7 +6,7 @@ import { StatusCard } from '@/components/status/StatusCard';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { X, Download, ListChecks, RefreshCcw } from 'lucide-react';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
-import { AdBanner } from '@/components/ads/AdBanner';
+import { NativeAd } from '@/components/ads/NativeAd';
 import { Button } from '@/components/ui/button';
 import { useGallery } from '@/context/GalleryContext';
 import { motion } from 'framer-motion';
@@ -63,7 +62,7 @@ export function HomeScreen() {
             className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20 mt-2"
           >
             <span className="text-xs font-bold tracking-widest pl-2">
-              {selectedIds.length} Selected
+              {selectedIds.length} selected
             </span>
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
@@ -104,52 +103,56 @@ export function HomeScreen() {
           <TabsContent value="all" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
               {allMedia.map((img, index) => (
-                <StatusCard 
-                  key={img.id} 
-                  id={img.id} 
-                  imageUrl={img.imageUrl} 
-                  imageHint={img.imageHint} 
-                  isVideo={index % 5 === 0}
-                  selectionMode={selectionMode}
-                  isSelected={selectedIds.includes(img.id)}
-                  onToggleSelect={toggleItemSelection}
-                />
+                <React.Fragment key={img.id}>
+                  <StatusCard 
+                    id={img.id} 
+                    imageUrl={img.imageUrl} 
+                    imageHint={img.imageHint} 
+                    isVideo={index % 5 === 0}
+                    selectionMode={selectionMode}
+                    isSelected={selectedIds.includes(img.id)}
+                    onToggleSelect={toggleItemSelection}
+                  />
+                  {/* Inject native ads strategically every 4 items */}
+                  {index === 3 && <NativeAd />}
+                </React.Fragment>
               ))}
-              <div className="col-span-full py-2">
-                <AdBanner />
-              </div>
             </div>
           </TabsContent>
           
           <TabsContent value="images" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {imageMedia.map((img) => (
-                <StatusCard 
-                  key={img.id} 
-                  id={img.id} 
-                  imageUrl={img.imageUrl} 
-                  imageHint={img.imageHint} 
-                  selectionMode={selectionMode}
-                  isSelected={selectedIds.includes(img.id)}
-                  onToggleSelect={toggleItemSelection}
-                />
+              {imageMedia.map((img, index) => (
+                <React.Fragment key={img.id}>
+                  <StatusCard 
+                    id={img.id} 
+                    imageUrl={img.imageUrl} 
+                    imageHint={img.imageHint} 
+                    selectionMode={selectionMode}
+                    isSelected={selectedIds.includes(img.id)}
+                    onToggleSelect={toggleItemSelection}
+                  />
+                  {index === 2 && <NativeAd />}
+                </React.Fragment>
               ))}
             </div>
           </TabsContent>
 
           <TabsContent value="videos" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {videoMedia.map((img) => (
-                <StatusCard 
-                  key={img.id} 
-                  id={img.id} 
-                  imageUrl={img.imageUrl} 
-                  imageHint={img.imageHint} 
-                  isVideo
-                  selectionMode={selectionMode}
-                  isSelected={selectedIds.includes(img.id)}
-                  onToggleSelect={toggleItemSelection}
-                />
+              {videoMedia.map((img, index) => (
+                <React.Fragment key={img.id}>
+                  <StatusCard 
+                    id={img.id} 
+                    imageUrl={img.imageUrl} 
+                    imageHint={img.imageHint} 
+                    isVideo
+                    selectionMode={selectionMode}
+                    isSelected={selectedIds.includes(img.id)}
+                    onToggleSelect={toggleItemSelection}
+                  />
+                  {index === 1 && <NativeAd />}
+                </React.Fragment>
               ))}
             </div>
           </TabsContent>

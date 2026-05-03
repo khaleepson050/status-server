@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -6,6 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { GalleryProvider } from '@/context/GalleryContext';
 import { SplashScreen } from '@/components/layout/SplashScreen';
+import { PageAdListener } from '@/components/page-ad-listener';
 import { AnimatePresence } from 'framer-motion';
 
 export default function RootLayout({
@@ -56,6 +56,7 @@ export default function RootLayout({
                 <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 
+                <PageAdListener />
                 {children}
                 
                 <Toaster />

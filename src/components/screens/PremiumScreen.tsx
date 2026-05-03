@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -9,32 +8,55 @@ import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { adService } from '@/lib/ad-service';
+import { AdOverlay } from '@/components/ads/AdOverlay';
 
 export function PremiumScreen() {
   const { isPremium, togglePremium, addAdWatch, adWatchCount, isAdsRemoved } = usePremium();
   const { toast } = useToast();
-  const [loadingType, setLoadingType] = useState<string | null>(null);
+  const [loadingType, setLoadingType] = useState<'7h' | '24h' | 'Monthly' | 'Yearly' | null>(null);
+  const [adOverlay, setAdOverlay] = useState<{ type: 'interstitial' | 'rewarded' | 'appOpen', isOpen: boolean, rewardType?: '7h' | '24h' } | null>(null);
 
   const handleWatchAd = (type: '7h' | '24h') => {
     setLoadingType(type);
-    setTimeout(() => {
-      const granted = addAdWatch(type);
-      setLoadingType(null);
+    
+    // Call professional ad service
+    adService.showRewarded(
+      () => {
+        // Success
+        setAdOverlay({ type: 'rewarded', isOpen: true, rewardType: type });
+        setLoadingType(null);
+      },
+      () => {
+        // Fail
+        setLoadingType(null);
+        toast({
+          variant: "destructive",
+          title: "Ad failed",
+          description: "Could not connect to ad network. Try again later.",
+        });
+      }
+    );
+  };
+
+  const onAdRewardGranted = () => {
+    if (adOverlay?.rewardType) {
+      const granted = addAdWatch(adOverlay.rewardType);
       if (granted) {
         toast({
           title: "Reward activated",
-          description: `Ads removed for the next ${type}.`,
+          description: `Ads removed for the next ${adOverlay.rewardType}.`,
         });
       } else {
         toast({
           title: "Ad completed",
-          description: `Progress: ${adWatchCount[type] + 1}/3 videos watched.`,
+          description: `Progress tracked for the ${adOverlay.rewardType} unlock.`,
         });
       }
-    }, 2000);
+    }
   };
 
-  const handlePurchase = (plan: string) => {
+  const handlePurchase = (plan: 'Monthly' | 'Yearly') => {
     setLoadingType(plan);
     setTimeout(() => {
       togglePremium(true);
@@ -74,7 +96,7 @@ export function PremiumScreen() {
               disabled={loadingType === '7h' || isAdsRemoved()}
             >
               <PlayCircle className="w-5 h-5" />
-              {loadingType === '7h' ? "Loading..." : "Watch video"}
+              {loadingType === '7h' ? "Loading ad..." : "Watch video"}
             </Button>
           </div>
 
@@ -97,7 +119,7 @@ export function PremiumScreen() {
               disabled={loadingType === '24h' || isAdsRemoved()}
             >
               <PlayCircle className="w-5 h-5" />
-              {loadingType === '24h' ? "Loading..." : "Watch video"}
+              {loadingType === '24h' ? "Loading ad..." : "Watch video"}
             </Button>
           </div>
         </TabsContent>
@@ -140,22 +162,18 @@ export function PremiumScreen() {
               {isPremium ? "Active plan" : (loadingType === 'Yearly' ? "Processing..." : "Activate yearly")}
             </Button>
           </motion.div>
-
-          <div className="pt-4 flex flex-col gap-3">
-            {[
-              "Permanent ad removal",
-              "High fidelity resolution",
-              "Cloud backup",
-              "Priority support"
-            ].map((feature, i) => (
-              <div key={i} className="flex items-center gap-3 px-4 py-3 glass rounded-2xl border-black/5">
-                <CheckCircle2 className="w-4 h-4 text-primary" />
-                <span className="text-xs font-bold tracking-widest opacity-80">{feature}</span>
-              </div>
-            ))}
-          </div>
         </TabsContent>
       </Tabs>
+
+      {/* Full screen ad overlay */}
+      {adOverlay && (
+        <AdOverlay 
+          type={adOverlay.type} 
+          isOpen={adOverlay.isOpen} 
+          onClose={() => setAdOverlay(null)} 
+          onReward={onAdRewardGranted}
+        />
+      )}
     </div>
   );
 }
