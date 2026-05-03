@@ -1,7 +1,6 @@
-
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Bell, 
   HardDrive, 
@@ -22,18 +21,41 @@ import { AppUpdate } from '@capawesome/capacitor-app-update';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function SettingsPage() {
   const { isPremium } = usePremium();
   const { toast } = useToast();
   const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('app_theme');
+    setIsDarkMode(savedTheme === 'dark');
+  }, []);
+
+  const toggleDarkMode = (checked: boolean) => {
+    setIsDarkMode(checked);
+    const theme = checked ? 'dark' : 'light';
+    localStorage.setItem('app_theme', theme);
+    
+    if (checked) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    toast({
+      title: "Theme Updated",
+      description: `Protocol switched to ${theme} mode.`,
+    });
+  };
 
   const handleCheckUpdates = async () => {
     setIsCheckingUpdates(true);
     try {
-      // Integration with Capawesome App Update plugin
       const info = await AppUpdate.getAppUpdateInfo();
-      if (info.updateAvailability === 2) { // 2 = UPDATE_AVAILABLE
+      if (info.updateAvailability === 2) { 
         toast({
           title: "Update Available",
           description: "A new version of Status Server is available.",
@@ -66,7 +88,6 @@ export default function SettingsPage() {
         </div>
       </header>
 
-      {/* Pro Version Card */}
       {!isPremium && (
         <Link href="/premium">
           <motion.div 
@@ -88,7 +109,6 @@ export default function SettingsPage() {
       )}
 
       <div className="space-y-10">
-        {/* Behavior Group */}
         <section>
           <h3 className="text-[10px] font-bold text-primary tracking-[0.4em] mb-4 ml-2 uppercase">Core Behavior</h3>
           <div className="glass rounded-[2.5rem] overflow-hidden border border-white/5 divide-y divide-white/5">
@@ -115,12 +135,11 @@ export default function SettingsPage() {
                   <span className="text-[10px] text-muted-foreground uppercase tracking-tighter">OLED optimized interface</span>
                 </div>
               </div>
-              <Switch defaultChecked={true} disabled />
+              <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} />
             </div>
           </div>
         </section>
 
-        {/* System Group */}
         <section>
           <h3 className="text-[10px] font-bold text-accent tracking-[0.4em] mb-4 ml-2 uppercase">System Matrix</h3>
           <div className="glass rounded-[2.5rem] overflow-hidden border border-white/5 divide-y divide-white/5">
@@ -155,7 +174,6 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* App Info Group */}
         <section>
           <h3 className="text-[10px] font-bold text-muted-foreground tracking-[0.4em] mb-4 ml-2 uppercase">Deployment Info</h3>
           <div className="glass rounded-[2.5rem] overflow-hidden border border-white/5 divide-y divide-white/5">

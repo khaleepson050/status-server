@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -17,9 +16,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [showSplash, setShowSplash] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Prevent scrolling during splash screen
   useEffect(() => {
+    // Load theme from localStorage
+    const savedTheme = localStorage.getItem('app_theme');
+    const darkModeEnabled = savedTheme === 'dark';
+    setIsDarkMode(darkModeEnabled);
+    
+    if (darkModeEnabled) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
     if (showSplash) {
       document.body.style.overflow = 'hidden';
     } else {
@@ -39,10 +49,13 @@ export default function RootLayout({
         <GalleryProvider>
           <AnimatePresence mode="wait">
             {showSplash ? (
-              <SplashScreen key="splash" onFinish={() => setShowSplash(false)} />
+              <SplashScreen 
+                key="splash" 
+                onFinish={() => setShowSplash(false)} 
+                isDark={isDarkMode}
+              />
             ) : (
               <div key="main-content" className="min-h-screen bg-background relative flex flex-col overflow-hidden text-foreground">
-                {/* Background Ambient Glow (Lightened) */}
                 <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 

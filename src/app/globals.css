@@ -4,38 +4,46 @@
 
 @layer base {
   :root {
-    /* Pure White Background */
     --background: 0 0% 100%;
-    /* Deep Obsidian for Text #0B0E11 */
     --foreground: 210 21% 6%;
-    
-    /* Light Grey for Cards */
     --card: 0 0% 98%;
     --card-foreground: 210 21% 6%;
-    
     --popover: 0 0% 100%;
     --popover-foreground: 210 21% 6%;
-    
-    /* Electric Neon Green #00CC52 (Slightly darker for better contrast on white) */
     --primary: 144 100% 40%;
     --primary-foreground: 0 0% 100%;
-    
     --secondary: 210 20% 96%;
     --secondary-foreground: 210 21% 6%;
-    
     --muted: 210 20% 96%;
     --muted-foreground: 210 10% 40%;
-    
     --accent: 144 100% 40%;
     --accent-foreground: 0 0% 100%;
-    
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    
     --border: 210 15% 90%;
     --input: 210 15% 90%;
     --ring: 144 100% 40%;
     --radius: 1.5rem;
+  }
+
+  .dark {
+    --background: 210 21% 6%;
+    --foreground: 0 0% 98%;
+    --card: 210 21% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 210 21% 6%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 144 100% 50%;
+    --primary-foreground: 210 21% 6%;
+    --secondary: 210 21% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 210 21% 15%;
+    --muted-foreground: 210 10% 60%;
+    --accent: 144 100% 50%;
+    --accent-foreground: 210 21% 6%;
+    --border: 210 21% 20%;
+    --input: 210 21% 20%;
+    --ring: 144 100% 50%;
   }
 }
 
@@ -52,17 +60,14 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/70 backdrop-blur-2xl border border-black/5 shadow-lg;
+    @apply bg-white/10 backdrop-blur-2xl border border-white/5 shadow-lg;
   }
-  /* Glassmorphism: Light with subtle shadow */
   .glass-card {
-    background-color: rgba(255, 255, 255, 0.8);
-    @apply backdrop-blur-lg border border-black/5 shadow-md rounded-3xl;
+    @apply backdrop-blur-lg border border-black/5 dark:border-white/5 shadow-md rounded-3xl bg-card/80;
   }
   .glass-button {
-    @apply bg-black/5 hover:bg-black/10 backdrop-blur-md border border-black/5 transition-all active:scale-90;
+    @apply bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md border border-black/5 transition-all active:scale-90;
   }
-  /* Neon Shadow Glow */
   .neon-glow {
     box-shadow: 0 0 15px hsla(var(--primary) / 0.2);
   }

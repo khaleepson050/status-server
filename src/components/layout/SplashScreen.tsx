@@ -1,11 +1,10 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
 
-export function SplashScreen({ onFinish }: { onFinish: () => void }) {
+export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDark?: boolean }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -34,7 +33,9 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
       transition={{ duration: 0.8, ease: "easeInOut" }}
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden"
       style={{
-        background: 'radial-gradient(circle at center, #F3F4F6 0%, #FFFFFF 100%)'
+        background: isDark 
+          ? 'radial-gradient(circle at center, #1F2937 0%, #0B0E11 100%)' 
+          : 'radial-gradient(circle at center, #F3F4F6 0%, #FFFFFF 100%)'
       }}
     >
       {/* Centered Logo with Pulse */}
@@ -68,7 +69,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
           <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">System Initializing</span>
           <span className="text-[10px] font-mono text-primary">{Math.round(progress)}%</span>
         </div>
-        <div className="h-1 w-full bg-black/5 rounded-full overflow-hidden border border-black/5">
+        <div className={`h-1 w-full rounded-full overflow-hidden border ${isDark ? 'bg-white/5 border-white/5' : 'bg-black/5 border-black/5'}`}>
           <motion.div 
             className="h-full bg-primary shadow-[0_0_10px_rgba(0,204,82,0.3)]"
             style={{ width: `${progress}%` }}
@@ -83,7 +84,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 0.4, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="text-[8px] font-light uppercase tracking-[0.6em] text-foreground"
+          className={`text-[8px] font-light uppercase tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
         >
           Powered by AI Technology
         </motion.p>
