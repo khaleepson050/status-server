@@ -1,16 +1,32 @@
-
 "use client"
 
 import React from 'react';
-import { Crown, Zap } from 'lucide-react';
+import { Crown, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/Logo';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useToast } from '@/hooks/use-toast';
 
 interface HeaderProps {
   onLogoClick?: () => void;
 }
 
 export function Header({ onLogoClick }: HeaderProps) {
+  const { toast } = useToast();
+
+  const handleLinkClick = (name: string) => {
+    toast({
+      title: name,
+      description: `Protocol: Redirecting to ${name} page...`,
+    });
+  };
+
   return (
     <header className="sticky top-4 left-0 right-0 z-50 px-6 py-4 glass backdrop-blur-xl border-b border-black/5 mb-6 mx-4 rounded-[2.5rem]">
       <div className="max-w-4xl mx-auto flex justify-between items-center">
@@ -34,9 +50,51 @@ export function Header({ onLogoClick }: HeaderProps) {
             <Crown className="w-5 h-5 text-primary fill-primary group-hover:scale-110 transition-transform" />
             <div className="absolute inset-0 bg-primary/20 animate-ping rounded-full" />
           </Button>
-          <div className="w-10 h-10 glass rounded-full flex items-center justify-center text-accent border-accent/20">
-            <Zap className="w-5 h-5 fill-current animate-pulse" />
-          </div>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="w-10 h-10 glass rounded-full flex items-center justify-center text-accent border-accent/20 outline-none"
+              >
+                <MoreVertical className="w-5 h-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 glass-card border-black/5 rounded-2xl p-2 mt-2">
+              <DropdownMenuItem 
+                onClick={() => handleLinkClick("About us")}
+                className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
+              >
+                About us
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={() => handleLinkClick("Rate us")}
+                className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
+              >
+                Rate us
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={() => handleLinkClick("Help center")}
+                className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
+              >
+                Help center
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-black/5 my-1" />
+              <DropdownMenuItem 
+                onClick={() => handleLinkClick("Privacy policy")}
+                className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
+              >
+                Privacy policy
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={() => handleLinkClick("Terms of conditions")}
+                className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
+              >
+                Terms of conditions
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
