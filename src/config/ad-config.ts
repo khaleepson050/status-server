@@ -14,8 +14,8 @@ export const AD_CONFIG = {
     BANNER: "banner_unit_345"
   },
   SETTINGS: {
-    INTERSTITIAL_INTERVAL: 3, // Show every 3 significant actions
-    APP_OPEN_COOLDOWN: 300000, // 5 minutes between app open ads
+    INTERSTITIAL_INTERVAL: 2, // An rage shi zuwa 2 domin tallan ya rika fitowa sosai (High revenue)
+    APP_OPEN_COOLDOWN: 120000, // Mintoci 2 tsakanin app open ads don kiyaye income
     ADS_ENABLED: true
   }
 };

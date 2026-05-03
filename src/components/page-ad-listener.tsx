@@ -13,19 +13,18 @@ export function PageAdListener() {
   const [adState, setAdState] = useState<{ type: 'interstitial' | 'appOpen', isOpen: boolean } | null>(null);
 
   useEffect(() => {
+    // If ads are removed (Premium or Reward active), don't trigger anything.
     if (isAdsRemoved()) return;
 
     // Trigger App Open ad on mount (cold start simulation)
     if (adService.canShowAppOpen()) {
+      // Small delay after splash to ensure smooth transition
       const timer = setTimeout(() => {
         setAdState({ type: 'appOpen', isOpen: true });
-      }, 500); // Small delay after splash
+      }, 300); 
       return () => clearTimeout(timer);
     }
   }, [isAdsRemoved]);
-
-  // Global listener for interstitial events could be added here
-  // For now, BottomNav triggers them directly for the SPA flow.
 
   return (
     <>

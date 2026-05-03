@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -9,7 +8,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const duration = 1500; // Reduced to 1.5 seconds for faster loading
+    const duration = 1000; // An rage lokaci zuwa 1s (dakika daya)
     const interval = 20;
     const step = 100 / (duration / interval);
     
@@ -17,7 +16,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(timer);
-          setTimeout(onFinish, 300); // Shorter wait at the end
+          setTimeout(onFinish, 200); // Shorter wait at the end
           return 100;
         }
         return prev + step;
@@ -47,7 +46,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
             opacity: [0.8, 1, 0.8]
           }}
           transition={{ 
-            duration: 1.5, 
+            duration: 1, 
             repeat: Infinity, 
             ease: "easeInOut" 
           }}
@@ -60,7 +59,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
           className="absolute inset-0 rounded-full border border-primary/20"
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1.5, opacity: 0 }}
-          transition={{ duration: 1.5, repeat: Infinity }}
+          transition={{ duration: 1, repeat: Infinity }}
         />
       </div>
 
@@ -84,7 +83,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         <motion.p 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 0.4, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ delay: 0.2 }}
           className={`text-[8px] font-light tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
         >
           Powered by AI technology
