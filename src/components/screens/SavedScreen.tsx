@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -59,11 +58,12 @@ export function SavedScreen() {
           <span className="text-xs font-bold tracking-widest pl-2">
             {selectedIds.length} Selected
           </span>
-          <div className="flex gap-2">
+          <div className="flex gap-1">
             <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
             <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>Unmark</Button>
+            <Button size="sm" variant="ghost" className="text-[10px] font-bold text-destructive" onClick={toggleSelectMode}>Cancel</Button>
             <Button size="sm" variant="destructive" className="rounded-xl" onClick={handleBulkDelete} disabled={selectedIds.length === 0}>
-              <Trash2 className="w-4 h-4 mr-2" /> Delete
+              <Trash2 className="w-4 h-4 mr-1" /> Delete
             </Button>
           </div>
         </motion.div>

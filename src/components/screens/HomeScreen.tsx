@@ -65,11 +65,12 @@ export function HomeScreen() {
             <span className="text-xs font-bold tracking-widest pl-2">
               {selectedIds.length} Selected
             </span>
-            <div className="flex gap-2">
+            <div className="flex gap-1">
               <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
               <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>Unmark</Button>
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold text-destructive" onClick={toggleSelectMode}>Cancel</Button>
               <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                <Download className="w-4 h-4 mr-2" /> Save
+                <Download className="w-4 h-4 mr-1" /> Save
               </Button>
             </div>
           </motion.div>
@@ -114,7 +115,6 @@ export function HomeScreen() {
                     isSelected={selectedIds.includes(img.id)}
                     onToggleSelect={toggleItemSelection}
                   />
-                  {/* Native ad placement: 1 per 8 items */}
                   {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
                 </React.Fragment>
               ))}
