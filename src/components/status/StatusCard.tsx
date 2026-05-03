@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -55,11 +56,13 @@ export function StatusCard({
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    adService.recordAction();
     
+    // Only trigger ad logic for actual positive action (Download)
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
+    } else {
+      adService.recordAction();
     }
     
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
@@ -67,11 +70,12 @@ export function StatusCard({
 
   const handleQuickSave = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    adService.recordAction();
     
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
+    } else {
+      adService.recordAction();
     }
     
     await saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
@@ -79,11 +83,13 @@ export function StatusCard({
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    adService.recordAction(); // Still record action to reset idle timer
     await deleteMedia(id);
   };
 
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
+    adService.recordAction();
     toast({
       title: "Shared",
       description: "Opening share options...",

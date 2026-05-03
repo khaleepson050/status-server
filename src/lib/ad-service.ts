@@ -10,7 +10,7 @@ import { StorageService } from './storage-service';
  */
 class AdService {
   private static instance: AdService;
-  private lastInterstitialTime: number = 0;
+  private lastInterstitialTime: number = Date.now(); // Initialize to now to prevent immediate ad on start
   private lastAppOpenTime: number = 0;
   private lastActionTime: number = Date.now();
   private isInitialized: boolean = false;
@@ -31,7 +31,7 @@ class AdService {
     const isPremium = await this.checkPremium();
     if (isPremium) return;
     this.isInitialized = true;
-    console.log('Ad Engine: Protocols initialized.');
+    console.log('Ad Engine: Protocols initialized. Cooldowns active.');
   }
 
   private async checkPremium(): Promise<boolean> {
@@ -42,10 +42,11 @@ class AdService {
 
   /**
    * Resets the 5-minute idle timer. Call this on Save, Back, or Bulk actions.
+   * This ensures the app knows the user is active.
    */
   public recordAction(): void {
     this.lastActionTime = Date.now();
-    console.log('Ad Engine: User action recorded. Timer reset.');
+    console.log('Ad Engine: User activity recorded. Idle timer reset.');
   }
 
   /**
@@ -58,7 +59,7 @@ class AdService {
 
   /**
    * Logic for manual triggers (Save or Back).
-   * Returns true if enough time has passed since the last ad.
+   * Returns true ONLY if enough time has passed since the last full-screen ad.
    */
   public async shouldShowInterstitial(): Promise<boolean> {
     const isPremium = await this.checkPremium();
@@ -67,20 +68,28 @@ class AdService {
     const now = Date.now();
     const cooldown = AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
 
-    // Show if cooldown passed since LAST AD
-    if (now - this.lastInterstitialTime > cooldown) {
+    // Strict 5-minute cooldown check since LAST FULL-SCREEN AD
+    if (now - this.lastInterstitialTime >= cooldown) {
       this.lastInterstitialTime = now;
       this.recordAction(); // Also reset action timer when ad shows
       return true;
     }
     
-    // Also show if user was IDLE for 5 minutes
+    return false;
+  }
+
+  /**
+   * Specifically for the idle background listener.
+   */
+  public async triggerIdleInterstitial(): Promise<boolean> {
     if (this.isIntervalAdDue()) {
-      this.lastInterstitialTime = now;
+      const isPremium = await this.checkPremium();
+      if (isPremium) return false;
+      
+      this.lastInterstitialTime = Date.now();
       this.recordAction();
       return true;
     }
-
     return false;
   }
 

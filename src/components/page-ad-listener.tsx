@@ -24,29 +24,39 @@ export function PageAdListener() {
       }
     };
 
-    // Initial check
+    // Initial check for App Open
     const startTimer = setTimeout(checkAppOpen, 1000);
 
-    // Periodic 5-minute idle check
-    const interval = setInterval(() => {
-      if (adService.isIntervalAdDue()) {
+    // Periodic 10-second check for the 5-minute idle timer
+    const interval = setInterval(async () => {
+      const shouldShowIdle = await adService.triggerIdleInterstitial();
+      if (shouldShowIdle) {
         console.log('Ad Engine: Interval ad triggered due to 5-minute inactivity.');
         setAdState({ type: 'interstitial', isOpen: true });
       }
-    }, 10000); // Check every 10 seconds
+    }, 10000); 
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         checkAppOpen();
+        adService.recordAction(); // Record action when app returns to foreground
       }
     };
 
+    const handleUserInteraction = () => {
+      adService.recordAction(); // Reset idle timer on any click/touch
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('click', handleUserInteraction);
+    document.addEventListener('scroll', handleUserInteraction);
 
     return () => {
       clearTimeout(startTimer);
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('click', handleUserInteraction);
+      document.removeEventListener('scroll', handleUserInteraction);
     };
   }, [isAdsRemoved]);
 
