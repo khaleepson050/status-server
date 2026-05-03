@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { StatusCard } from '@/components/status/StatusCard';
-import { CloudOff, BookmarkCheck, ListChecks, X, Trash2 } from 'lucide-react';
+import { CloudOff, ListChecks, X, Trash2, RefreshCcw } from 'lucide-react';
 import { useGallery } from '@/context/GalleryContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,10 +13,17 @@ export default function SavedPage() {
   const { savedMedia, deleteMultipleMedia } = useGallery();
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const toggleSelectMode = () => {
     setSelectionMode(!selectionMode);
     setSelectedIds([]);
+  };
+
+  const handleSync = async () => {
+    setIsSyncing(true);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setIsSyncing(false);
   };
 
   const toggleItemSelection = (id: string) => {
@@ -38,37 +45,17 @@ export default function SavedPage() {
     toggleSelectMode();
   };
 
-  const imageMedia = savedMedia.filter(m => !m.imageUrl.includes('video')); // Simple filter logic
+  const imageMedia = savedMedia.filter(m => !m.imageUrl.includes('video')); 
   const videoMedia = savedMedia.filter(m => m.imageUrl.includes('video')); 
 
   return (
-    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen">
-      <header className="mb-8 mt-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tighter uppercase">ARCHIVE</h1>
-          <p className="text-muted-foreground text-sm uppercase tracking-widest">Offline Vault</p>
-        </div>
-        <div className="flex gap-2">
-          {savedMedia.length > 0 && (
-            <Button 
-              size="icon" 
-              onClick={toggleSelectMode}
-              className={`glass rounded-xl transition-all ${selectionMode ? 'bg-destructive text-destructive-foreground' : 'text-primary'}`}
-            >
-              {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
-            </Button>
-          )}
-          <div className="p-3 glass rounded-2xl text-primary">
-            <BookmarkCheck className="w-6 h-6" />
-          </div>
-        </div>
-      </header>
-
+    <div className="pb-32 px-4 max-w-4xl mx-auto min-h-screen">
+      
       {selectionMode && (
         <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between mb-6 glass-card p-3 border-destructive/20"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex items-center justify-between mb-4 glass-card p-3 border-destructive/20 mt-4"
         >
           <span className="text-xs font-bold uppercase tracking-widest pl-2">
             {selectedIds.length} Selected
@@ -84,12 +71,31 @@ export default function SavedPage() {
       )}
 
       {savedMedia.length > 0 ? (
-        <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6 h-12 p-1 glass rounded-2xl border-white/5">
-            <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">ALL</TabsTrigger>
-            <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">IMAGES</TabsTrigger>
-            <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">VIDEOS</TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="all" className="w-full mt-4">
+          <div className="flex items-center gap-2 mb-6">
+            <TabsList className="flex-1 grid grid-cols-3 h-12 p-1 glass rounded-2xl border-white/5">
+              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">ALL</TabsTrigger>
+              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">IMAGES</TabsTrigger>
+              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">VIDEOS</TabsTrigger>
+            </TabsList>
+
+            <div className="flex gap-1.5 h-12">
+              <Button 
+                size="icon" 
+                onClick={toggleSelectMode}
+                className={`h-full w-12 glass rounded-2xl transition-all border-white/5 ${selectionMode ? 'bg-destructive text-destructive-foreground border-destructive/50' : 'text-primary'}`}
+              >
+                {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
+              </Button>
+              <Button 
+                size="icon" 
+                onClick={handleSync}
+                className="h-full w-12 glass rounded-2xl text-accent border-white/5"
+              >
+                <RefreshCcw className={`w-5 h-5 ${isSyncing ? 'animate-spin' : ''}`} />
+              </Button>
+            </div>
+          </div>
 
           <TabsContent value="all" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4">
