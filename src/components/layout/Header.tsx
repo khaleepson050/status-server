@@ -103,7 +103,7 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
               >
                 <span className="relative z-10 flex items-center gap-2">
                   <Zap className="w-3.5 h-3.5 fill-current" />
-                  Upgrade
+                  Go pro
                 </span>
                 <div className="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-500" />
               </Button>
