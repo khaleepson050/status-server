@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -77,17 +78,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen">
-      <header className="mb-8 mt-4 flex justify-between items-end">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tighter uppercase">SETTINGS</h1>
-          <p className="text-muted-foreground text-sm uppercase tracking-widest">System Protocols</p>
-        </div>
-        <div className="w-12 h-12 glass rounded-2xl flex items-center justify-center text-accent">
-          <Zap className="w-6 h-6 fill-current" />
-        </div>
-      </header>
-
+    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen pt-6">
       {!isPremium && (
         <Link href="/premium">
           <motion.div 

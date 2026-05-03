@@ -50,24 +50,7 @@ export default function PremiumPage() {
   };
 
   return (
-    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen flex flex-col">
-      <header className="text-center mb-8 mt-6">
-        <motion.div 
-          animate={{ scale: [1, 1.05, 1] }}
-          transition={{ repeat: Infinity, duration: 4 }}
-          className="inline-block p-4 glass rounded-[2rem] mb-4 border-primary/30"
-        >
-          <Crown className="w-10 h-10 text-primary fill-current drop-shadow-[0_0_10px_rgba(165,180,252,0.5)]" />
-        </motion.div>
-        <h1 className="text-3xl font-black tracking-tighter uppercase">Premium <span className="text-primary">Vault</span></h1>
-        {remainingTime && (
-          <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 glass rounded-full border-accent/30 animate-pulse">
-            <Clock className="w-3 h-3 text-accent" />
-            <span className="text-[10px] font-bold text-accent uppercase tracking-widest">{remainingTime}</span>
-          </div>
-        )}
-      </header>
-
+    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen flex flex-col pt-6">
       <Tabs defaultValue="rewarded" className="w-full">
         <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 glass rounded-2xl border-white/5">
           <TabsTrigger value="rewarded" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-xs tracking-widest transition-all">REWARDED</TabsTrigger>
