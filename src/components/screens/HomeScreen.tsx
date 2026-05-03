@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -8,7 +7,6 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { X, Download, ListChecks, RefreshCcw } from 'lucide-react';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import { NativeAd } from '@/components/ads/NativeAd';
-import { AdBanner } from '@/components/ads/AdBanner';
 import { Button } from '@/components/ui/button';
 import { useGallery } from '@/context/GalleryContext';
 import { motion } from 'framer-motion';
@@ -180,8 +178,8 @@ export function HomeScreen() {
               </div>
             </TabsContent>
           </Tabs>
-
-          <AdBanner className="mt-8 mb-24" />
+          
+          <div className="h-24" /> {/* Spacer instead of ad */}
         </div>
       </PullToRefresh>
 
