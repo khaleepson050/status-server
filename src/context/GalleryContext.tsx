@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -37,20 +36,37 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     
     loadSaved();
 
-    const requestPerms = async () => {
-      try {
-        if (Capacitor.isPluginAvailable('LocalNotifications')) {
+    const setupNativeServices = async () => {
+      if (Capacitor.isNativePlatform()) {
+        try {
+          // Request permissions
           await LocalNotifications.requestPermissions();
-        }
-        if (Capacitor.isPluginAvailable('Filesystem')) {
           await Filesystem.requestPermissions();
+
+          // Schedule daily reminder if not already set
+          const scheduled = await LocalNotifications.getPending();
+          const hasDailyReminder = scheduled.notifications.some(n => n.id === 101);
+
+          if (!hasDailyReminder) {
+            await LocalNotifications.schedule({
+              notifications: [
+                {
+                  title: "Duba sabbin Statuses",
+                  body: "Akwai sabbin statuses da abokanka suka dora. Shigo ka ajiye su kafin su bace!",
+                  id: 101,
+                  schedule: { on: { hour: 10, minute: 0 }, repeats: true, allowWhileIdle: true },
+                  sound: 'beep.wav',
+                }
+              ]
+            });
+          }
+        } catch (e) {
+          console.warn('Native services setup failed:', e);
         }
-      } catch (e) {
-        console.warn('Permissions request failed:', e);
       }
     };
     
-    requestPerms();
+    setupNativeServices();
   }, []);
 
   useEffect(() => {
@@ -62,30 +78,39 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       const newItems = await WhatsAppService.scanStatuses();
       if (newItems.length > 0) {
         toast({
-          title: "New statuses found",
-          description: `Detected ${newItems.length} new protocols for archiving.`,
+          title: "An ga sabbin statuses",
+          description: `An gano guda ${newItems.length} da za a iya ajiye su.`,
         });
         
-        // Mark as seen so they don't trigger notification again
         await WhatsAppService.markAsSeen(newItems.map(i => i.id));
+
+        if (Capacitor.isNativePlatform()) {
+          await LocalNotifications.schedule({
+            notifications: [
+              {
+                title: "New statuses detected",
+                body: `An gano statuses guda ${newItems.length} da kake bukatar gani.`,
+                id: Math.floor(Math.random() * 1000),
+                schedule: { at: new Date(Date.now() + 1000) }
+              }
+            ]
+          });
+        }
       } else if (Capacitor.isNativePlatform()) {
         toast({
           title: "System check",
-          description: "Archive is up to date. No new statuses detected.",
+          description: "Duk komai yana nan yadda ya kamata.",
         });
       }
     } catch (e) {
-      console.error('Scan for new statuses failed', e);
+      console.error('Scan failed', e);
     }
   }, [toast]);
 
   const saveMedia = useCallback(async (item: ImagePlaceholder) => {
     try {
       if (Capacitor.isNativePlatform()) {
-        const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
-        if (!success) {
-          console.warn('Permanent file write failed, using fallback indexing.');
-        }
+        await WhatsAppService.savePermanently(item.id, item.imageUrl);
       }
       
       setSavedMedia(prev => {
@@ -94,8 +119,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       });
       
       toast({
-        title: "Saved to gallery",
-        description: "Media is now available offline in your archive.",
+        title: "An ajiye a gallery",
+        description: "Yanzu zaka iya ganin wannan hoton koda babu internet.",
       });
     } catch (e) {
       console.error('Save failed', e);
@@ -115,16 +140,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     });
     
     toast({
-      title: "Bulk save",
-      description: `${items.length} items permanently archived.`,
+      title: "An ajiye duka",
+      description: `An ajiye hotuna guda ${items.length} a archive dinka.`,
     });
   }, [toast]);
 
   const deleteMedia = useCallback(async (id: string) => {
     setSavedMedia(prev => prev.filter(m => m.id !== id));
     toast({
-      title: "Removed",
-      description: "Media deleted from local archive.",
+      title: "An goge",
+      description: "An cire wannan daga ma'ajiyar wayar ka.",
     });
   }, [toast]);
 
@@ -132,34 +157,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     setSavedMedia(prev => prev.filter(m => !ids.includes(m.id)));
     toast({
       title: "Bulk delete",
-      description: `${ids.length} items removed from archive.`,
+      description: `An goge hotuna guda ${ids.length} daga archive.`,
     });
   }, [toast]);
-
-  useEffect(() => {
-    const monitorFolder = async () => {
-      setIsMonitoring(true);
-      const interval = setInterval(async () => {
-        const randomChance = Math.random() > 0.98; 
-        if (randomChance && Capacitor.isPluginAvailable('LocalNotifications')) {
-          await LocalNotifications.schedule({
-            notifications: [
-              {
-                title: "New status detected",
-                body: "A friend just posted a new status. Tap to archive it!",
-                id: Math.floor(Math.random() * 10000),
-                schedule: { at: new Date(Date.now() + 1000) },
-              }
-            ]
-          });
-        }
-      }, 120000);
-
-      return () => clearInterval(interval);
-    };
-
-    monitorFolder();
-  }, []);
 
   return (
     <GalleryContext.Provider value={{ 
