@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -56,15 +55,26 @@ export function StatusCard({
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    adService.recordAction();
     
-    adService.recordAction(); // Reset idle timer
-    
-    // Trigger Interstitial on download action if cooldown passed
-    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+    const shouldShow = await adService.shouldShowInterstitial();
+    if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
     }
     
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
+  };
+
+  const handleQuickSave = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    adService.recordAction();
+    
+    const shouldShow = await adService.shouldShowInterstitial();
+    if (shouldShow && !isAdsRemoved()) {
+      setShowInterstitial(true);
+    }
+    
+    await saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
   };
 
   const handleDelete = async (e: React.MouseEvent) => {
@@ -78,19 +88,6 @@ export function StatusCard({
       title: "Shared",
       description: "Opening share options...",
     });
-  };
-
-  const handleQuickSave = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    
-    adService.recordAction(); // Reset idle timer
-    
-    // Trigger Interstitial on quick save action if cooldown passed
-    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
-      setShowInterstitial(true);
-    }
-    
-    saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
   };
 
   return (

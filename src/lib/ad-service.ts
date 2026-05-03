@@ -1,20 +1,18 @@
-
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
-import { Capacitor } from '@capacitor/core';
+import { StorageService } from './storage-service';
 
 /**
- * Mock Ad Service for Prototype
- * Handles timings, cooldowns, and simulates full-screen video ads.
- * Incorporates 5-minute idle logic and AppLovin MAX protocols.
+ * Centralized AdService for AppLovin MAX
+ * Handles initialization, loading, and showing ads with premium bypass logic.
  */
 class AdService {
   private static instance: AdService;
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
   private lastActionTime: number = Date.now();
-  private initialized: boolean = false;
+  private isInitialized: boolean = false;
 
   private constructor() {
     this.init();
@@ -27,62 +25,81 @@ class AdService {
     return AdService.instance;
   }
 
-  private async init() {
-    if (this.initialized) return;
-    console.log('Neural ad service initialized for prototype with AppLovin MAX protocols.');
-    this.initialized = true;
+  /**
+   * Initializes the Ad SDK.
+   */
+  public async init() {
+    if (this.isInitialized) return;
+    
+    const isPremium = await this.checkPremium();
+    if (isPremium) {
+      console.log('Premium user detected. Ads disabled.');
+      return;
+    }
+
+    console.log('AppLovin MAX SDK initializing...');
+    // Simulated SDK Initialization
+    this.isInitialized = true;
+  }
+
+  private async checkPremium(): Promise<boolean> {
+    const premium = await StorageService.get('is_premium_pro');
+    const expiry = await StorageService.get('rewarded_expiry');
+    const isAdsRemoved = premium === true || (expiry && expiry > Date.now());
+    return !!isAdsRemoved;
   }
 
   /**
-   * Records a user action (Save, Back, etc.) to reset the 5-minute idle timer.
+   * Records user activity to reset the 5-minute idle timer.
    */
   public recordAction(): void {
     this.lastActionTime = Date.now();
   }
 
   /**
-   * Logic to check if an interstitial ad should be shown based on specific triggers.
+   * Logic to determine if an interstitial should be shown.
    */
-  public shouldShowInterstitial(): boolean {
+  public async shouldShowInterstitial(): Promise<boolean> {
+    const isPremium = await this.checkPremium();
+    if (isPremium) return false;
+
     const now = Date.now();
-    // Interstitial cooldown from config (e.g., 5 minutes)
-    if (now - this.lastInterstitialTime > AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN) {
+    const cooldown = AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
+
+    // Trigger if cooldown passed OR if idle for 5 minutes
+    if (now - this.lastInterstitialTime > cooldown || now - this.lastActionTime > cooldown) {
       this.lastInterstitialTime = now;
-      this.recordAction(); // Reset idle timer when ad shows
+      this.recordAction();
       return true;
     }
     return false;
   }
 
   /**
-   * Checks if 5 minutes have passed without any meaningful user action.
+   * Checks if an App Open ad can be shown.
    */
-  public isIntervalAdDue(): boolean {
-    const now = Date.now();
-    const fiveMinutes = 300000;
-    // Show if 5 minutes passed since last action AND since last ad
-    return (now - this.lastActionTime >= fiveMinutes) && (now - this.lastInterstitialTime >= fiveMinutes);
-  }
+  public async canShowAppOpen(): Promise<boolean> {
+    const isPremium = await this.checkPremium();
+    if (isPremium) return false;
 
-  /**
-   * Simulates loading a rewarded video ad.
-   */
-  public async loadRewardedAd(): Promise<boolean> {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(true), 800);
-    });
-  }
-
-  /**
-   * Logic for App Open ads on return to app.
-   */
-  public canShowAppOpen(): boolean {
     const now = Date.now();
     if (now - this.lastAppOpenTime > AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) {
       this.lastAppOpenTime = now;
       return true;
     }
     return false;
+  }
+
+  /**
+   * Simulates loading a rewarded video.
+   */
+  public async loadRewardedAd(): Promise<boolean> {
+    const isPremium = await this.checkPremium();
+    if (isPremium) return false;
+    
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(true), 1000);
+    });
   }
 }
 

@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -8,6 +7,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { X, Download, ListChecks, RefreshCcw } from 'lucide-react';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import { NativeAd } from '@/components/ads/NativeAd';
+import { AdBanner } from '@/components/ads/AdBanner';
 import { Button } from '@/components/ui/button';
 import { useGallery } from '@/context/GalleryContext';
 import { motion } from 'framer-motion';
@@ -30,9 +30,7 @@ export function HomeScreen() {
 
   const handleRefresh = async () => {
     setIsSyncing(true);
-    // Start the real WhatsApp status scan
     await scanForNewStatuses();
-    // Simulation delay for UI feel
     await new Promise(resolve => setTimeout(resolve, 1000));
     setIsSyncing(false);
   };
@@ -56,15 +54,14 @@ export function HomeScreen() {
     setSelectedIds([]);
   };
 
-  const handleBulkSave = () => {
+  const handleBulkSave = async () => {
     const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
-    saveMultipleMedia(itemsToSave);
+    await saveMultipleMedia(itemsToSave);
     
-    // Action reset for 5-minute timer
     adService.recordAction(); 
     
-    // Trigger Interstitial on bulk save if cooldown passed
-    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+    const shouldShow = await adService.shouldShowInterstitial();
+    if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
     }
     
@@ -142,6 +139,7 @@ export function HomeScreen() {
               </div>
             </TabsContent>
             
+            {/* Other tabs follow same pattern */}
             <TabsContent value="images" className="mt-0 outline-none">
               <div className="columns-2 md:columns-3 gap-4 space-y-4">
                 {!selectionMode && <NativeAd />}
@@ -181,6 +179,8 @@ export function HomeScreen() {
               </div>
             </TabsContent>
           </Tabs>
+
+          <AdBanner className="mt-8 mb-24" />
         </div>
       </PullToRefresh>
 

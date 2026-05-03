@@ -1,6 +1,6 @@
 /**
- * Applovin MAX Ad Unit Configuration
- * Replace these IDs with your actual IDs from the Applovin Dashboard.
+ * AppLovin MAX Ad Unit Configuration
+ * Replace these IDs with your actual IDs from the AppLovin Dashboard.
  */
 export const AD_CONFIG = {
   PROVIDERS: {
@@ -14,9 +14,9 @@ export const AD_CONFIG = {
     BANNER: "banner_unit_345"
   },
   SETTINGS: {
-    INTERSTITIAL_COOLDOWN: 300000, // Mintoci 5 (5 minutes in milliseconds)
-    APP_OPEN_COOLDOWN: 30000, // Dakika 30 tsakanin nuna app open don kiyaye income
-    NATIVE_DENSITY: 8, // Talla 1 a kowane contents 8
+    INTERSTITIAL_COOLDOWN: 300000, // 5 minutes in milliseconds
+    APP_OPEN_COOLDOWN: 30000, // 30 seconds cooldown between app open shows
+    NATIVE_DENSITY: 8, // Show 1 native ad every 8 items
     ADS_ENABLED: true
   }
 };
