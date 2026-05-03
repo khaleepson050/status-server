@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -14,7 +15,8 @@ import {
   Bell,
   Trash2,
   Cpu,
-  CheckCircle2
+  CheckCircle2,
+  Star
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { usePremium } from '@/hooks/use-premium';
@@ -23,6 +25,8 @@ import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useWakeLock } from '@/hooks/use-wake-lock';
+import { NativeMarket } from '@capacitor-community/native-market';
+import { Capacitor } from '@capacitor/core';
 
 interface SettingsScreenProps {
   onGoPremium: () => void;
@@ -145,6 +149,26 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
       title: "Sharing protocol",
       description: "Generating invitation link...",
     });
+  };
+
+  const handleRateApp = async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await NativeMarket.openStoreListing({
+          appId: 'com.statussrv.app' 
+        });
+      } catch (e) {
+        toast({
+          title: "Rating",
+          description: "Store listing not available.",
+        });
+      }
+    } else {
+      toast({
+        title: "Rating",
+        description: "Store rating available on native devices.",
+      });
+    }
   };
 
   return (
@@ -294,6 +318,22 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
                 <div>
                   <span className="font-bold text-sm block">Check for updates</span>
                   <span className="text-[10px] text-muted-foreground">Sync with latest neural firmware</span>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+
+            <div 
+              onClick={handleRateApp}
+              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
+                  <Star className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="font-bold text-sm block">Rate on store</span>
+                  <span className="text-[10px] text-muted-foreground">Support the neural network</span>
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />

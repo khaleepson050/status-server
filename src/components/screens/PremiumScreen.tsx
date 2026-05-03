@@ -1,7 +1,8 @@
+
 "use client"
 
 import React, { useState } from 'react';
-import { PlayCircle, CheckCircle2, Zap, Gift } from 'lucide-react';
+import { PlayCircle, Gift, Zap, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePremium } from '@/hooks/use-premium';
 import { useToast } from '@/hooks/use-toast';
@@ -12,7 +13,7 @@ import { adService } from '@/lib/ad-service';
 import { AdOverlay } from '@/components/ads/AdOverlay';
 
 export function PremiumScreen() {
-  const { isPremium, togglePremium, addAdWatch, adWatchCount, isAdsRemoved } = usePremium();
+  const { isPremium, purchasePremium, addAdWatch, adWatchCount, isAdsRemoved } = usePremium();
   const { toast } = useToast();
   const [loadingType, setLoadingType] = useState<'7h' | '24h' | 'Monthly' | 'Yearly' | null>(null);
   const [adOverlay, setAdOverlay] = useState<{ type: 'rewarded', isOpen: boolean, rewardType?: '7h' | '24h' } | null>(null);
@@ -35,9 +36,6 @@ export function PremiumScreen() {
     setLoadingType(null);
   };
 
-  /**
-   * Only grants reward if the AdOverlay timer completes (called from AdOverlay onReward)
-   */
   const onAdRewardGranted = () => {
     if (adOverlay?.rewardType) {
       const type = adOverlay.rewardType;
@@ -58,16 +56,25 @@ export function PremiumScreen() {
     }
   };
 
-  const handlePurchase = (plan: 'Monthly' | 'Yearly') => {
+  const handlePurchase = async (plan: 'Monthly' | 'Yearly') => {
     setLoadingType(plan);
-    setTimeout(() => {
-      togglePremium(true);
-      setLoadingType(null);
+    const productId = plan === 'Monthly' ? 'pro_monthly_subscription' : 'pro_yearly_subscription';
+    
+    const success = await purchasePremium(productId);
+    
+    if (success) {
       toast({
         title: "Protocol upgraded",
         description: `Lifetime pro status enabled via ${plan} subscription.`,
       });
-    }, 1500);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Purchase failed",
+        description: "Could not complete the transaction. Please try again.",
+      });
+    }
+    setLoadingType(null);
   };
 
   return (

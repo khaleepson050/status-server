@@ -1,10 +1,13 @@
+
 "use client"
 
 import { useState, useEffect } from 'react';
 import { StorageService } from '@/lib/storage-service';
+import { InAppPurchase } from '@capacitor-community/in-app-purchase';
+import { Capacitor } from '@capacitor/core';
 
 /**
- * Hook to manage Premium and Rewarded state using StorageService.
+ * Hook to manage Premium and Rewarded state using StorageService and In-App Purchase.
  */
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
@@ -29,6 +32,31 @@ export function usePremium() {
     const newState = state !== undefined ? state : !isPremium;
     setIsPremium(newState);
     await StorageService.set('is_premium_pro', newState);
+  };
+
+  const purchasePremium = async (productId: string) => {
+    if (!Capacitor.isNativePlatform()) {
+      // Simulation for web/dev environment
+      return new Promise((resolve) => {
+        setTimeout(async () => {
+          await togglePremium(true);
+          resolve(true);
+        }, 1500);
+      });
+    }
+
+    try {
+      // 1. In-App Purchase Logic
+      // Note: This is a placeholder for actual IAP logic
+      // await InAppPurchase.purchase({ productId });
+      
+      // For now, we simulate success on native too for prototyping
+      await togglePremium(true);
+      return true;
+    } catch (e) {
+      console.error('Purchase failed', e);
+      return false;
+    }
   };
 
   const addAdWatch = async (type: '7h' | '24h') => {
@@ -67,6 +95,7 @@ export function usePremium() {
   return { 
     isPremium, 
     togglePremium, 
+    purchasePremium,
     addAdWatch, 
     adWatchCount, 
     isAdsRemoved, 

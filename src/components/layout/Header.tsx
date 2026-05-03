@@ -1,7 +1,8 @@
+
 "use client"
 
 import React, { useState } from 'react';
-import { Crown, MoreVertical, Zap } from 'lucide-react';
+import { Crown, MoreVertical, Zap, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/Logo';
 import {
@@ -16,6 +17,8 @@ import { TabType } from '@/app/page';
 import { RateUsDialog } from '@/components/modals/RateUsDialog';
 import { usePremium } from '@/hooks/use-premium';
 import { motion } from 'framer-motion';
+import { NativeMarket } from '@capacitor-community/native-market';
+import { Capacitor } from '@capacitor/core';
 
 interface HeaderProps {
   onLogoClick?: () => void;
@@ -38,9 +41,23 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
     }
   };
 
+  const handleRateApp = async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await NativeMarket.openStoreListing({
+          appId: 'com.statussrv.app' 
+        });
+      } catch (e) {
+        setIsRateOpen(true);
+      }
+    } else {
+      setIsRateOpen(true);
+    }
+  };
+
   const handleExternalLink = (name: string) => {
     if (name === "Rate us") {
-      setIsRateOpen(true);
+      handleRateApp();
       return;
     }
     
@@ -110,10 +127,11 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
                   About us
                 </DropdownMenuItem>
                 <DropdownMenuItem 
-                  onClick={() => handleExternalLink("Rate us")}
-                  className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
+                  onClick={handleRateApp}
+                  className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer flex items-center justify-between"
                 >
                   Rate us
+                  <Star className="w-3 h-3 text-primary fill-current" />
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={() => handleLinkClick('help', "Help center")}
