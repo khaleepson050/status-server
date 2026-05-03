@@ -7,8 +7,9 @@ import { AdOverlay } from '@/components/ads/AdOverlay';
 import { usePremium } from '@/hooks/use-premium';
 
 /**
- * Global listener that handles App Open triggers on mount and visibility changes,
- * plus periodic Interstitial checks for 5-minute inactivity.
+ * Global listener that handles:
+ * 1. App Open ads on start/return.
+ * 2. 5-minute idle Interstitial ads.
  */
 export function PageAdListener() {
   const { isAdsRemoved } = usePremium();
@@ -17,27 +18,26 @@ export function PageAdListener() {
   useEffect(() => {
     if (isAdsRemoved()) return;
 
-    const triggerAppOpen = () => {
+    const checkAppOpen = () => {
       if (adService.canShowAppOpen()) {
         setAdState({ type: 'appOpen', isOpen: true });
       }
     };
 
-    // Trigger on cold start
-    const startTimer = setTimeout(triggerAppOpen, 800); 
+    // Initial check
+    const startTimer = setTimeout(checkAppOpen, 1000);
 
-    // Periodic check for inactivity-based Interstitial (5 minutes without action)
+    // Periodic 5-minute idle check
     const interval = setInterval(() => {
       if (adService.isIntervalAdDue()) {
+        console.log('Ad Engine: Interval ad triggered due to 5-minute inactivity.');
         setAdState({ type: 'interstitial', isOpen: true });
-        adService.shouldShowInterstitial(); // Updates the ad cooldown timestamp
       }
-    }, 15000); // Check every 15 seconds
+    }, 10000); // Check every 10 seconds
 
-    // Trigger when returning to app (visibility change)
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        triggerAppOpen();
+        checkAppOpen();
       }
     };
 
@@ -54,7 +54,7 @@ export function PageAdListener() {
     <>
       {adState && (
         <AdOverlay 
-          type={adState.type === 'appOpen' ? 'appOpen' : 'interstitial'} 
+          type={adState.type} 
           isOpen={adState.isOpen} 
           onClose={() => setAdState(null)} 
         />

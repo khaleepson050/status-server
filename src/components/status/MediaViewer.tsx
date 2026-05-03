@@ -27,7 +27,6 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [showInterstitial, setShowInterstitial] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
   
   const y = useMotionValue(0);
   const opacity = useTransform(y, [-200, 0, 200], [0, 1, 0]);
@@ -42,11 +41,12 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
     return () => { document.body.style.overflow = 'auto'; };
   }, [isOpen]);
 
-  const handleCloseTrigger = () => {
-    adService.recordAction(); // Reset idle timer
+  const handleCloseTrigger = async () => {
+    // Logic for Back Button: Trigger Interstitial Ad if due
+    adService.recordAction(); 
     
-    // Trigger Interstitial on Back action if cooldown passed
-    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+    const shouldShow = await adService.shouldShowInterstitial();
+    if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
     } else {
       onClose();
@@ -72,6 +72,8 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
     }
   };
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+
   const handleTimeUpdate = () => {
     if (videoRef.current) {
       const current = videoRef.current.currentTime;
@@ -91,7 +93,7 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   const handleShare = async () => {
     try {
       await Share.share({
-        title: 'Status Saver Pro',
+        title: 'Status Server Pro',
         text: `Check out this status: ${imageHint}`,
         url: mediaUrl,
         dialogTitle: 'Share with friends',

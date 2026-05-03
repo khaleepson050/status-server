@@ -1,11 +1,12 @@
+
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
 import { StorageService } from './storage-service';
 
 /**
- * Centralized AdService for AppLovin MAX
- * Handles initialization, loading, and showing ads with premium bypass logic.
+ * Centralized AdService for AppLovin MAX simulation
+ * Handles initialization, loading, and strict trigger logic for full-screen ads.
  */
 class AdService {
   private static instance: AdService;
@@ -25,39 +26,39 @@ class AdService {
     return AdService.instance;
   }
 
-  /**
-   * Initializes the Ad SDK.
-   */
   public async init() {
     if (this.isInitialized) return;
-    
     const isPremium = await this.checkPremium();
-    if (isPremium) {
-      console.log('Premium user detected. Ads disabled.');
-      return;
-    }
-
-    console.log('AppLovin MAX SDK initializing...');
-    // Simulated SDK Initialization
+    if (isPremium) return;
     this.isInitialized = true;
+    console.log('Ad Engine: Protocols initialized.');
   }
 
   private async checkPremium(): Promise<boolean> {
     const premium = await StorageService.get('is_premium_pro');
     const expiry = await StorageService.get('rewarded_expiry');
-    const isAdsRemoved = premium === true || (expiry && expiry > Date.now());
-    return !!isAdsRemoved;
+    return premium === true || (expiry && expiry > Date.now());
   }
 
   /**
-   * Records user activity to reset the 5-minute idle timer.
+   * Resets the 5-minute idle timer. Call this on Save, Back, or Bulk actions.
    */
   public recordAction(): void {
     this.lastActionTime = Date.now();
+    console.log('Ad Engine: User action recorded. Timer reset.');
   }
 
   /**
-   * Logic to determine if an interstitial should be shown.
+   * Checks if an Interstitial is due based on the 5-minute idle rule.
+   */
+  public isIntervalAdDue(): boolean {
+    const now = Date.now();
+    return (now - this.lastActionTime) >= AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
+  }
+
+  /**
+   * Logic for manual triggers (Save or Back).
+   * Returns true if enough time has passed since the last ad.
    */
   public async shouldShowInterstitial(): Promise<boolean> {
     const isPremium = await this.checkPremium();
@@ -66,18 +67,23 @@ class AdService {
     const now = Date.now();
     const cooldown = AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
 
-    // Trigger if cooldown passed OR if idle for 5 minutes
-    if (now - this.lastInterstitialTime > cooldown || now - this.lastActionTime > cooldown) {
+    // Show if cooldown passed since LAST AD
+    if (now - this.lastInterstitialTime > cooldown) {
+      this.lastInterstitialTime = now;
+      this.recordAction(); // Also reset action timer when ad shows
+      return true;
+    }
+    
+    // Also show if user was IDLE for 5 minutes
+    if (this.isIntervalAdDue()) {
       this.lastInterstitialTime = now;
       this.recordAction();
       return true;
     }
+
     return false;
   }
 
-  /**
-   * Checks if an App Open ad can be shown.
-   */
   public async canShowAppOpen(): Promise<boolean> {
     const isPremium = await this.checkPremium();
     if (isPremium) return false;
@@ -90,16 +96,10 @@ class AdService {
     return false;
   }
 
-  /**
-   * Simulates loading a rewarded video.
-   */
   public async loadRewardedAd(): Promise<boolean> {
     const isPremium = await this.checkPremium();
     if (isPremium) return false;
-    
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(true), 1000);
-    });
+    return new Promise((resolve) => setTimeout(() => resolve(true), 800));
   }
 }
 

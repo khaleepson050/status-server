@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -58,6 +59,7 @@ export function HomeScreen() {
     const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
     await saveMultipleMedia(itemsToSave);
     
+    // Logic for Bulk Save: Trigger ad if due and RESET action timer
     adService.recordAction(); 
     
     const shouldShow = await adService.shouldShowInterstitial();
@@ -120,7 +122,7 @@ export function HomeScreen() {
             
             <TabsContent value="all" className="mt-0 outline-none">
               <div className="columns-2 md:columns-3 gap-4 space-y-4">
-                {!selectionMode && <NativeAd />}
+                <NativeAd />
                 
                 {allMedia.map((img, index) => (
                   <React.Fragment key={img.id}>
@@ -139,10 +141,9 @@ export function HomeScreen() {
               </div>
             </TabsContent>
             
-            {/* Other tabs follow same pattern */}
             <TabsContent value="images" className="mt-0 outline-none">
               <div className="columns-2 md:columns-3 gap-4 space-y-4">
-                {!selectionMode && <NativeAd />}
+                <NativeAd />
                 {imageMedia.map((img, index) => (
                   <React.Fragment key={img.id}>
                     <StatusCard 
@@ -161,7 +162,7 @@ export function HomeScreen() {
 
             <TabsContent value="videos" className="mt-0 outline-none">
               <div className="columns-2 md:columns-3 gap-4 space-y-4">
-                {!selectionMode && <NativeAd />}
+                <NativeAd />
                 {videoMedia.map((img, index) => (
                   <React.Fragment key={img.id}>
                     <StatusCard 
