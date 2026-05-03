@@ -1,0 +1,192 @@
+
+"use client"
+
+import React, { useState, useEffect } from 'react';
+import { 
+  Shield, 
+  Moon, 
+  RefreshCcw, 
+  ChevronRight, 
+  HardDrive, 
+  Share2, 
+  Info, 
+  Crown 
+} from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { usePremium } from '@/hooks/use-premium';
+import { AppUpdate } from '@capawesome/capacitor-app-update';
+import { useToast } from '@/hooks/use-toast';
+import { motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
+
+interface SettingsScreenProps {
+  onGoPremium: () => void;
+}
+
+export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
+  const { isPremium } = usePremium();
+  const { toast } = useToast();
+  const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('app_theme');
+    setIsDarkMode(savedTheme === 'dark');
+  }, []);
+
+  const toggleDarkMode = (checked: boolean) => {
+    setIsDarkMode(checked);
+    const theme = checked ? 'dark' : 'light';
+    localStorage.setItem('app_theme', theme);
+    
+    if (checked) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+
+    toast({
+      title: "Theme updated",
+      description: `Protocol switched to ${theme} mode.`,
+    });
+  };
+
+  const handleCheckUpdates = async () => {
+    setIsCheckingUpdates(true);
+    try {
+      const info = await AppUpdate.getAppUpdateInfo();
+      if (info.updateAvailability === 2) { 
+        toast({
+          title: "Update available",
+          description: "A new version of Status Server is available.",
+        });
+      } else {
+        toast({
+          title: "Up to date",
+          description: "You are running the latest version.",
+        });
+      }
+    } catch (e) {
+      toast({
+        title: "Update check",
+        description: "Standard protocol: No updates found.",
+      });
+    } finally {
+      setIsCheckingUpdates(false);
+    }
+  };
+
+  return (
+    <div className="px-6 max-w-4xl mx-auto min-h-screen pt-2">
+      {!isPremium && (
+        <motion.div 
+          whileTap={{ scale: 0.98 }}
+          onClick={onGoPremium}
+          className="relative p-6 mb-8 rounded-[2.5rem] overflow-hidden group cursor-pointer"
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-blue-500 animate-gradient-x opacity-90" />
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="space-y-1 text-white">
+              <h2 className="text-2xl font-bold tracking-tight">Go pro</h2>
+              <p className="text-white/70 text-[10px] font-bold tracking-widest">Unlock premium features</p>
+            </div>
+            <div className="p-3 bg-white/20 backdrop-blur-md rounded-2xl border border-white/30 text-white">
+              <Crown className="w-8 h-8 fill-current" />
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      <div className="space-y-10">
+        <section>
+          <h3 className="text-[10px] font-bold text-primary tracking-[0.4em] mb-4 ml-2">Core behavior</h3>
+          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
+                  <Shield className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="font-bold text-sm block">Auto-save media</span>
+                  <span className="text-[10px] text-muted-foreground">Automatic backup</span>
+                </div>
+              </div>
+              <Switch defaultChecked={false} />
+            </div>
+
+            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-accent transition-colors">
+                  <Moon className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="font-bold text-sm block">Dark mode</span>
+                  <span className="text-[10px] text-muted-foreground">OLED optimized</span>
+                </div>
+              </div>
+              <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} />
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h3 className="text-[10px] font-bold text-accent tracking-[0.4em] mb-4 ml-2">System matrix</h3>
+          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            <div 
+              onClick={handleCheckUpdates}
+              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-accent transition-colors">
+                  <RefreshCcw className={cn("w-6 h-6", isCheckingUpdates && "animate-spin")} />
+                </div>
+                <div>
+                  <span className="font-bold text-sm block">Check for updates</span>
+                  <span className="text-[10px] text-muted-foreground">Latest firmware</span>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+
+            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group">
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
+                  <HardDrive className="w-6 h-6" />
+                </div>
+                <div>
+                  <span className="font-bold text-sm block">Clear cache</span>
+                  <span className="text-[10px] text-muted-foreground">Purge temporary files</span>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground">12.4 MB</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h3 className="text-[10px] font-bold text-muted-foreground tracking-[0.4em] mb-4 ml-2">Deployment info</h3>
+          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group">
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
+                  <Share2 className="w-6 h-6" />
+                </div>
+                <span className="font-bold text-sm">Spread the protocol</span>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
+                  <Info className="w-6 h-6" />
+                </div>
+                <span className="font-bold text-sm">Build manifest</span>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground tracking-widest">v2.5.0-BETA</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

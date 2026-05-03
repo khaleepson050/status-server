@@ -2,160 +2,49 @@
 "use client"
 
 import React, { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { StatusCard } from '@/components/status/StatusCard';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Sparkles, X, Download, ListChecks, RefreshCcw } from 'lucide-react';
-import { PullToRefresh } from '@/components/ui/pull-to-refresh';
-import { AdBanner } from '@/components/ads/AdBanner';
-import { Button } from '@/components/ui/button';
-import { useGallery } from '@/context/GalleryContext';
-import { motion, AnimatePresence } from 'framer-motion';
+import { HomeScreen } from '@/components/screens/HomeScreen';
+import { SavedScreen } from '@/components/screens/SavedScreen';
+import { PremiumScreen } from '@/components/screens/PremiumScreen';
+import { SettingsScreen } from '@/components/screens/SettingsScreen';
+import { Header } from '@/components/layout/Header';
+import { BottomNav } from '@/components/status/BottomNav';
+import { AnimatePresence, motion } from 'framer-motion';
 
-export default function Home() {
-  const { saveMultipleMedia } = useGallery();
-  const [selectionMode, setSelectionMode] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [isSyncing, setIsSyncing] = useState(false);
-  
-  const allMedia = PlaceHolderImages;
-  const imageMedia = PlaceHolderImages.filter((_, i) => i % 3 !== 0);
-  const videoMedia = PlaceHolderImages.filter((_, i) => i % 3 === 0);
+export type TabType = 'home' | 'saved' | 'premium' | 'settings';
 
-  const handleRefresh = async () => {
-    setIsSyncing(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setIsSyncing(false);
-  };
+export default function AppMain() {
+  const [activeTab, setActiveTab] = useState<TabType>('home');
 
-  const toggleSelectMode = () => {
-    setSelectionMode(!selectionMode);
-    setSelectedIds([]);
-  };
-
-  const toggleItemSelection = (id: string) => {
-    setSelectedIds(prev => 
-      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    );
-  };
-
-  const handleSelectAll = (currentTabMedia: typeof allMedia) => {
-    setSelectedIds(currentTabMedia.map(m => m.id));
-  };
-
-  const handleUnmarkAll = () => {
-    setSelectedIds([]);
-  };
-
-  const handleBulkSave = () => {
-    const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
-    saveMultipleMedia(itemsToSave);
-    toggleSelectMode();
+  const renderScreen = () => {
+    switch (activeTab) {
+      case 'home': return <HomeScreen />;
+      case 'saved': return <SavedScreen />;
+      case 'premium': return <PremiumScreen />;
+      case 'settings': return <SettingsScreen onGoPremium={() => setActiveTab('premium')} />;
+      default: return <HomeScreen />;
+    }
   };
 
   return (
-    <PullToRefresh onRefresh={handleRefresh}>
-      <div className="pb-32 px-4 max-w-4xl mx-auto">
-        
-        {selectionMode && (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20 mt-2"
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      <Header onLogoClick={() => setActiveTab('home')} />
+      
+      <main className="flex-1 pb-32 overflow-y-auto">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+            transition={{ duration: 0.2 }}
+            className="w-full h-full"
           >
-            <span className="text-xs font-bold tracking-widest pl-2">
-              {selectedIds.length} Selected
-            </span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleSelectAll(allMedia)}>All</Button>
-              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleUnmarkAll()}>Unmark</Button>
-              <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                <Download className="w-4 h-4 mr-2" /> Save
-              </Button>
-            </div>
+            {renderScreen()}
           </motion.div>
-        )}
+        </AnimatePresence>
+      </main>
 
-        <Tabs defaultValue="all" className="w-full mt-4">
-          <div className="flex items-center gap-2 mb-6">
-            <TabsList className="flex-1 grid grid-cols-3 h-12 p-1 glass rounded-2xl border-white/5">
-              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">All</TabsTrigger>
-              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Images</TabsTrigger>
-              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Videos</TabsTrigger>
-            </TabsList>
-            
-            <div className="flex gap-1.5 h-12">
-              <Button 
-                size="icon" 
-                onClick={toggleSelectMode}
-                className={`h-full w-12 glass rounded-2xl transition-all border-white/5 ${selectionMode ? 'bg-primary text-primary-foreground border-primary/50' : 'text-accent'}`}
-              >
-                {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
-              </Button>
-              <Button 
-                size="icon" 
-                onClick={handleRefresh}
-                className="h-full w-12 glass rounded-2xl text-primary border-white/5"
-              >
-                <RefreshCcw className={`w-5 h-5 ${isSyncing ? 'animate-spin' : ''}`} />
-              </Button>
-            </div>
-          </div>
-          
-          <TabsContent value="all" className="mt-0 outline-none">
-            <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {allMedia.map((img, index) => (
-                <StatusCard 
-                  key={img.id} 
-                  id={img.id} 
-                  imageUrl={img.imageUrl} 
-                  imageHint={img.imageHint} 
-                  isVideo={img.id.includes('video') || index % 5 === 0}
-                  selectionMode={selectionMode}
-                  isSelected={selectedIds.includes(img.id)}
-                  onToggleSelect={toggleItemSelection}
-                />
-              ))}
-              <div className="col-span-full py-2">
-                <AdBanner />
-              </div>
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="images" className="mt-0 outline-none">
-            <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {imageMedia.map((img) => (
-                <StatusCard 
-                  key={img.id} 
-                  id={img.id} 
-                  imageUrl={img.imageUrl} 
-                  imageHint={img.imageHint} 
-                  selectionMode={selectionMode}
-                  isSelected={selectedIds.includes(img.id)}
-                  onToggleSelect={toggleItemSelection}
-                />
-              ))}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="videos" className="mt-0 outline-none">
-            <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {videoMedia.map((img) => (
-                <StatusCard 
-                  key={img.id} 
-                  id={img.id} 
-                  imageUrl={img.imageUrl} 
-                  imageHint={img.imageHint} 
-                  isVideo
-                  selectionMode={selectionMode}
-                  isSelected={selectedIds.includes(img.id)}
-                  onToggleSelect={toggleItemSelection}
-                />
-              ))}
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </PullToRefresh>
+      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+    </div>
   );
 }

@@ -1,9 +1,8 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import './globals.css';
-import { Header } from '@/components/layout/Header';
-import { BottomNav } from '@/components/status/BottomNav';
 import { Toaster } from '@/components/ui/toaster';
 import { GalleryProvider } from '@/context/GalleryContext';
 import { SplashScreen } from '@/components/layout/SplashScreen';
@@ -18,7 +17,6 @@ export default function RootLayout({
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
-    // Load theme from localStorage
     const savedTheme = localStorage.getItem('app_theme');
     const darkModeEnabled = savedTheme === 'dark';
     setIsDarkMode(darkModeEnabled);
@@ -58,13 +56,8 @@ export default function RootLayout({
                 <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 
-                <Header />
+                {children}
                 
-                <main className="relative z-10 flex-1 overflow-y-auto pb-32 pt-2 safe-area-bottom">
-                  {children}
-                </main>
-                
-                <BottomNav />
                 <Toaster />
               </div>
             )}

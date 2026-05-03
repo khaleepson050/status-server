@@ -1,0 +1,160 @@
+
+"use client"
+
+import React, { useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StatusCard } from '@/components/status/StatusCard';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { X, Download, ListChecks, RefreshCcw } from 'lucide-react';
+import { PullToRefresh } from '@/components/ui/pull-to-refresh';
+import { AdBanner } from '@/components/ads/AdBanner';
+import { Button } from '@/components/ui/button';
+import { useGallery } from '@/context/GalleryContext';
+import { motion } from 'framer-motion';
+
+export function HomeScreen() {
+  const { saveMultipleMedia } = useGallery();
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isSyncing, setIsSyncing] = useState(false);
+  
+  const allMedia = PlaceHolderImages;
+  const imageMedia = PlaceHolderImages.filter((_, i) => i % 3 !== 0);
+  const videoMedia = PlaceHolderImages.filter((_, i) => i % 3 === 0);
+
+  const handleRefresh = async () => {
+    setIsSyncing(true);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    setIsSyncing(false);
+  };
+
+  const toggleSelectMode = () => {
+    setSelectionMode(!selectionMode);
+    setSelectedIds([]);
+  };
+
+  const toggleItemSelection = (id: string) => {
+    setSelectedIds(prev => 
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = () => {
+    setSelectedIds(allMedia.map(m => m.id));
+  };
+
+  const handleUnmarkAll = () => {
+    setSelectedIds([]);
+  };
+
+  const handleBulkSave = () => {
+    const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
+    saveMultipleMedia(itemsToSave);
+    toggleSelectMode();
+  };
+
+  return (
+    <PullToRefresh onRefresh={handleRefresh}>
+      <div className="px-4 max-w-4xl mx-auto">
+        {selectionMode && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20 mt-2"
+          >
+            <span className="text-xs font-bold tracking-widest pl-2">
+              {selectedIds.length} Selected
+            </span>
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>Unmark</Button>
+              <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                <Download className="w-4 h-4 mr-2" /> Save
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        <Tabs defaultValue="all" className="w-full mt-4">
+          <div className="flex items-center gap-2 mb-6">
+            <TabsList className="flex-1 grid grid-cols-3 h-12 p-1 glass rounded-2xl border-black/5">
+              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">All</TabsTrigger>
+              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Images</TabsTrigger>
+              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Videos</TabsTrigger>
+            </TabsList>
+            
+            <div className="flex gap-1.5 h-12">
+              <Button 
+                size="icon" 
+                onClick={toggleSelectMode}
+                className={`h-full w-12 glass rounded-2xl transition-all border-black/5 ${selectionMode ? 'bg-primary text-primary-foreground border-primary/50' : 'text-primary'}`}
+              >
+                {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
+              </Button>
+              <Button 
+                size="icon" 
+                onClick={handleRefresh}
+                className="h-full w-12 glass rounded-2xl text-primary border-black/5"
+              >
+                <RefreshCcw className={`w-5 h-5 ${isSyncing ? 'animate-spin' : ''}`} />
+              </Button>
+            </div>
+          </div>
+          
+          <TabsContent value="all" className="mt-0 outline-none">
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {allMedia.map((img, index) => (
+                <StatusCard 
+                  key={img.id} 
+                  id={img.id} 
+                  imageUrl={img.imageUrl} 
+                  imageHint={img.imageHint} 
+                  isVideo={index % 5 === 0}
+                  selectionMode={selectionMode}
+                  isSelected={selectedIds.includes(img.id)}
+                  onToggleSelect={toggleItemSelection}
+                />
+              ))}
+              <div className="col-span-full py-2">
+                <AdBanner />
+              </div>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="images" className="mt-0 outline-none">
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {imageMedia.map((img) => (
+                <StatusCard 
+                  key={img.id} 
+                  id={img.id} 
+                  imageUrl={img.imageUrl} 
+                  imageHint={img.imageHint} 
+                  selectionMode={selectionMode}
+                  isSelected={selectedIds.includes(img.id)}
+                  onToggleSelect={toggleItemSelection}
+                />
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="videos" className="mt-0 outline-none">
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {videoMedia.map((img) => (
+                <StatusCard 
+                  key={img.id} 
+                  id={img.id} 
+                  imageUrl={img.imageUrl} 
+                  imageHint={img.imageHint} 
+                  isVideo
+                  selectionMode={selectionMode}
+                  isSelected={selectedIds.includes(img.id)}
+                  onToggleSelect={toggleItemSelection}
+                />
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </PullToRefresh>
+  );
+}

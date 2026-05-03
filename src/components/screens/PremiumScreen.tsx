@@ -1,0 +1,161 @@
+
+"use client"
+
+import React, { useState } from 'react';
+import { PlayCircle, CheckCircle2, Zap, Gift } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { usePremium } from '@/hooks/use-premium';
+import { useToast } from '@/hooks/use-toast';
+import { motion } from 'framer-motion';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
+
+export function PremiumScreen() {
+  const { isPremium, togglePremium, addAdWatch, adWatchCount, isAdsRemoved } = usePremium();
+  const { toast } = useToast();
+  const [loadingType, setLoadingType] = useState<string | null>(null);
+
+  const handleWatchAd = (type: '7h' | '24h') => {
+    setLoadingType(type);
+    setTimeout(() => {
+      const granted = addAdWatch(type);
+      setLoadingType(null);
+      if (granted) {
+        toast({
+          title: "Reward activated",
+          description: `Ads removed for the next ${type}.`,
+        });
+      } else {
+        toast({
+          title: "Ad completed",
+          description: `Progress: ${adWatchCount[type] + 1}/3 videos watched.`,
+        });
+      }
+    }, 2000);
+  };
+
+  const handlePurchase = (plan: string) => {
+    setLoadingType(plan);
+    setTimeout(() => {
+      togglePremium(true);
+      setLoadingType(null);
+      toast({
+        title: "Upgrade successful",
+        description: `You are now a pro user with the ${plan} plan.`,
+      });
+    }, 1500);
+  };
+
+  return (
+    <div className="px-6 max-w-4xl mx-auto min-h-screen flex flex-col pt-2">
+      <Tabs defaultValue="rewarded" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 glass rounded-2xl border-black/5">
+          <TabsTrigger value="rewarded" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-xs tracking-widest transition-all">Rewarded</TabsTrigger>
+          <TabsTrigger value="payment" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-xs tracking-widest transition-all">Payment</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="rewarded" className="space-y-4 outline-none">
+          <div className="glass-card p-6 border-black/5 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-2 bg-accent/10 rounded-bl-xl">
+              <Gift className="w-4 h-4 text-accent" />
+            </div>
+            <h3 className="text-lg font-bold mb-1">Standard unlock</h3>
+            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to remove ads for 7 hours</p>
+            <div className="space-y-2 mb-4">
+              <div className="flex justify-between text-[10px] font-bold tracking-widest">
+                <span>Progress</span>
+                <span>{adWatchCount['7h']}/3</span>
+              </div>
+              <Progress value={(adWatchCount['7h'] / 3) * 100} className="h-2 bg-black/5" />
+            </div>
+            <Button 
+              className="w-full h-12 rounded-xl font-bold gap-2 glass-button bg-primary/10 border-primary/20 text-primary"
+              onClick={() => handleWatchAd('7h')}
+              disabled={loadingType === '7h' || isAdsRemoved()}
+            >
+              <PlayCircle className="w-5 h-5" />
+              {loadingType === '7h' ? "Loading..." : "Watch video"}
+            </Button>
+          </div>
+
+          <div className="glass-card p-6 border-black/5 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-2 bg-primary/10 rounded-bl-xl">
+              <Zap className="w-4 h-4 text-primary" />
+            </div>
+            <h3 className="text-lg font-bold mb-1">Elite unlock</h3>
+            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to remove ads for 24 hours</p>
+            <div className="space-y-2 mb-4">
+              <div className="flex justify-between text-[10px] font-bold tracking-widest">
+                <span>Progress</span>
+                <span>{adWatchCount['24h']}/3</span>
+              </div>
+              <Progress value={(adWatchCount['24h'] / 3) * 100} className="h-2 bg-black/5" />
+            </div>
+            <Button 
+              className="w-full h-12 rounded-xl font-bold gap-2 glass-button bg-accent/10 border-accent/20 text-accent"
+              onClick={() => handleWatchAd('24h')}
+              disabled={loadingType === '24h' || isAdsRemoved()}
+            >
+              <PlayCircle className="w-5 h-5" />
+              {loadingType === '24h' ? "Loading..." : "Watch video"}
+            </Button>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="payment" className="space-y-4 outline-none">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card p-8 border-primary/20 text-center relative overflow-hidden"
+          >
+            {isPremium && <div className="absolute inset-0 bg-primary/10 animate-pulse pointer-events-none" />}
+            <div className="text-[10px] text-primary font-black tracking-[0.3em] mb-2">Monthly plan</div>
+            <div className="text-4xl font-black mb-1 tracking-tighter">$0.99</div>
+            <div className="text-[10px] text-muted-foreground tracking-widest mb-6">Per month</div>
+            
+            <Button 
+              onClick={() => handlePurchase('Monthly')}
+              disabled={isPremium || loadingType === 'Monthly'}
+              className="w-full h-14 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg"
+            >
+              {isPremium ? "Active plan" : (loadingType === 'Monthly' ? "Processing..." : "Activate monthly")}
+            </Button>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="glass-card p-8 border-accent/20 text-center relative"
+          >
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-4 py-1 rounded-full text-[8px] font-bold tracking-widest shadow-lg">Best value</div>
+            <div className="text-4xl font-black mb-1 tracking-tighter">$3.99</div>
+            <div className="text-[10px] text-muted-foreground tracking-widest mb-6">Per year</div>
+            
+            <Button 
+              onClick={() => handlePurchase('Yearly')}
+              disabled={isPremium || loadingType === 'Yearly'}
+              className="w-full h-14 rounded-2xl font-bold glass-button border-accent/30 text-accent"
+            >
+              {isPremium ? "Active plan" : (loadingType === 'Yearly' ? "Processing..." : "Activate yearly")}
+            </Button>
+          </motion.div>
+
+          <div className="pt-4 flex flex-col gap-3">
+            {[
+              "Permanent ad removal",
+              "High fidelity resolution",
+              "Cloud backup",
+              "Priority support"
+            ].map((feature, i) => (
+              <div key={i} className="flex items-center gap-3 px-4 py-3 glass rounded-2xl border-black/5">
+                <CheckCircle2 className="w-4 h-4 text-primary" />
+                <span className="text-xs font-bold tracking-widest opacity-80">{feature}</span>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
