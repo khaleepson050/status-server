@@ -3,12 +3,14 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Download, Share2, Play, Bookmark } from 'lucide-react';
+import { Download, Share2, Play, Bookmark, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MediaViewer } from './MediaViewer';
+import { useGallery } from '@/context/GalleryContext';
+import { usePathname } from 'next/navigation';
 
 interface StatusCardProps {
   id: string;
@@ -19,16 +21,22 @@ interface StatusCardProps {
 
 export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps) {
   const { toast } = useToast();
+  const { saveMedia, deleteMedia } = useGallery();
+  const pathname = usePathname();
   const [isLoaded, setIsLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
-  const handleDownload = (e: React.MouseEvent) => {
+  const isSavedPage = pathname === '/saved';
+
+  const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    toast({
-      title: "Saved",
-      description: "Media added to your library.",
-    });
+    await saveMedia({ id, imageUrl, imageHint, description: "Saved Status" });
+  };
+
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    await deleteMedia(id);
   };
 
   const handleShare = (e: React.MouseEvent) => {
@@ -41,17 +49,16 @@ export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps
 
   const handleQuickSave = (e: React.MouseEvent) => {
     e.stopPropagation();
-    toast({
-      title: "Quick Saved",
-      description: "Added to your favorites.",
-    });
+    saveMedia({ id, imageUrl, imageHint, description: "Quick Saved Status" });
   };
 
   return (
     <>
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        layout
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.8 }}
         className="relative mb-4 break-inside-avoid group cursor-pointer"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -90,28 +97,41 @@ export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps
                 className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col justify-between p-4"
               >
                 <div className="flex justify-end">
-                  <Button 
-                    size="icon" 
-                    variant="ghost" 
-                    className="glass-button w-10 h-10 rounded-full text-primary"
-                    onClick={handleQuickSave}
-                  >
-                    <Bookmark className="w-5 h-5 fill-current" />
-                  </Button>
+                  {!isSavedPage ? (
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="glass-button w-10 h-10 rounded-full text-primary"
+                      onClick={handleQuickSave}
+                    >
+                      <Bookmark className="w-5 h-5 fill-current" />
+                    </Button>
+                  ) : (
+                    <Button 
+                      size="icon" 
+                      variant="ghost" 
+                      className="glass-button w-10 h-10 rounded-full text-destructive"
+                      onClick={handleDelete}
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </Button>
+                  )}
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <Button 
-                    className="flex-1 h-12 glass-button rounded-2xl font-bold text-xs tracking-widest gap-2"
-                    onClick={handleDownload}
-                  >
-                    <Download className="w-4 h-4" />
-                    SAVE
-                  </Button>
+                  {!isSavedPage && (
+                    <Button 
+                      className="flex-1 h-12 glass-button rounded-2xl font-bold text-xs tracking-widest gap-2"
+                      onClick={handleDownload}
+                    >
+                      <Download className="w-4 h-4" />
+                      SAVE
+                    </Button>
+                  )}
                   <Button 
                     size="icon" 
                     variant="ghost" 
-                    className="glass-button w-12 h-12 rounded-2xl"
+                    className={`glass-button w-12 h-12 rounded-2xl ${isSavedPage ? 'w-full flex-1' : ''}`}
                     onClick={handleShare}
                   >
                     <Share2 className="w-4 h-4" />
