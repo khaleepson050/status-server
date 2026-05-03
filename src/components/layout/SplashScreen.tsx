@@ -8,7 +8,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const duration = 2500; // 2.5 seconds
+    const duration = 1500; // Reduced to 1.5 seconds for faster loading
     const interval = 20;
     const step = 100 / (duration / interval);
     
@@ -16,7 +16,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(timer);
-          setTimeout(onFinish, 500);
+          setTimeout(onFinish, 300); // Shorter wait at the end
           return 100;
         }
         return prev + step;
@@ -30,7 +30,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
     <motion.div 
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8, ease: "easeInOut" }}
+      transition={{ duration: 0.5, ease: "easeInOut" }}
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden"
       style={{
         background: isDark 
@@ -46,7 +46,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
             opacity: [0.8, 1, 0.8]
           }}
           transition={{ 
-            duration: 2, 
+            duration: 1.5, 
             repeat: Infinity, 
             ease: "easeInOut" 
           }}
@@ -59,7 +59,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
           className="absolute inset-0 rounded-full border border-primary/20"
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1.5, opacity: 0 }}
-          transition={{ duration: 2, repeat: Infinity }}
+          transition={{ duration: 1.5, repeat: Infinity }}
         />
       </div>
 
@@ -83,7 +83,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         <motion.p 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 0.4, y: 0 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.3 }}
           className={`text-[8px] font-light uppercase tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
         >
           Powered by AI Technology
@@ -94,7 +94,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
               key={i}
               className="w-1 h-1 rounded-full bg-primary/30"
               animate={{ opacity: [0.2, 1, 0.2] }}
-              transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+              transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
             />
           ))}
         </div>
