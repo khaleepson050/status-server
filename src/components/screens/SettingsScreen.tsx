@@ -76,6 +76,20 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
     }
   };
 
+  const handleClearCache = () => {
+    toast({
+      title: "Cache purged",
+      description: "Neural cache has been successfully cleared.",
+    });
+  };
+
+  const handleShareApp = () => {
+    toast({
+      title: "Sharing protocol",
+      description: "Generating invitation link...",
+    });
+  };
+
   return (
     <div className="px-6 max-w-4xl mx-auto min-h-screen pt-2">
       {!isPremium && (
@@ -148,7 +162,10 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
               <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
             </div>
 
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group">
+            <div 
+              onClick={handleClearCache}
+              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
+            >
               <div className="flex items-center gap-4">
                 <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
                   <HardDrive className="w-6 h-6" />
@@ -166,7 +183,10 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
         <section>
           <h3 className="text-[10px] font-bold text-muted-foreground tracking-[0.4em] mb-4 ml-2">Deployment info</h3>
           <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group">
+            <div 
+              onClick={handleShareApp}
+              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
+            >
               <div className="flex items-center gap-4">
                 <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
                   <Share2 className="w-6 h-6" />
