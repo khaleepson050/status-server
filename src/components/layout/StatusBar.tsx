@@ -3,6 +3,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { Wifi, WifiOff, Battery, BatteryFull, BatteryLow, BatteryMedium } from 'lucide-react';
+import { Network } from '@capacitor/network';
+import { Device } from '@capacitor/device';
 
 export function StatusBar() {
   const [battery, setBattery] = useState<number | null>(null);
@@ -10,12 +12,7 @@ export function StatusBar() {
   const [currentTime, setCurrentTime] = useState("");
 
   useEffect(() => {
-    setIsOnline(navigator.onLine);
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
+    // Clock update
     const updateTime = () => {
       const now = new Date();
       setCurrentTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -23,19 +20,47 @@ export function StatusBar() {
     updateTime();
     const timer = setInterval(updateTime, 1000);
 
-    if ('getBattery' in navigator) {
-      (navigator as any).getBattery().then((bat: any) => {
-        setBattery(Math.round(bat.level * 100));
-        bat.addEventListener('levelchange', () => {
-          setBattery(Math.round(bat.level * 100));
+    // Capacitor Network monitoring
+    const setupNetwork = async () => {
+      try {
+        const status = await Network.getStatus();
+        setIsOnline(status.connected);
+        
+        await Network.addListener('networkStatusChange', status => {
+          setIsOnline(status.connected);
         });
-      });
-    }
+      } catch (e) {
+        // Fallback to standard web API
+        setIsOnline(navigator.onLine);
+        window.addEventListener('online', () => setIsOnline(true));
+        window.addEventListener('offline', () => setIsOnline(false));
+      }
+    };
+
+    // Capacitor Battery monitoring
+    const setupBattery = async () => {
+      try {
+        const info = await Device.getBatteryInfo();
+        setBattery(Math.round(info.batteryLevel! * 100));
+      } catch (e) {
+        // Fallback to standard web API
+        if ('getBattery' in navigator) {
+          (navigator as any).getBattery().then((bat: any) => {
+            setBattery(Math.round(bat.level * 100));
+            bat.addEventListener('levelchange', () => {
+              setBattery(Math.round(bat.level * 100));
+            });
+          });
+        }
+      }
+    };
+
+    setupNetwork();
+    setupBattery();
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
       clearInterval(timer);
+      Network.removeAllListeners();
     };
   }, []);
 
