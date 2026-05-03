@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -12,18 +13,31 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from '@/hooks/use-toast';
+import { TabType } from '@/app/page';
 
 interface HeaderProps {
   onLogoClick?: () => void;
+  onNavigate?: (tab: TabType) => void;
 }
 
-export function Header({ onLogoClick }: HeaderProps) {
+export function Header({ onLogoClick, onNavigate }: HeaderProps) {
   const { toast } = useToast();
 
-  const handleLinkClick = (name: string) => {
+  const handleLinkClick = (tab: TabType, name: string) => {
+    if (onNavigate) {
+      onNavigate(tab);
+    } else {
+      toast({
+        title: name,
+        description: `Protocol: Redirecting to ${name} page...`,
+      });
+    }
+  };
+
+  const handleExternalLink = (name: string) => {
     toast({
       title: name,
-      description: `Protocol: Redirecting to ${name} page...`,
+      description: `Protocol: Opening external ${name} portal...`,
     });
   };
 
@@ -45,6 +59,7 @@ export function Header({ onLogoClick }: HeaderProps) {
         <div className="flex items-center gap-3">
           <Button 
             size="icon" 
+            onClick={() => onNavigate?.('premium')}
             className="w-10 h-10 rounded-full glass-button relative overflow-hidden group border-primary/30 animate-pulse-glow"
           >
             <Crown className="w-5 h-5 text-primary fill-primary group-hover:scale-110 transition-transform" />
@@ -63,32 +78,32 @@ export function Header({ onLogoClick }: HeaderProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 glass-card border-black/5 rounded-2xl p-2 mt-2">
               <DropdownMenuItem 
-                onClick={() => handleLinkClick("About us")}
+                onClick={() => handleLinkClick('about', "About us")}
                 className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
               >
                 About us
               </DropdownMenuItem>
               <DropdownMenuItem 
-                onClick={() => handleLinkClick("Rate us")}
+                onClick={() => handleExternalLink("Rate us")}
                 className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
               >
                 Rate us
               </DropdownMenuItem>
               <DropdownMenuItem 
-                onClick={() => handleLinkClick("Help center")}
+                onClick={() => handleLinkClick('help', "Help center")}
                 className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
               >
                 Help center
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-black/5 my-1" />
               <DropdownMenuItem 
-                onClick={() => handleLinkClick("Privacy policy")}
+                onClick={() => handleExternalLink("Privacy policy")}
                 className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
               >
                 Privacy policy
               </DropdownMenuItem>
               <DropdownMenuItem 
-                onClick={() => handleLinkClick("Terms of conditions")}
+                onClick={() => handleExternalLink("Terms of conditions")}
                 className="text-[10px] font-bold tracking-widest py-3 rounded-xl cursor-pointer"
               >
                 Terms of conditions
