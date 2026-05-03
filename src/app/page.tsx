@@ -5,28 +5,15 @@ import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusCard } from '@/components/status/StatusCard';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { BottomNav } from '@/components/status/BottomNav';
-import { Search, Zap } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 export default function Home() {
   const images = PlaceHolderImages.slice(0, 4);
   const videos = PlaceHolderImages.slice(4, 6);
 
   return (
-    <div className="pb-32 pt-8 px-6 max-w-4xl mx-auto">
-      <header className="flex justify-between items-center mb-10">
-        <div>
-          <h1 className="text-3xl font-bold font-headline tracking-tighter text-shadow-glow">
-            STATUS <span className="text-primary">SERVER</span>
-          </h1>
-          <p className="text-muted-foreground text-sm font-light">Your futuristic status archive</p>
-        </div>
-        <div className="w-12 h-12 glass rounded-full flex items-center justify-center text-accent animate-pulse">
-          <Zap className="w-6 h-6 fill-current" />
-        </div>
-      </header>
-
-      <div className="relative mb-8">
+    <div className="pb-32 px-6 max-w-4xl mx-auto">
+      <div className="relative mb-8 mt-4">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
         <input 
           type="text" 
@@ -68,8 +55,6 @@ export default function Home() {
           </div>
         </TabsContent>
       </Tabs>
-
-      <BottomNav />
     </div>
   );
 }

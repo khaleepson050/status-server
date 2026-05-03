@@ -51,3 +51,16 @@
     text-shadow: 0 0 8px hsl(var(--primary) / 0.5);
   }
 }
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px hsla(var(--primary) / 0.5), 0 0 10px hsla(var(--primary) / 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px hsla(var(--primary) / 0.8), 0 0 30px hsla(var(--primary) / 0.5);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}

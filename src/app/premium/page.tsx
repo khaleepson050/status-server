@@ -4,7 +4,6 @@
 import React from 'react';
 import { Crown, CheckCircle2, Star, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { BottomNav } from '@/components/status/BottomNav';
 
 export default function PremiumPage() {
   const perks = [
@@ -14,13 +13,13 @@ export default function PremiumPage() {
   ];
 
   return (
-    <div className="pb-32 pt-8 px-6 max-w-4xl mx-auto min-h-screen flex flex-col">
-      <header className="text-center mb-12">
-        <div className="inline-block p-4 glass rounded-full mb-4 animate-bounce">
+    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen flex flex-col">
+      <header className="text-center mb-12 mt-4">
+        <div className="inline-block p-4 glass rounded-full mb-4 animate-bounce border-primary/50">
           <Crown className="w-10 h-10 text-primary fill-current" />
         </div>
         <h1 className="text-3xl font-bold tracking-tighter mb-2">UPGRADE TO <span className="text-primary">PRO</span></h1>
-        <p className="text-muted-foreground">Unlock the full power of Status Server</p>
+        <p className="text-muted-foreground uppercase text-xs tracking-[0.3em]">Elite Status Management</p>
       </header>
 
       <div className="space-y-4 mb-10">
@@ -37,18 +36,16 @@ export default function PremiumPage() {
         ))}
       </div>
 
-      <div className="mt-auto">
+      <div className="mt-auto pb-10">
         <div className="glass-card p-6 border-primary/50 text-center mb-6">
-          <div className="text-sm text-muted-foreground uppercase tracking-widest mb-2">Premium Annual Plan</div>
-          <div className="text-4xl font-bold mb-4">$9.99<span className="text-lg font-light">/year</span></div>
-          <Button className="w-full h-14 bg-primary text-primary-foreground text-lg font-bold rounded-2xl hover:bg-primary/90 transition-all active:scale-95">
+          <div className="text-[10px] text-muted-foreground uppercase tracking-widest mb-2">Premium Annual Plan</div>
+          <div className="text-4xl font-bold mb-4">$9.99<span className="text-lg font-light text-muted-foreground">/yr</span></div>
+          <Button className="w-full h-14 bg-primary text-primary-foreground text-lg font-bold rounded-2xl hover:bg-primary/90 transition-all active:scale-95 shadow-[0_0_20px_rgba(165,180,252,0.3)]">
             START 7-DAY FREE TRIAL
           </Button>
-          <p className="text-[10px] text-muted-foreground mt-4">Cancel anytime. Terms & conditions apply.</p>
+          <p className="text-[10px] text-muted-foreground mt-4 uppercase tracking-tighter">Secure payment via neural link</p>
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 }

@@ -4,17 +4,16 @@
 import React from 'react';
 import { StatusCard } from '@/components/status/StatusCard';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { BottomNav } from '@/components/status/BottomNav';
 import { CloudOff } from 'lucide-react';
 
 export default function SavedPage() {
   const savedItems = PlaceHolderImages.slice(2, 5);
 
   return (
-    <div className="pb-32 pt-8 px-6 max-w-4xl mx-auto min-h-screen">
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tighter">SAVED <span className="text-primary">MEDIA</span></h1>
-        <p className="text-muted-foreground">Items available in your gallery</p>
+    <div className="pb-32 px-6 max-w-4xl mx-auto min-h-screen">
+      <header className="mb-8 mt-4">
+        <h1 className="text-3xl font-bold tracking-tighter uppercase">SAVED <span className="text-primary">MEDIA</span></h1>
+        <p className="text-muted-foreground text-sm uppercase tracking-widest">Offline Archive</p>
       </header>
 
       {savedItems.length > 0 ? (
@@ -39,8 +38,6 @@ export default function SavedPage() {
           </div>
         </div>
       )}
-
-      <BottomNav />
     </div>
   );
 }
