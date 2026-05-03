@@ -18,6 +18,7 @@ import { RateUsDialog } from '@/components/modals/RateUsDialog';
 import { usePremium } from '@/hooks/use-premium';
 import { motion } from 'framer-motion';
 import { NativeMarket } from '@capacitor-community/native-market';
+import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 
 interface HeaderProps {
@@ -55,9 +56,31 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
     }
   };
 
+  const openExternalUrl = async (url: string, name: string) => {
+    try {
+      await Browser.open({ url });
+    } catch (e) {
+      toast({
+        title: name,
+        description: `Could not open ${name} portal.`,
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleExternalLink = (name: string) => {
     if (name === "Rate us") {
       handleRateApp();
+      return;
+    }
+    
+    if (name === "Privacy policy") {
+      openExternalUrl('https://statussrv.io/privacy', name);
+      return;
+    }
+
+    if (name === "Terms of conditions") {
+      openExternalUrl('https://statussrv.io/terms', name);
       return;
     }
     
@@ -85,7 +108,6 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
           </div>
           
           <div className="flex items-center gap-3">
-            {/* Dynamic Premium Indicator: CTA vs Badge */}
             {isAdsRemoved() ? (
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}

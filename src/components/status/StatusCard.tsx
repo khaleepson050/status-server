@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Download, Share2, Play, Bookmark, Trash2, CheckCircle2, Circle } from 'lucide-react';
+import { Download, Share2, Play, Bookmark, Trash2, CheckCircle2, Circle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { adService } from '@/lib/ad-service';
 import { AdOverlay } from '@/components/ads/AdOverlay';
 import { usePremium } from '@/hooks/use-premium';
+import { Share } from '@capacitor/share';
 
 interface StatusCardProps {
   id: string;
@@ -56,44 +57,61 @@ export function StatusCard({
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    
-    // Only trigger ad logic for actual positive action (Download)
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
     } else {
       adService.recordAction();
     }
-    
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
   };
 
   const handleQuickSave = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
     } else {
       adService.recordAction();
     }
-    
     await saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
   };
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    adService.recordAction(); // Still record action to reset idle timer
+    adService.recordAction(); 
     await deleteMedia(id);
   };
 
-  const handleShare = (e: React.MouseEvent) => {
+  const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
     adService.recordAction();
-    toast({
-      title: "Shared",
-      description: "Opening share options...",
-    });
+    try {
+      await Share.share({
+        title: 'Status Server Pro',
+        text: `Check out this status: ${imageHint}`,
+        url: imageUrl,
+        dialogTitle: 'Share with friends',
+      });
+    } catch (e) {
+      toast({ title: "Share Error", description: "Sharing protocol failed." });
+    }
+  };
+
+  const handleRepost = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    adService.recordAction();
+    try {
+      await Share.share({
+        title: 'Repost to WhatsApp',
+        text: `Shared via Status Server App`,
+        url: imageUrl,
+        dialogTitle: 'Repost Status',
+      });
+      toast({ title: "Repost", description: "Opening repost protocol..." });
+    } catch (e) {
+      toast({ title: "Repost Error", description: "Could not initiate repost." });
+    }
   };
 
   return (
@@ -157,12 +175,20 @@ export function StatusCard({
                 exit={{ opacity: 0 }}
                 className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col justify-between p-4 z-10"
               >
-                <div className="flex justify-end">
+                <div className="flex justify-end gap-2">
+                  <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="glass-button w-10 h-10 rounded-full text-primary"
+                    onClick={handleRepost}
+                  >
+                    <RefreshCw className="w-5 h-5" />
+                  </Button>
                   {!isSavedPage ? (
                     <Button 
                       size="icon" 
                       variant="ghost" 
-                      className="glass-button w-10 h-10 rounded-full text-primary neon-glow"
+                      className="glass-button w-10 h-10 rounded-full text-white/60 hover:text-primary transition-colors"
                       onClick={handleQuickSave}
                     >
                       <Bookmark className="w-5 h-5 fill-current" />
@@ -193,7 +219,7 @@ export function StatusCard({
                     size="icon" 
                     variant="ghost" 
                     className={cn(
-                      "glass-button w-12 h-12 rounded-2xl text-primary",
+                      "glass-button w-12 h-12 rounded-2xl text-accent",
                       isSavedPage ? 'w-full flex-1' : ''
                     )}
                     onClick={handleShare}

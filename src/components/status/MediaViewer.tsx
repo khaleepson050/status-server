@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { ChevronLeft, Share2, Play, Pause, Maximize, Wallpaper } from 'lucide-react';
+import { ChevronLeft, Share2, Play, Pause, Maximize, Wallpaper, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Share } from '@capacitor/share';
 import { ActionSheet, ActionSheetButtonStyle } from '@capacitor/action-sheet';
@@ -42,9 +42,7 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   }, [isOpen]);
 
   const handleCloseTrigger = async () => {
-    // Back action triggers ad if due
     adService.recordAction(); 
-    
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
@@ -103,6 +101,20 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
     }
   };
 
+  const handleRepost = async () => {
+    try {
+      await Share.share({
+        title: 'Repost to WhatsApp',
+        text: `Shared via Status Server App`,
+        url: mediaUrl,
+        dialogTitle: 'Repost Status',
+      });
+      toast({ title: "Repost", description: "Opening share protocols for reposting..." });
+    } catch (e) {
+      toast({ title: "Repost Error", description: "Could not initiate repost protocol." });
+    }
+  };
+
   const handleSetWallpaper = async () => {
     try {
       const result = await ActionSheet.showActions({
@@ -143,8 +155,11 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
                 <ChevronLeft className="w-6 h-6" />
               </Button>
               <div className="flex gap-2">
+                <Button variant="ghost" size="icon" onClick={handleRepost} className="glass-button rounded-full text-primary border-primary/20">
+                  <RefreshCw className="w-5 h-5" />
+                </Button>
                 {!isVideo && (
-                  <Button variant="ghost" size="icon" onClick={handleSetWallpaper} className="glass-button rounded-full text-primary">
+                  <Button variant="ghost" size="icon" onClick={handleSetWallpaper} className="glass-button rounded-full text-white/80">
                     <Wallpaper className="w-5 h-5" />
                   </Button>
                 )}
