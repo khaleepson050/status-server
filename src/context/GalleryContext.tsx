@@ -5,6 +5,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { useToast } from '@/hooks/use-toast';
 import { ImagePlaceholder } from '@/lib/placeholder-images';
+import { Capacitor } from '@capacitor/core';
 
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
@@ -26,11 +27,28 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem('status_saver_gallery');
     if (saved) {
-      setSavedMedia(JSON.parse(saved));
+      try {
+        setSavedMedia(JSON.parse(saved));
+      } catch (e) {
+        console.error('Failed to parse saved media', e);
+      }
     }
 
-    // Request Notification Permissions
-    LocalNotifications.requestPermissions();
+    // Request Notification Permissions safely
+    const requestPerms = async () => {
+      try {
+        if (Capacitor.isPluginAvailable('LocalNotifications')) {
+          const status = await LocalNotifications.checkPermissions();
+          if (status.display !== 'granted') {
+            await LocalNotifications.requestPermissions();
+          }
+        }
+      } catch (e) {
+        console.warn('Notifications permission request failed or not supported:', e);
+      }
+    };
+    
+    requestPerms();
   }, []);
 
   // Persist to local storage
@@ -77,24 +95,30 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     });
   }, [toast]);
 
-  // Background "Monitoring" Simulation
+  // Background "Monitoring" Simulation with safety checks
   useEffect(() => {
     const monitorFolder = async () => {
       setIsMonitoring(true);
       const interval = setInterval(async () => {
-        const randomChance = Math.random() > 0.9; // Reduced frequency for better UX
+        const randomChance = Math.random() > 0.95; 
         if (randomChance) {
-          await LocalNotifications.schedule({
-            notifications: [
-              {
-                title: "New Status Detected",
-                body: "A friend just posted a new status. Tap to view and save!",
-                id: Math.floor(Math.random() * 10000),
-                schedule: { at: new Date(Date.now() + 1000) },
-                sound: 'default',
-              }
-            ]
-          });
+          try {
+            if (Capacitor.isPluginAvailable('LocalNotifications')) {
+              await LocalNotifications.schedule({
+                notifications: [
+                  {
+                    title: "New Status Detected",
+                    body: "A friend just posted a new status. Tap to view and save!",
+                    id: Math.floor(Math.random() * 10000),
+                    schedule: { at: new Date(Date.now() + 1000) },
+                    sound: 'default',
+                  }
+                ]
+              });
+            }
+          } catch (e) {
+            // Silently fail for background notifications if not supported
+          }
         }
       }, 120000);
 
