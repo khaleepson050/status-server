@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import './globals.css';
-import { StatusBar } from '@/components/layout/StatusBar';
 import { Header } from '@/components/layout/Header';
 import { BottomNav } from '@/components/status/BottomNav';
 import { Toaster } from '@/components/ui/toaster';
@@ -55,11 +54,10 @@ export default function RootLayout({
                 isDark={isDarkMode}
               />
             ) : (
-              <div key="main-content" className="min-h-screen bg-background relative flex flex-col overflow-hidden text-foreground">
+              <div key="main-content" className="min-h-screen bg-background relative flex flex-col overflow-hidden text-foreground pt-[env(safe-area-inset-top)]">
                 <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 
-                <StatusBar />
                 <Header />
                 
                 <main className="relative z-10 flex-1 overflow-y-auto pb-32 pt-2 safe-area-bottom">

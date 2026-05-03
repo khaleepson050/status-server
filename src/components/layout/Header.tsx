@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -9,7 +8,7 @@ import { Logo } from '@/components/ui/Logo';
 
 export function Header() {
   return (
-    <header className="sticky top-8 left-0 right-0 z-50 px-6 py-4 glass backdrop-blur-xl border-b border-white/10 mb-6 mx-4 rounded-[2.5rem]">
+    <header className="sticky top-4 left-0 right-0 z-50 px-6 py-4 glass backdrop-blur-xl border-b border-white/10 mb-6 mx-4 rounded-[2.5rem]">
       <div className="max-w-4xl mx-auto flex justify-between items-center">
         <Link href="/" className="flex items-center gap-3 active:scale-95 transition-transform">
           <Logo size={42} />
