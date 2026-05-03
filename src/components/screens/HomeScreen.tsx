@@ -103,10 +103,10 @@ export function HomeScreen() {
           </div>
           
           <TabsContent value="all" className="mt-0 outline-none">
-            {/* Permanent Top Ad */}
-            {!selectionMode && <NativeAd />}
-            
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {/* Permanent first ad inside the grid */}
+              {!selectionMode && <NativeAd />}
+              
               {allMedia.map((img, index) => (
                 <React.Fragment key={img.id}>
                   <StatusCard 
@@ -125,8 +125,8 @@ export function HomeScreen() {
           </TabsContent>
           
           <TabsContent value="images" className="mt-0 outline-none">
-            {!selectionMode && <NativeAd />}
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {!selectionMode && <NativeAd />}
               {imageMedia.map((img, index) => (
                 <React.Fragment key={img.id}>
                   <StatusCard 
@@ -144,8 +144,8 @@ export function HomeScreen() {
           </TabsContent>
 
           <TabsContent value="videos" className="mt-0 outline-none">
-            {!selectionMode && <NativeAd />}
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {!selectionMode && <NativeAd />}
               {videoMedia.map((img, index) => (
                 <React.Fragment key={img.id}>
                   <StatusCard 

@@ -84,7 +84,7 @@ export function SavedScreen() {
               <Button 
                 size="icon" 
                 onClick={toggleSelectMode}
-                className={`h-full w-12 glass rounded-2xl transition-all border-black/5 ${selectionMode ? 'bg-destructive text-destructive-foreground border-destructive/50' : 'text-primary'}`}
+                className={`h-full w-12 glass rounded-2xl transition-all border-destructive/50 ${selectionMode ? 'bg-destructive text-destructive-foreground' : 'text-primary'}`}
               >
                 {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
               </Button>
@@ -99,10 +99,8 @@ export function SavedScreen() {
           </div>
 
           <TabsContent value="all" className="mt-0 outline-none">
-            {/* Permanent Top Ad */}
-            {!selectionMode && <NativeAd />}
-            
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {!selectionMode && <NativeAd />}
               <AnimatePresence mode="popLayout">
                 {savedMedia.map((item, index) => (
                   <React.Fragment key={item.id}>
@@ -122,8 +120,8 @@ export function SavedScreen() {
           </TabsContent>
           
           <TabsContent value="images" className="mt-0 outline-none">
-            {!selectionMode && <NativeAd />}
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {!selectionMode && <NativeAd />}
               <AnimatePresence mode="popLayout">
                 {imageMedia.map((item, index) => (
                   <React.Fragment key={item.id}>
@@ -143,8 +141,8 @@ export function SavedScreen() {
           </TabsContent>
 
           <TabsContent value="videos" className="mt-0 outline-none">
-            {!selectionMode && <NativeAd />}
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {!selectionMode && <NativeAd />}
               <AnimatePresence mode="popLayout">
                 {videoMedia.map((item, index) => (
                   <React.Fragment key={item.id}>
