@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Download, Share2, Play, Bookmark, Trash2 } from 'lucide-react';
+import { Download, Share2, Play, Bookmark, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,15 +11,27 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { MediaViewer } from './MediaViewer';
 import { useGallery } from '@/context/GalleryContext';
 import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 interface StatusCardProps {
   id: string;
   imageUrl: string;
   imageHint: string;
   isVideo?: boolean;
+  selectionMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (id: string) => void;
 }
 
-export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps) {
+export function StatusCard({ 
+  id, 
+  imageUrl, 
+  imageHint, 
+  isVideo, 
+  selectionMode, 
+  isSelected, 
+  onToggleSelect 
+}: StatusCardProps) {
   const { toast } = useToast();
   const { saveMedia, deleteMedia } = useGallery();
   const pathname = usePathname();
@@ -28,6 +40,14 @@ export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps
   const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   const isSavedPage = pathname === '/saved';
+
+  const handleClick = () => {
+    if (selectionMode) {
+      onToggleSelect?.(id);
+    } else {
+      setIsViewerOpen(true);
+    }
+  };
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -59,10 +79,13 @@ export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.8 }}
-        className="relative mb-4 break-inside-avoid group cursor-pointer"
+        className={cn(
+          "relative mb-4 break-inside-avoid group cursor-pointer transition-all duration-300",
+          isSelected && "ring-4 ring-primary rounded-3xl"
+        )}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        onClick={() => setIsViewerOpen(true)}
+        onClick={handleClick}
       >
         <div className="relative overflow-hidden glass-card rounded-3xl">
           {!isLoaded && (
@@ -87,14 +110,30 @@ export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps
             </div>
           )}
 
-          {/* Action Overlays */}
+          {/* Selection Indicator Overlay */}
+          {selectionMode && isLoaded && (
+            <div className="absolute inset-0 bg-black/20 flex items-center justify-center z-20">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className={cn(
+                  "p-2 rounded-full",
+                  isSelected ? "bg-primary text-primary-foreground" : "bg-white/20 text-white"
+                )}
+              >
+                {isSelected ? <CheckCircle2 className="w-8 h-8" /> : <Circle className="w-8 h-8" />}
+              </motion.div>
+            </div>
+          )}
+
+          {/* Action Overlays (Hidden in Selection Mode) */}
           <AnimatePresence>
-            {isHovered && isLoaded && (
+            {!selectionMode && isHovered && isLoaded && (
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col justify-between p-4"
+                className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col justify-between p-4 z-10"
               >
                 <div className="flex justify-end">
                   {!isSavedPage ? (
@@ -143,13 +182,15 @@ export function StatusCard({ id, imageUrl, imageHint, isVideo }: StatusCardProps
         </div>
       </motion.div>
 
-      <MediaViewer 
-        isOpen={isViewerOpen}
-        onClose={() => setIsViewerOpen(false)}
-        mediaUrl={imageUrl}
-        isVideo={isVideo}
-        imageHint={imageHint}
-      />
+      {!selectionMode && (
+        <MediaViewer 
+          isOpen={isViewerOpen}
+          onClose={() => setIsViewerOpen(false)}
+          mediaUrl={imageUrl}
+          isVideo={isVideo}
+          imageHint={imageHint}
+        />
+      )}
     </>
   );
 }

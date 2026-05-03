@@ -5,17 +5,49 @@ import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusCard } from '@/components/status/StatusCard';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles, CheckSquare, X, Download, ListChecks } from 'lucide-react';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import { AdBanner } from '@/components/ads/AdBanner';
+import { Button } from '@/components/ui/button';
+import { useGallery } from '@/context/GalleryContext';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Home() {
-  const images = PlaceHolderImages;
-  const videos = PlaceHolderImages.filter((_, i) => i % 3 === 0);
+  const { saveMultipleMedia } = useGallery();
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  
+  const allMedia = PlaceHolderImages;
+  const imageMedia = PlaceHolderImages.filter((_, i) => i % 3 !== 0);
+  const videoMedia = PlaceHolderImages.filter((_, i) => i % 3 === 0);
 
   const handleRefresh = async () => {
-    // Simulate network delay for organic feel
     await new Promise(resolve => setTimeout(resolve, 1500));
+  };
+
+  const toggleSelectMode = () => {
+    setSelectionMode(!selectionMode);
+    setSelectedIds([]);
+  };
+
+  const toggleItemSelection = (id: string) => {
+    setSelectedIds(prev => 
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = (currentTabMedia: typeof allMedia) => {
+    setSelectedIds(currentTabMedia.map(m => m.id));
+  };
+
+  const handleUnmarkAll = () => {
+    setSelectedIds([]);
+  };
+
+  const handleBulkSave = () => {
+    const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
+    saveMultipleMedia(itemsToSave);
+    toggleSelectMode();
   };
 
   return (
@@ -24,64 +56,96 @@ export default function Home() {
         <div className="flex items-center justify-between mb-6 mt-2 px-2">
           <div>
             <h2 className="text-xl font-bold tracking-tight uppercase">Discover</h2>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Trending Protocols</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Protocol Archive</p>
           </div>
-          <div className="p-2 glass rounded-xl text-accent animate-pulse">
-            <Sparkles className="w-5 h-5" />
+          <div className="flex gap-2">
+            <Button 
+              size="icon" 
+              onClick={toggleSelectMode}
+              className={`glass rounded-xl transition-all ${selectionMode ? 'bg-primary text-primary-foreground' : 'text-accent'}`}
+            >
+              {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
+            </Button>
+            <div className="p-2 glass rounded-xl text-primary animate-pulse">
+              <Sparkles className="w-5 h-5" />
+            </div>
           </div>
         </div>
 
-        <div className="relative mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <input 
-            type="text" 
-            placeholder="Search the matrix..." 
-            className="w-full h-14 bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-muted-foreground/50"
-          />
-        </div>
+        {selectionMode && (
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20"
+          >
+            <span className="text-xs font-bold uppercase tracking-widest pl-2">
+              {selectedIds.length} Selected
+            </span>
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleSelectAll(allMedia)}>ALL</Button>
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>UNMARK</Button>
+              <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                <Download className="w-4 h-4 mr-2" /> SAVE
+              </Button>
+            </div>
+          </motion.div>
+        )}
 
         <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6 h-12 p-1 glass rounded-2xl border-white/5">
-            <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">FEED</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 mb-6 h-12 p-1 glass rounded-2xl border-white/5">
+            <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">ALL</TabsTrigger>
+            <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">IMAGES</TabsTrigger>
             <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">VIDEOS</TabsTrigger>
           </TabsList>
           
           <TabsContent value="all" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {images.slice(0, 4).map((img) => (
+              {allMedia.map((img) => (
                 <StatusCard 
                   key={img.id} 
                   id={img.id} 
                   imageUrl={img.imageUrl} 
                   imageHint={img.imageHint} 
+                  isVideo={img.id.includes('video') || Math.random() > 0.8}
+                  selectionMode={selectionMode}
+                  isSelected={selectedIds.includes(img.id)}
+                  onToggleSelect={toggleItemSelection}
                 />
               ))}
-              
-              {/* Ad Banner injected in the grid flow */}
               <div className="col-span-full py-2">
                 <AdBanner />
               </div>
-
-              {images.slice(4).map((img) => (
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="images" className="mt-0 outline-none">
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {imageMedia.map((img) => (
                 <StatusCard 
                   key={img.id} 
                   id={img.id} 
                   imageUrl={img.imageUrl} 
                   imageHint={img.imageHint} 
+                  selectionMode={selectionMode}
+                  isSelected={selectedIds.includes(img.id)}
+                  onToggleSelect={toggleItemSelection}
                 />
               ))}
             </div>
           </TabsContent>
-          
+
           <TabsContent value="videos" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {videos.map((vid) => (
+              {videoMedia.map((img) => (
                 <StatusCard 
-                  key={vid.id} 
-                  id={vid.id} 
-                  imageUrl={vid.imageUrl} 
-                  imageHint={vid.imageHint} 
-                  isVideo 
+                  key={img.id} 
+                  id={img.id} 
+                  imageUrl={img.imageUrl} 
+                  imageHint={img.imageHint} 
+                  isVideo
+                  selectionMode={selectionMode}
+                  isSelected={selectedIds.includes(img.id)}
+                  onToggleSelect={toggleItemSelection}
                 />
               ))}
             </div>

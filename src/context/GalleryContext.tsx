@@ -3,14 +3,15 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { Filesystem, Directory } from '@capacitor/filesystem';
 import { useToast } from '@/hooks/use-toast';
 import { ImagePlaceholder } from '@/lib/placeholder-images';
 
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
   saveMedia: (item: ImagePlaceholder) => Promise<void>;
+  saveMultipleMedia: (items: ImagePlaceholder[]) => Promise<void>;
   deleteMedia: (id: string) => Promise<void>;
+  deleteMultipleMedia: (ids: string[]) => Promise<void>;
   isMonitoring: boolean;
 }
 
@@ -49,6 +50,17 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     });
   }, [toast]);
 
+  const saveMultipleMedia = useCallback(async (items: ImagePlaceholder[]) => {
+    setSavedMedia(prev => {
+      const newItems = items.filter(item => !prev.find(p => p.id === item.id));
+      return [...newItems, ...prev];
+    });
+    toast({
+      title: "Bulk Save",
+      description: `${items.length} items saved to your archive.`,
+    });
+  }, [toast]);
+
   const deleteMedia = useCallback(async (id: string) => {
     setSavedMedia(prev => prev.filter(m => m.id !== id));
     toast({
@@ -57,14 +69,20 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     });
   }, [toast]);
 
+  const deleteMultipleMedia = useCallback(async (ids: string[]) => {
+    setSavedMedia(prev => prev.filter(m => !ids.includes(m.id)));
+    toast({
+      title: "Bulk Delete",
+      description: `${ids.length} items removed from archive.`,
+    });
+  }, [toast]);
+
   // Background "Monitoring" Simulation
-  // In a real Android app, this would use a Foreground Service
   useEffect(() => {
     const monitorFolder = async () => {
       setIsMonitoring(true);
-      // Simulating a detection of a new status every 60 seconds
       const interval = setInterval(async () => {
-        const randomChance = Math.random() > 0.7; // 30% chance of "new status"
+        const randomChance = Math.random() > 0.9; // Reduced frequency for better UX
         if (randomChance) {
           await LocalNotifications.schedule({
             notifications: [
@@ -78,7 +96,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
             ]
           });
         }
-      }, 60000);
+      }, 120000);
 
       return () => clearInterval(interval);
     };
@@ -87,7 +105,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <GalleryContext.Provider value={{ savedMedia, saveMedia, deleteMedia, isMonitoring }}>
+    <GalleryContext.Provider value={{ savedMedia, saveMedia, saveMultipleMedia, deleteMedia, deleteMultipleMedia, isMonitoring }}>
       {children}
     </GalleryContext.Provider>
   );
