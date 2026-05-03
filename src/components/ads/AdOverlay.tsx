@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, PlayCircle, Loader2, Play, Pause, Volume2, VolumeX } from 'lucide-react';
+import { X, Loader2, Play, Pause, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface AdOverlayProps {
@@ -50,9 +50,10 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
     }
   }, [isOpen, type]);
 
-  const handleClose = () => {
+  const handleCloseAction = () => {
     if (canClose) {
       if (type === 'rewarded' && onReward) onReward();
+      // Simply close, do NOT trigger any other ad logic here
       onClose();
     }
   };
@@ -88,7 +89,7 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={handleClose}
+                onClick={handleCloseAction}
                 disabled={!canClose}
                 className={`rounded-full glass-button w-12 h-12 transition-all ${!canClose ? 'opacity-50' : 'bg-white/20'}`}
               >
@@ -105,10 +106,8 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
               </div>
             ) : (
               <div className="relative w-full h-full flex items-center justify-center">
-                {/* Visual Background for Video */}
                 <div className="absolute inset-0 bg-gradient-to-b from-primary/20 via-transparent to-black" />
                 
-                {/* Video Controls Mock */}
                 <div className="relative z-10 flex flex-col items-center gap-8 px-6 text-center">
                   <div className="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center border border-primary/40 animate-pulse-glow">
                     {isPlaying ? <Pause className="w-10 h-10 text-primary fill-current" /> : <Play className="w-10 h-10 text-primary fill-current" />}
@@ -126,7 +125,6 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
                   </Button>
                 </div>
 
-                {/* Bottom Video Progress Bar */}
                 <div className="absolute bottom-12 left-6 right-6 space-y-4">
                   <div className="h-1 w-full bg-white/10 rounded-full overflow-hidden">
                     <motion.div 

@@ -18,33 +18,34 @@ export function PageAdListener() {
   useEffect(() => {
     if (isAdsRemoved()) return;
 
-    const checkAppOpen = () => {
-      if (adService.canShowAppOpen()) {
+    const checkAppOpen = async () => {
+      const canShow = await adService.canShowAppOpen();
+      if (canShow) {
         setAdState({ type: 'appOpen', isOpen: true });
       }
     };
 
-    // Initial check for App Open
-    const startTimer = setTimeout(checkAppOpen, 1000);
+    // Initial check for App Open with delay
+    const startTimer = setTimeout(checkAppOpen, 3000);
 
-    // Periodic 10-second check for the 5-minute idle timer
+    // Periodic check for the 5-minute idle timer
     const interval = setInterval(async () => {
       const shouldShowIdle = await adService.triggerIdleInterstitial();
       if (shouldShowIdle) {
         console.log('Ad Engine: Interval ad triggered due to 5-minute inactivity.');
         setAdState({ type: 'interstitial', isOpen: true });
       }
-    }, 10000); 
+    }, 15000); 
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         checkAppOpen();
-        adService.recordAction(); // Record action when app returns to foreground
+        adService.recordAction(); 
       }
     };
 
     const handleUserInteraction = () => {
-      adService.recordAction(); // Reset idle timer on any click/touch
+      adService.recordAction(); // Reset idle timer on any interaction
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
