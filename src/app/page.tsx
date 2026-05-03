@@ -68,7 +68,7 @@ export default function Home() {
             </span>
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleSelectAll(allMedia)}>ALL</Button>
-              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>UNMARK</Button>
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleUnmarkAll()}>UNMARK</Button>
               <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
                 <Download className="w-4 h-4 mr-2" /> SAVE
               </Button>
@@ -104,13 +104,13 @@ export default function Home() {
           
           <TabsContent value="all" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {allMedia.map((img) => (
+              {allMedia.map((img, index) => (
                 <StatusCard 
                   key={img.id} 
                   id={img.id} 
                   imageUrl={img.imageUrl} 
                   imageHint={img.imageHint} 
-                  isVideo={img.id.includes('video') || Math.random() > 0.8}
+                  isVideo={img.id.includes('video') || index % 5 === 0}
                   selectionMode={selectionMode}
                   isSelected={selectedIds.includes(img.id)}
                   onToggleSelect={toggleItemSelection}
