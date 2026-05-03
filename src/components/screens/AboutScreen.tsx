@@ -1,39 +1,20 @@
 "use client"
 
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ShieldCheck, Globe, Mail, Github } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/Logo';
-import { adService } from '@/lib/ad-service';
-import { AdOverlay } from '@/components/ads/AdOverlay';
-import { usePremium } from '@/hooks/use-premium';
 
 interface AboutScreenProps {
   onBack: () => void;
 }
 
 export function AboutScreen({ onBack }: AboutScreenProps) {
-  const { isAdsRemoved } = usePremium();
-  const [showInterstitial, setShowInterstitial] = useState(false);
-
-  const handleBack = () => {
-    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
-      setShowInterstitial(true);
-    } else {
-      onBack();
-    }
-  };
-
-  const handleInterstitialClose = () => {
-    setShowInterstitial(false);
-    onBack();
-  };
-
   return (
     <div className="px-6 max-w-4xl mx-auto min-h-screen flex flex-col pt-2">
       <div className="flex items-center gap-4 mb-8">
-        <Button variant="ghost" size="icon" onClick={handleBack} className="rounded-full glass-button">
+        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full glass-button">
           <ChevronLeft className="w-6 h-6" />
         </Button>
         <h2 className="text-xl font-black tracking-tight">About us</h2>
@@ -105,12 +86,6 @@ export function AboutScreen({ onBack }: AboutScreenProps) {
           © 2024 Status Server Neural Labs
         </p>
       </div>
-
-      <AdOverlay 
-        type="interstitial" 
-        isOpen={showInterstitial} 
-        onClose={handleInterstitialClose} 
-      />
     </div>
   );
 }

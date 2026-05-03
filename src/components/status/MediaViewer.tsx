@@ -1,13 +1,15 @@
-
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { X, Download, Share2, Image as ImageIcon, Play, Pause, Maximize, Wallpaper } from 'lucide-react';
+import { X, Download, Share2, Play, Pause, Maximize, Wallpaper, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Share } from '@capacitor/share';
 import { ActionSheet, ActionSheetButtonStyle } from '@capacitor/action-sheet';
 import { useToast } from '@/hooks/use-toast';
+import { adService } from '@/lib/ad-service';
+import { usePremium } from '@/hooks/use-premium';
+import { AdOverlay } from '@/components/ads/AdOverlay';
 
 interface MediaViewerProps {
   isOpen: boolean;
@@ -19,9 +21,11 @@ interface MediaViewerProps {
 
 export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: MediaViewerProps) {
   const { toast } = useToast();
+  const { isAdsRemoved } = usePremium();
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [showInterstitial, setShowInterstitial] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   
   // Drag to close gestures
@@ -38,9 +42,22 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
     return () => { document.body.style.overflow = 'auto'; };
   }, [isOpen]);
 
+  const handleCloseTrigger = () => {
+    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+      setShowInterstitial(true);
+    } else {
+      onClose();
+    }
+  };
+
+  const handleInterstitialClose = () => {
+    setShowInterstitial(false);
+    onClose();
+  };
+
   const handleDragEnd = (_: any, info: any) => {
     if (Math.abs(info.offset.y) > 150 || Math.abs(info.velocity.y) > 500) {
-      onClose();
+      handleCloseTrigger();
     }
   };
 
@@ -103,112 +120,120 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center touch-none"
-        >
-          {/* Header Controls */}
-          <motion.div 
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-50 bg-gradient-to-b from-black/60 to-transparent safe-area-top"
-          >
-            <Button variant="ghost" size="icon" onClick={onClose} className="glass-button rounded-full text-white">
-              <X className="w-6 h-6" />
-            </Button>
-            <div className="flex gap-2">
-              {!isVideo && (
-                <Button variant="ghost" size="icon" onClick={handleSetWallpaper} className="glass-button rounded-full text-primary">
-                  <Wallpaper className="w-5 h-5" />
-                </Button>
-              )}
-              <Button variant="ghost" size="icon" onClick={handleShare} className="glass-button rounded-full text-accent">
-                <Share2 className="w-5 h-5" />
-              </Button>
-            </div>
-          </motion.div>
-
-          {/* Media Content */}
+    <>
+      <AnimatePresence>
+        {isOpen && (
           <motion.div
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            onDragEnd={handleDragEnd}
-            style={{ y, opacity, scale }}
-            className="relative w-full h-full flex items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center touch-none"
           >
-            {isVideo ? (
-              <div className="relative w-full aspect-video md:max-w-4xl group">
-                <video
-                  ref={videoRef}
-                  src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-                  className="w-full h-full object-contain"
-                  autoPlay
-                  loop
-                  onTimeUpdate={handleTimeUpdate}
-                  onLoadedMetadata={() => setDuration(videoRef.current?.duration || 0)}
-                  onClick={togglePlay}
-                />
-                
-                {/* Custom Video Controls */}
-                <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4">
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={progress}
-                    onChange={handleSeek}
-                    className="w-full h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-primary"
+            {/* Header Controls */}
+            <motion.div 
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-50 bg-gradient-to-b from-black/60 to-transparent safe-area-top"
+            >
+              <Button variant="ghost" size="icon" onClick={handleCloseTrigger} className="glass-button rounded-full text-white">
+                <X className="w-6 h-6" />
+              </Button>
+              <div className="flex gap-2">
+                {!isVideo && (
+                  <Button variant="ghost" size="icon" onClick={handleSetWallpaper} className="glass-button rounded-full text-primary">
+                    <Wallpaper className="w-5 h-5" />
+                  </Button>
+                )}
+                <Button variant="ghost" size="icon" onClick={handleShare} className="glass-button rounded-full text-accent">
+                  <Share2 className="w-5 h-5" />
+                </Button>
+              </div>
+            </motion.div>
+
+            {/* Media Content */}
+            <motion.div
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              onDragEnd={handleDragEnd}
+              style={{ y, opacity, scale }}
+              className="relative w-full h-full flex items-center justify-center"
+            >
+              {isVideo ? (
+                <div className="relative w-full aspect-video md:max-w-4xl group">
+                  <video
+                    ref={videoRef}
+                    src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                    className="w-full h-full object-contain"
+                    autoPlay
+                    loop
+                    onTimeUpdate={handleTimeUpdate}
+                    onLoadedMetadata={() => setDuration(videoRef.current?.duration || 0)}
+                    onClick={togglePlay}
                   />
-                  <div className="flex items-center justify-between text-white/80">
-                    <div className="flex items-center gap-4">
-                      <Button variant="ghost" size="icon" onClick={togglePlay} className="text-white hover:text-primary p-0 h-auto w-auto">
-                        {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current" />}
+                  
+                  {/* Custom Video Controls */}
+                  <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={progress}
+                      onChange={handleSeek}
+                      className="w-full h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-primary"
+                    />
+                    <div className="flex items-center justify-between text-white/80">
+                      <div className="flex items-center gap-4">
+                        <Button variant="ghost" size="icon" onClick={togglePlay} className="text-white hover:text-primary p-0 h-auto w-auto">
+                          {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current" />}
+                        </Button>
+                        <span className="text-[10px] font-mono tracking-widest">
+                          {Math.floor((videoRef.current?.currentTime || 0) / 60)}:
+                          {String(Math.floor((videoRef.current?.currentTime || 0) % 60)).padStart(2, '0')} 
+                          / 
+                          {Math.floor(duration / 60)}:
+                          {String(Math.floor(duration % 60)).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <Button variant="ghost" size="icon" className="text-white p-0 h-auto w-auto">
+                        <Maximize className="w-5 h-5" />
                       </Button>
-                      <span className="text-[10px] font-mono tracking-widest">
-                        {Math.floor((videoRef.current?.currentTime || 0) / 60)}:
-                        {String(Math.floor((videoRef.current?.currentTime || 0) % 60)).padStart(2, '0')} 
-                        / 
-                        {Math.floor(duration / 60)}:
-                        {String(Math.floor(duration % 60)).padStart(2, '0')}
-                      </span>
                     </div>
-                    <Button variant="ghost" size="icon" className="text-white p-0 h-auto w-auto">
-                      <Maximize className="w-5 h-5" />
-                    </Button>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <motion.div 
-                className="w-full h-full flex items-center justify-center p-4"
-                whileTap={{ scale: 1.5 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <img
-                  src={mediaUrl}
-                  alt={imageHint}
-                  className="max-w-full max-h-full object-contain shadow-2xl rounded-lg"
-                  draggable={false}
-                />
-              </motion.div>
-            )}
-          </motion.div>
+              ) : (
+                <motion.div 
+                  className="w-full h-full flex items-center justify-center p-4"
+                  whileTap={{ scale: 1.5 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  <img
+                    src={mediaUrl}
+                    alt={imageHint}
+                    className="max-w-full max-h-full object-contain shadow-2xl rounded-lg"
+                    draggable={false}
+                  />
+                </motion.div>
+              )}
+            </motion.div>
 
-          {/* Swipe Indicator */}
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.4 }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none"
-          >
-            <div className="w-12 h-1 bg-white/30 rounded-full" />
-            <span className="text-[8px] text-white/50 tracking-[0.4em]">Swipe to close</span>
+            {/* Swipe Indicator */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none"
+            >
+              <div className="w-12 h-1 bg-white/30 rounded-full" />
+              <span className="text-[8px] text-white/50 tracking-[0.4em]">Swipe to close</span>
+            </motion.div>
           </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+
+      <AdOverlay 
+        type="interstitial" 
+        isOpen={showInterstitial} 
+        onClose={handleInterstitialClose} 
+      />
+    </>
   );
 }
