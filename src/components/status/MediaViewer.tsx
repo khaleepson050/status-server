@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { X, Download, Share2, Play, Pause, Maximize, Wallpaper, Volume2, VolumeX } from 'lucide-react';
+import { X, Share2, Play, Pause, Maximize, Wallpaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Share } from '@capacitor/share';
 import { ActionSheet, ActionSheetButtonStyle } from '@capacitor/action-sheet';
@@ -28,7 +28,6 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   const [showInterstitial, setShowInterstitial] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   
-  // Drag to close gestures
   const y = useMotionValue(0);
   const opacity = useTransform(y, [-200, 0, 200], [0, 1, 0]);
   const scale = useTransform(y, [-200, 0, 200], [0.8, 1, 0.8]);
@@ -43,6 +42,7 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   }, [isOpen]);
 
   const handleCloseTrigger = () => {
+    adService.recordAction(); // Record action for idle timer
     if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
       setShowInterstitial(true);
     } else {
@@ -129,7 +129,6 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center touch-none"
           >
-            {/* Header Controls */}
             <motion.div 
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -150,7 +149,6 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
               </div>
             </motion.div>
 
-            {/* Media Content */}
             <motion.div
               drag="y"
               dragConstraints={{ top: 0, bottom: 0 }}
@@ -171,7 +169,6 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
                     onClick={togglePlay}
                   />
                   
-                  {/* Custom Video Controls */}
                   <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4">
                     <input
                       type="range"
@@ -216,7 +213,6 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
               )}
             </motion.div>
 
-            {/* Swipe Indicator */}
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.4 }}

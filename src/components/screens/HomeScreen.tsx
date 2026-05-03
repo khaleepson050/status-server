@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useGallery } from '@/context/GalleryContext';
 import { motion } from 'framer-motion';
 import { AD_CONFIG } from '@/config/ad-config';
+import { adService } from '@/lib/ad-service';
 
 export function HomeScreen() {
   const { saveMultipleMedia } = useGallery();
@@ -50,6 +51,7 @@ export function HomeScreen() {
   const handleBulkSave = () => {
     const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
     saveMultipleMedia(itemsToSave);
+    adService.recordAction(); // Reset idle timer
     toggleSelectMode();
   };
 
@@ -104,7 +106,7 @@ export function HomeScreen() {
           
           <TabsContent value="all" className="mt-0 outline-none">
             <div className="columns-2 md:columns-3 gap-4 space-y-4">
-              {/* Permanent first ad inside the grid */}
+              {/* Native ad is now first in the grid */}
               {!selectionMode && <NativeAd />}
               
               {allMedia.map((img, index) => (

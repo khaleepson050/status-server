@@ -56,6 +56,8 @@ export function StatusCard({
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
     
+    adService.recordAction(); // Record action for idle timer
+    
     // Trigger Interstitial on download action
     if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
       setShowInterstitial(true);
@@ -79,6 +81,8 @@ export function StatusCard({
 
   const handleQuickSave = (e: React.MouseEvent) => {
     e.stopPropagation();
+    
+    adService.recordAction(); // Record action for idle timer
     
     // Trigger Interstitial on quick save action
     if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
@@ -126,7 +130,6 @@ export function StatusCard({
             </div>
           )}
 
-          {/* Selection Indicator Overlay */}
           {selectionMode && isLoaded && (
             <div className="absolute inset-0 bg-black/20 flex items-center justify-center z-20">
               <motion.div
@@ -142,7 +145,6 @@ export function StatusCard({
             </div>
           )}
 
-          {/* Action Overlays (Hidden in Selection Mode) */}
           <AnimatePresence>
             {!selectionMode && isHovered && isLoaded && (
               <motion.div 
