@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from 'react';
-import { Crown, MoreVertical } from 'lucide-react';
+import { Crown, MoreVertical, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/Logo';
 import {
@@ -14,6 +14,8 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { TabType } from '@/app/page';
 import { RateUsDialog } from '@/components/modals/RateUsDialog';
+import { usePremium } from '@/hooks/use-premium';
+import { motion } from 'framer-motion';
 
 interface HeaderProps {
   onLogoClick?: () => void;
@@ -22,6 +24,7 @@ interface HeaderProps {
 
 export function Header({ onLogoClick, onNavigate }: HeaderProps) {
   const { toast } = useToast();
+  const { isAdsRemoved } = usePremium();
   const [isRateOpen, setIsRateOpen] = useState(false);
 
   const handleLinkClick = (tab: TabType, name: string) => {
@@ -56,22 +59,38 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
             className="flex items-center gap-3 active:scale-95 transition-transform cursor-pointer"
           >
             <Logo size={42} />
-            <div>
+            <div className="hidden sm:block">
               <h1 className="text-xl font-black tracking-tighter flex items-center gap-1">
                 Status <span className="text-primary">Server</span>
               </h1>
               <p className="text-[8px] text-muted-foreground font-bold tracking-[0.4em]">Neural archive</p>
             </div>
           </div>
+          
           <div className="flex items-center gap-3">
-            <Button 
-              size="icon" 
-              onClick={() => onNavigate?.('premium')}
-              className="w-10 h-10 rounded-full glass-button relative overflow-hidden group border-primary/30 animate-pulse-glow"
-            >
-              <Crown className="w-5 h-5 text-primary fill-primary group-hover:scale-110 transition-transform" />
-              <div className="absolute inset-0 bg-primary/20 animate-ping rounded-full" />
-            </Button>
+            {/* Dynamic Premium Indicator: CTA vs Badge */}
+            {isAdsRemoved() ? (
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full shadow-[0_0_15px_rgba(0,204,82,0.1)]"
+              >
+                <Crown className="w-4 h-4 text-primary fill-primary" />
+                <span className="text-[9px] font-black text-primary tracking-[0.2em] uppercase">Pro active</span>
+              </motion.div>
+            ) : (
+              <Button 
+                size="sm" 
+                onClick={() => onNavigate?.('premium')}
+                className="h-10 px-5 rounded-full bg-primary text-primary-foreground font-bold text-[10px] tracking-widest uppercase group relative overflow-hidden animate-pulse-glow"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  <Zap className="w-3.5 h-3.5 fill-current" />
+                  Upgrade
+                </span>
+                <div className="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-500" />
+              </Button>
+            )}
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

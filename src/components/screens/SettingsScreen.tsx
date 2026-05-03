@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -14,7 +13,8 @@ import {
   Zap,
   Bell,
   Trash2,
-  Cpu
+  Cpu,
+  CheckCircle2
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { usePremium } from '@/hooks/use-premium';
@@ -29,7 +29,7 @@ interface SettingsScreenProps {
 }
 
 export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
-  const { isPremium } = usePremium();
+  const { isAdsRemoved, isPremium, getRemainingRewardedTime } = usePremium();
   const { toast } = useToast();
   const { requestWakeLock, releaseWakeLock, isActive: isWakeLockActive } = useWakeLock();
   const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
@@ -149,7 +149,30 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
 
   return (
     <div className="px-6 max-w-4xl mx-auto min-h-screen pt-2">
-      {!isPremium && (
+      {/* Dynamic Premium Header: CTA vs Active Status */}
+      {isAdsRemoved() ? (
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="relative p-8 mb-8 rounded-[2.5rem] overflow-hidden glass border border-primary/20 bg-primary/5 shadow-[0_0_30px_rgba(0,204,82,0.05)]"
+        >
+          <div className="flex items-center justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-primary" />
+                <h2 className="text-2xl font-black tracking-tight text-foreground">Pro active</h2>
+              </div>
+              <p className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase">
+                {isPremium ? "Lifetime subscription active" : getRemainingRewardedTime() || "Premium enabled"}
+              </p>
+            </div>
+            <div className="p-4 bg-primary/10 rounded-2xl border border-primary/20 text-primary">
+              <Crown className="w-10 h-10 fill-current" />
+            </div>
+          </div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl rounded-full -mr-10 -mt-10" />
+        </motion.div>
+      ) : (
         <motion.div 
           whileTap={{ scale: 0.98 }}
           onClick={onGoPremium}
@@ -159,7 +182,7 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
           <div className="relative z-10 flex items-center justify-between">
             <div className="space-y-1 text-white">
               <h2 className="text-2xl font-bold tracking-tight">Go pro</h2>
-              <p className="text-white/70 text-[10px] font-bold tracking-widest">Unlock premium features</p>
+              <p className="text-white/70 text-[10px] font-bold tracking-widest uppercase">Unlock premium features</p>
             </div>
             <div className="p-3 bg-white/20 backdrop-blur-md rounded-2xl border border-white/30 text-white">
               <Crown className="w-8 h-8 fill-current" />
