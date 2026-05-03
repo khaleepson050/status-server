@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -18,29 +17,29 @@ export function Logo({ className, size = 40 }: LogoProps) {
         viewBox="0 0 100 100" 
         fill="none" 
         xmlns="http://www.w3.org/2000/svg"
-        className="drop-shadow-[0_0_15px_rgba(0,255,102,0.4)]"
+        className="drop-shadow-[0_0_15px_rgba(0,204,82,0.2)]"
       >
         <defs>
           {/* Silver Chrome Gradient for the Circle */}
           <linearGradient id="chromeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F3F4F6" />
-            <stop offset="30%" stopColor="#94A3B8" />
-            <stop offset="60%" stopColor="#E2E8F0" />
-            <stop offset="100%" stopColor="#475569" />
+            <stop offset="0%" stopColor="#94A3B8" />
+            <stop offset="30%" stopColor="#F1F5F9" />
+            <stop offset="60%" stopColor="#CBD5E1" />
+            <stop offset="100%" stopColor="#64748B" />
           </linearGradient>
           
           {/* Neon Glow Filter */}
           <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feGaussianBlur stdDeviation="3" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
 
           {/* 3D Depth Shadow */}
           <filter id="innerShadow">
-            <feOffset dx="2" dy="2" />
-            <feGaussianBlur stdDeviation="2" result="offset-blur" />
+            <feOffset dx="1" dy="1" />
+            <feGaussianBlur stdDeviation="1" result="offset-blur" />
             <feComposite operator="out" in="SourceGraphic" in2="offset-blur" result="inverse" />
-            <feFlood floodColor="black" floodOpacity="0.5" result="color" />
+            <feFlood floodColor="black" floodOpacity="0.2" result="color" />
             <feComposite operator="in" in="color" in2="inverse" result="shadow" />
             <feComposite operator="over" in="shadow" in2="SourceGraphic" />
           </filter>
@@ -53,7 +52,7 @@ export function Logo({ className, size = 40 }: LogoProps) {
           r="46" 
           stroke="url(#chromeGradient)" 
           strokeWidth="3" 
-          fill="rgba(31, 41, 55, 0.4)"
+          fill="rgba(255, 255, 255, 0.6)"
           className="backdrop-blur-sm"
         />
         
@@ -62,7 +61,7 @@ export function Logo({ className, size = 40 }: LogoProps) {
           cx="50" 
           cy="50" 
           r="40" 
-          stroke="rgba(0, 255, 102, 0.1)" 
+          stroke="rgba(0, 204, 82, 0.1)" 
           strokeWidth="1" 
           strokeDasharray="4 4"
         />
@@ -71,7 +70,7 @@ export function Logo({ className, size = 40 }: LogoProps) {
         <g filter="url(#neonGlow)">
           <path 
             d="M50 22V62M50 62L32 44M50 62L68 44" 
-            stroke="#00FF66" 
+            stroke="#00CC52" 
             strokeWidth="7" 
             strokeLinecap="round" 
             strokeLinejoin="round"
@@ -79,7 +78,7 @@ export function Logo({ className, size = 40 }: LogoProps) {
           />
           <path 
             d="M28 75H72" 
-            stroke="#00FF66" 
+            stroke="#00CC52" 
             strokeWidth="7" 
             strokeLinecap="round"
             filter="url(#innerShadow)"
@@ -90,7 +89,7 @@ export function Logo({ className, size = 40 }: LogoProps) {
         <path 
           d="M20 30C25 20 40 15 50 15" 
           stroke="white" 
-          strokeOpacity="0.4" 
+          strokeOpacity="0.8" 
           strokeWidth="1.5" 
           strokeLinecap="round" 
         />

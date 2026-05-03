@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -34,7 +33,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
       transition={{ duration: 0.8, ease: "easeInOut" }}
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden"
       style={{
-        background: 'radial-gradient(circle at center, #1F2937 0%, #0B0E11 100%)'
+        background: 'radial-gradient(circle at center, #F3F4F6 0%, #FFFFFF 100%)'
       }}
     >
       {/* Centered Logo with Pulse */}
@@ -68,9 +67,9 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
           <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">System Initializing</span>
           <span className="text-[10px] font-mono text-primary">{Math.round(progress)}%</span>
         </div>
-        <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+        <div className="h-1 w-full bg-black/5 rounded-full overflow-hidden border border-black/5">
           <motion.div 
-            className="h-full bg-primary shadow-[0_0_10px_rgba(0,255,102,0.5)]"
+            className="h-full bg-primary shadow-[0_0_10px_rgba(0,204,82,0.3)]"
             style={{ width: `${progress}%` }}
             transition={{ ease: "linear" }}
           />

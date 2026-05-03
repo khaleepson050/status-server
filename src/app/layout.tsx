@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -28,7 +27,7 @@ export default function RootLayout({
   }, [showSplash]);
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -41,10 +40,10 @@ export default function RootLayout({
             {showSplash ? (
               <SplashScreen key="splash" onFinish={() => setShowSplash(false)} />
             ) : (
-              <div key="main-content" className="min-h-screen bg-[#0B0E11] relative flex flex-col overflow-hidden text-[#F3F4F6]">
-                {/* Background Ambient Glow */}
-                <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/5 blur-[150px] rounded-full pointer-events-none" />
-                <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/5 blur-[150px] rounded-full pointer-events-none" />
+              <div key="main-content" className="min-h-screen bg-background relative flex flex-col overflow-hidden text-foreground">
+                {/* Background Ambient Glow (Lightened) */}
+                <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
+                <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 
                 <StatusBar />
                 <Header />

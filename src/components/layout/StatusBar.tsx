@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -66,19 +65,19 @@ export function StatusBar() {
 
   const getBatteryIcon = () => {
     if (battery === null) return <Battery className="w-4 h-4" />;
-    if (battery > 80) return <BatteryFull className="w-4 h-4 text-green-400" />;
-    if (battery > 30) return <BatteryMedium className="w-4 h-4 text-yellow-400" />;
+    if (battery > 80) return <BatteryFull className="w-4 h-4 text-green-600" />;
+    if (battery > 30) return <BatteryMedium className="w-4 h-4 text-yellow-600" />;
     return <BatteryLow className="w-4 h-4 text-destructive animate-pulse" />;
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-8 px-6 flex items-center justify-between z-[100] text-[10px] font-bold tracking-widest text-muted-foreground bg-background/50 backdrop-blur-sm">
+    <div className="fixed top-0 left-0 right-0 h-8 px-6 flex items-center justify-between z-[100] text-[10px] font-bold tracking-widest text-muted-foreground bg-background/30 backdrop-blur-sm">
       <div className="flex items-center gap-1">
         <span>{currentTime}</span>
       </div>
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-1">
-          {isOnline ? <Wifi className="w-3.5 h-3.5 text-accent" /> : <WifiOff className="w-3.5 h-3.5 text-destructive" />}
+          {isOnline ? <Wifi className="w-3.5 h-3.5 text-primary" /> : <WifiOff className="w-3.5 h-3.5 text-destructive" />}
         </div>
         <div className="flex items-center gap-1">
           {battery !== null && <span>{battery}%</span>}
