@@ -3,7 +3,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { X, Share2, Play, Pause, Maximize, Wallpaper } from 'lucide-react';
+import { ChevronLeft, Share2, Play, Pause, Maximize, Wallpaper } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Share } from '@capacitor/share';
 import { ActionSheet, ActionSheetButtonStyle } from '@capacitor/action-sheet';
@@ -42,7 +42,7 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   }, [isOpen]);
 
   const handleCloseTrigger = async () => {
-    // Logic for Back Button: Trigger Interstitial Ad if due
+    // Back action triggers ad if due
     adService.recordAction(); 
     
     const shouldShow = await adService.shouldShowInterstitial();
@@ -140,7 +140,7 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
               className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-50 bg-gradient-to-b from-black/60 to-transparent safe-area-top"
             >
               <Button variant="ghost" size="icon" onClick={handleCloseTrigger} className="glass-button rounded-full text-white">
-                <X className="w-6 h-6" />
+                <ChevronLeft className="w-6 h-6" />
               </Button>
               <div className="flex gap-2">
                 {!isVideo && (
