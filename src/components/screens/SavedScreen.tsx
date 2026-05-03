@@ -7,6 +7,8 @@ import { useGallery } from '@/context/GalleryContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from '@/components/ui/button';
+import { NativeAd } from '@/components/ads/NativeAd';
+import { AD_CONFIG } from '@/config/ad-config';
 
 export function SavedScreen() {
   const { savedMedia, deleteMultipleMedia } = useGallery();
@@ -97,55 +99,66 @@ export function SavedScreen() {
           </div>
 
           <TabsContent value="all" className="mt-0 outline-none">
-            <div className="columns-2 md:columns-3 gap-4">
+            {/* Permanent Top Ad */}
+            {!selectionMode && <NativeAd />}
+            
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
               <AnimatePresence mode="popLayout">
-                {savedMedia.map((item) => (
-                  <StatusCard 
-                    key={item.id} 
-                    id={item.id} 
-                    imageUrl={item.imageUrl} 
-                    imageHint={item.imageHint} 
-                    selectionMode={selectionMode}
-                    isSelected={selectedIds.includes(item.id)}
-                    onToggleSelect={toggleItemSelection}
-                  />
+                {savedMedia.map((item, index) => (
+                  <React.Fragment key={item.id}>
+                    <StatusCard 
+                      id={item.id} 
+                      imageUrl={item.imageUrl} 
+                      imageHint={item.imageHint} 
+                      selectionMode={selectionMode}
+                      isSelected={selectedIds.includes(item.id)}
+                      onToggleSelect={toggleItemSelection}
+                    />
+                    {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
+                  </React.Fragment>
                 ))}
               </AnimatePresence>
             </div>
           </TabsContent>
           
           <TabsContent value="images" className="mt-0 outline-none">
-            <div className="columns-2 md:columns-3 gap-4">
+            {!selectionMode && <NativeAd />}
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
               <AnimatePresence mode="popLayout">
-                {imageMedia.map((item) => (
-                  <StatusCard 
-                    key={item.id} 
-                    id={item.id} 
-                    imageUrl={item.imageUrl} 
-                    imageHint={item.imageHint} 
-                    selectionMode={selectionMode}
-                    isSelected={selectedIds.includes(item.id)}
-                    onToggleSelect={toggleItemSelection}
-                  />
+                {imageMedia.map((item, index) => (
+                  <React.Fragment key={item.id}>
+                    <StatusCard 
+                      id={item.id} 
+                      imageUrl={item.imageUrl} 
+                      imageHint={item.imageHint} 
+                      selectionMode={selectionMode}
+                      isSelected={selectedIds.includes(item.id)}
+                      onToggleSelect={toggleItemSelection}
+                    />
+                    {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
+                  </React.Fragment>
                 ))}
               </AnimatePresence>
             </div>
           </TabsContent>
 
           <TabsContent value="videos" className="mt-0 outline-none">
-            <div className="columns-2 md:columns-3 gap-4">
+            {!selectionMode && <NativeAd />}
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
               <AnimatePresence mode="popLayout">
-                {videoMedia.map((item) => (
-                  <StatusCard 
-                    key={item.id} 
-                    id={item.id} 
-                    imageUrl={item.imageUrl} 
-                    imageHint={item.imageHint} 
-                    isVideo
-                    selectionMode={selectionMode}
-                    isSelected={selectedIds.includes(item.id)}
-                    onToggleSelect={toggleItemSelection}
-                  />
+                {videoMedia.map((item, index) => (
+                  <React.Fragment key={item.id}>
+                    <StatusCard 
+                      id={item.id} 
+                      imageUrl={item.imageUrl} 
+                      imageHint={item.imageHint} 
+                      isVideo
+                      selectionMode={selectionMode}
+                      isSelected={selectedIds.includes(item.id)}
+                      onToggleSelect={toggleItemSelection}
+                    />
+                    {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
+                  </React.Fragment>
                 ))}
               </AnimatePresence>
             </div>
