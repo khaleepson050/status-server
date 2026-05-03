@@ -4,12 +4,13 @@
 import React from 'react';
 import { usePremium } from '@/hooks/use-premium';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 export function AdBanner({ className }: { className?: string }) {
-  const { isPremium } = usePremium();
+  const { isAdsRemoved } = usePremium();
 
-  // If the In-App Purchase state is true, we hide ads (AppLovin-MAX logic)
-  if (isPremium) return null;
+  // Hide ads if either permanent premium or rewarded premium is active
+  if (isAdsRemoved()) return null;
 
   return (
     <div className={cn(
@@ -21,7 +22,9 @@ export function AdBanner({ className }: { className?: string }) {
       </div>
       <div className="flex flex-col items-center gap-1">
         <span className="text-xs font-bold text-white/50">APPLOVIN MAX AD UNIT</span>
-        <span className="text-[10px] text-primary underline cursor-pointer">Remove ads with PRO</span>
+        <Link href="/premium" className="text-[10px] text-primary underline cursor-pointer hover:text-accent transition-colors">
+          Remove ads with PRO or Watch Video
+        </Link>
       </div>
     </div>
   );
