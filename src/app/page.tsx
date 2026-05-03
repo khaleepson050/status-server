@@ -63,14 +63,14 @@ export default function Home() {
             animate={{ opacity: 1, scale: 1 }}
             className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20 mt-2"
           >
-            <span className="text-xs font-bold uppercase tracking-widest pl-2">
+            <span className="text-xs font-bold tracking-widest pl-2">
               {selectedIds.length} Selected
             </span>
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleSelectAll(allMedia)}>ALL</Button>
-              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleUnmarkAll()}>UNMARK</Button>
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleSelectAll(allMedia)}>All</Button>
+              <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={() => handleUnmarkAll()}>Unmark</Button>
               <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                <Download className="w-4 h-4 mr-2" /> SAVE
+                <Download className="w-4 h-4 mr-2" /> Save
               </Button>
             </div>
           </motion.div>
@@ -79,9 +79,9 @@ export default function Home() {
         <Tabs defaultValue="all" className="w-full mt-4">
           <div className="flex items-center gap-2 mb-6">
             <TabsList className="flex-1 grid grid-cols-3 h-12 p-1 glass rounded-2xl border-white/5">
-              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">ALL</TabsTrigger>
-              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">IMAGES</TabsTrigger>
-              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">VIDEOS</TabsTrigger>
+              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">All</TabsTrigger>
+              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Images</TabsTrigger>
+              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Videos</TabsTrigger>
             </TabsList>
             
             <div className="flex gap-1.5 h-12">

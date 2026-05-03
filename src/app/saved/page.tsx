@@ -57,14 +57,14 @@ export default function SavedPage() {
           animate={{ opacity: 1, scale: 1 }}
           className="flex items-center justify-between mb-4 glass-card p-3 border-destructive/20 mt-4"
         >
-          <span className="text-xs font-bold uppercase tracking-widest pl-2">
+          <span className="text-xs font-bold tracking-widest pl-2">
             {selectedIds.length} Selected
           </span>
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>ALL</Button>
-            <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>UNMARK</Button>
+            <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
+            <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>Unmark</Button>
             <Button size="sm" variant="destructive" className="rounded-xl" onClick={handleBulkDelete} disabled={selectedIds.length === 0}>
-              <Trash2 className="w-4 h-4 mr-2" /> DELETE
+              <Trash2 className="w-4 h-4 mr-2" /> Delete
             </Button>
           </div>
         </motion.div>
@@ -74,9 +74,9 @@ export default function SavedPage() {
         <Tabs defaultValue="all" className="w-full mt-4">
           <div className="flex items-center gap-2 mb-6">
             <TabsList className="flex-1 grid grid-cols-3 h-12 p-1 glass rounded-2xl border-white/5">
-              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">ALL</TabsTrigger>
-              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">IMAGES</TabsTrigger>
-              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">VIDEOS</TabsTrigger>
+              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">All</TabsTrigger>
+              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Images</TabsTrigger>
+              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Videos</TabsTrigger>
             </TabsList>
 
             <div className="flex gap-1.5 h-12">
@@ -163,7 +163,7 @@ export default function SavedPage() {
             <div className="absolute inset-0 bg-primary/5 blur-2xl rounded-full" />
           </div>
           <div>
-            <h3 className="text-2xl font-bold">Archive Empty</h3>
+            <h3 className="text-2xl font-bold">Archive empty</h3>
             <p className="text-muted-foreground text-sm max-w-[240px] mx-auto mt-2">
               Statuses you save from the matrix will appear here for high-fidelity offline viewing.
             </p>

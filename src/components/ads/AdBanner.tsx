@@ -17,13 +17,13 @@ export function AdBanner({ className }: { className?: string }) {
       "w-full h-20 glass-card flex items-center justify-center relative overflow-hidden my-4 border-dashed border-white/20",
       className
     )}>
-      <div className="absolute top-0 right-0 p-1 bg-white/10 rounded-bl-lg text-[8px] text-muted-foreground uppercase tracking-widest">
+      <div className="absolute top-0 right-0 p-1 bg-white/10 rounded-bl-lg text-[8px] text-muted-foreground tracking-widest">
         Sponsored
       </div>
       <div className="flex flex-col items-center gap-1">
-        <span className="text-xs font-bold text-white/50">APPLOVIN MAX AD UNIT</span>
+        <span className="text-xs font-bold text-white/50">Applovin max ad unit</span>
         <Link href="/premium" className="text-[10px] text-primary underline cursor-pointer hover:text-accent transition-colors">
-          Remove ads with PRO or Watch Video
+          Remove ads with pro or Watch video
         </Link>
       </div>
     </div>

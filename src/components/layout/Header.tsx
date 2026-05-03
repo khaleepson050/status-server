@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -14,9 +15,9 @@ export function Header() {
           <Logo size={42} />
           <div>
             <h1 className="text-xl font-black font-headline tracking-tighter text-shadow-glow flex items-center gap-1">
-              STATUS <span className="text-primary">SERVER</span>
+              Status <span className="text-primary">Server</span>
             </h1>
-            <p className="text-[8px] text-muted-foreground font-black uppercase tracking-[0.4em]">Neural Archive</p>
+            <p className="text-[8px] text-muted-foreground font-black tracking-[0.4em]">Neural archive</p>
           </div>
         </Link>
         <div className="flex items-center gap-3">

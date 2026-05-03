@@ -84,11 +84,11 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   const handleSetWallpaper = async () => {
     try {
       const result = await ActionSheet.showActions({
-        title: 'Set as Wallpaper',
+        title: 'Set as wallpaper',
         message: 'Choose where to apply this image',
         options: [
-          { title: 'Home Screen', icon: 'home' },
-          { title: 'Lock Screen', icon: 'lock' },
+          { title: 'Home screen', icon: 'home' },
+          { title: 'Lock screen', icon: 'lock' },
           { title: 'Both', icon: 'layers' },
           { title: 'Cancel', style: ActionSheetButtonStyle.Cancel },
         ],
@@ -205,7 +205,7 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
             className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none"
           >
             <div className="w-12 h-1 bg-white/30 rounded-full" />
-            <span className="text-[8px] text-white/50 tracking-[0.4em] uppercase">Swipe to close</span>
+            <span className="text-[8px] text-white/50 tracking-[0.4em]">Swipe to close</span>
           </motion.div>
         </motion.div>
       )}

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -50,7 +51,7 @@ export function StatusCard({
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    await saveMedia({ id, imageUrl, imageHint, description: "Saved Status" });
+    await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
   };
 
   const handleDelete = async (e: React.MouseEvent) => {
@@ -68,7 +69,7 @@ export function StatusCard({
 
   const handleQuickSave = (e: React.MouseEvent) => {
     e.stopPropagation();
-    saveMedia({ id, imageUrl, imageHint, description: "Quick Saved Status" });
+    saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
   };
 
   return (
@@ -163,7 +164,7 @@ export function StatusCard({
                       onClick={handleDownload}
                     >
                       <Download className="w-4 h-4" />
-                      SAVE
+                      Save
                     </Button>
                   )}
                   <Button 

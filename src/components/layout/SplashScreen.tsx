@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -66,7 +67,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
       {/* Smart Loading Bar */}
       <div className="w-64 space-y-3">
         <div className="flex justify-between items-end">
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">System Initializing</span>
+          <span className="text-[10px] font-black tracking-[0.3em] text-primary/60">System initializing</span>
           <span className="text-[10px] font-mono text-primary">{Math.round(progress)}%</span>
         </div>
         <div className={`h-1 w-full rounded-full overflow-hidden border ${isDark ? 'bg-white/5 border-white/5' : 'bg-black/5 border-black/5'}`}>
@@ -84,9 +85,9 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 0.4, y: 0 }}
           transition={{ delay: 0.3 }}
-          className={`text-[8px] font-light uppercase tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
+          className={`text-[8px] font-light tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
         >
-          Powered by AI Technology
+          Powered by AI technology
         </motion.p>
         <div className="mt-4 flex gap-1 justify-center">
           {[1, 2, 3].map(i => (
