@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, PlayCircle, Loader2, Play, Pause, Volume2 } from 'lucide-react';
+import { X, PlayCircle, Loader2, Play, Pause, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface AdOverlayProps {
@@ -16,6 +16,7 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
   const [loading, setLoading] = useState(true);
   const [canClose, setCanClose] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
   const [timer, setTimer] = useState(type === 'rewarded' ? 15 : 5);
 
   useEffect(() => {
@@ -55,6 +56,8 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
     }
   };
 
+  const toggleMute = () => setIsMuted(!isMuted);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -71,15 +74,26 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
               <span className="text-[10px] font-bold tracking-widest uppercase">Video ad</span>
             </div>
             
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleClose}
-              disabled={!canClose}
-              className={`rounded-full glass-button w-12 h-12 transition-all ${!canClose ? 'opacity-50' : 'bg-white/20'}`}
-            >
-              {canClose ? <X className="w-6 h-6" /> : <span className="text-xs font-mono">{timer}s</span>}
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleMute}
+                className="rounded-full glass-button w-12 h-12"
+              >
+                {isMuted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleClose}
+                disabled={!canClose}
+                className={`rounded-full glass-button w-12 h-12 transition-all ${!canClose ? 'opacity-50' : 'bg-white/20'}`}
+              >
+                {canClose ? <X className="w-6 h-6" /> : <span className="text-xs font-mono">{timer}s</span>}
+              </Button>
+            </div>
           </div>
 
           <div className="w-full h-full flex flex-col items-center justify-center">
@@ -124,7 +138,7 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
                   <div className="flex justify-between items-center text-[8px] font-bold tracking-widest text-white/40 uppercase">
                     <span>Neural advertising network</span>
                     <div className="flex items-center gap-2">
-                      <Volume2 className="w-3 h-3" />
+                      {isMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
                       <span>HD Audio</span>
                     </div>
                   </div>
