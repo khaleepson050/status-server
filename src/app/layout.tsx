@@ -9,7 +9,10 @@ import { SplashScreen } from '@/components/layout/SplashScreen';
 import { PageAdListener } from '@/components/page-ad-listener';
 import { AppLifecycleListener } from '@/components/AppLifecycleListener';
 import { NoInternetOverlay } from '@/components/status/NoInternetOverlay';
+import { StatusBar } from '@/components/layout/StatusBar';
 import { AnimatePresence } from 'framer-motion';
+import { Capacitor } from '@capacitor/core';
+import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
 
 export default function RootLayout({
   children,
@@ -20,6 +23,11 @@ export default function RootLayout({
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
+    // Initial native setup
+    if (Capacitor.isNativePlatform()) {
+      NativeSplashScreen.hide().catch(() => {});
+    }
+
     const savedTheme = localStorage.getItem('app_theme');
     const darkModeEnabled = savedTheme === 'dark';
     setIsDarkMode(darkModeEnabled);
@@ -59,6 +67,7 @@ export default function RootLayout({
                 <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
                 
+                <StatusBar />
                 <NoInternetOverlay />
                 <PageAdListener />
                 <AppLifecycleListener />

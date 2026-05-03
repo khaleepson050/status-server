@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Wifi, WifiOff, Battery, BatteryFull, BatteryLow, BatteryMedium } from 'lucide-react';
 import { Network } from '@capacitor/network';
 import { Device } from '@capacitor/device';
-import { StatusBar as CapacitorStatusBar } from '@capacitor/status-bar';
+import { StatusBar as CapacitorStatusBar, Style } from '@capacitor/status-bar';
 import { Capacitor } from '@capacitor/core';
 
 export function StatusBar() {
@@ -22,10 +22,19 @@ export function StatusBar() {
     const timer = setInterval(updateTime, 1000);
 
     const setupStatusBar = async () => {
-      if (Capacitor.isPluginAvailable('StatusBar')) {
+      if (Capacitor.isNativePlatform()) {
         try {
+          // Make status bar transparent and overlay web view
           await CapacitorStatusBar.setOverlaysWebView({ overlay: true });
-        } catch (e) {}
+          
+          // Set initial style based on theme
+          const isDark = document.documentElement.classList.contains('dark');
+          await CapacitorStatusBar.setStyle({
+            style: isDark ? Style.Dark : Style.Light
+          });
+        } catch (e) {
+          console.warn('Status bar configuration failed:', e);
+        }
       }
     };
 
@@ -38,7 +47,7 @@ export function StatusBar() {
           setIsOnline(status.connected);
         });
       } catch (e) {
-        setIsOnline(navigator.onLine);
+        setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine : true);
       }
     };
 
@@ -67,7 +76,7 @@ export function StatusBar() {
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-8 px-6 flex items-center justify-between z-[100] text-[10px] font-bold tracking-widest text-muted-foreground bg-background/30 backdrop-blur-sm">
+    <div className="fixed top-0 left-0 right-0 h-8 px-6 flex items-center justify-between z-[100] text-[10px] font-bold tracking-widest text-muted-foreground bg-transparent pointer-events-none">
       <div className="flex items-center gap-1">
         <span>{currentTime}</span>
       </div>

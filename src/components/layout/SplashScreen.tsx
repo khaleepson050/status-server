@@ -1,14 +1,22 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
+import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
+import { Capacitor } from '@capacitor/core';
 
 export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDark?: boolean }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const duration = 1000; // An rage lokaci zuwa 1s (dakika daya)
+    // Hide native splash screen immediately to show this custom one
+    if (Capacitor.isNativePlatform()) {
+      NativeSplashScreen.hide();
+    }
+
+    const duration = 2000; // Increased to 2 seconds as requested
     const interval = 20;
     const step = 100 / (duration / interval);
     
@@ -16,7 +24,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(timer);
-          setTimeout(onFinish, 200); // Shorter wait at the end
+          setTimeout(onFinish, 400); // Slight delay for smooth exit
           return 100;
         }
         return prev + step;
@@ -29,8 +37,8 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
   return (
     <motion.div 
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5, ease: "easeInOut" }}
+      exit={{ opacity: 0, scale: 1.1 }}
+      transition={{ duration: 0.8, ease: "easeInOut" }}
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden"
       style={{
         background: isDark 
@@ -46,7 +54,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
             opacity: [0.8, 1, 0.8]
           }}
           transition={{ 
-            duration: 1, 
+            duration: 1.5, 
             repeat: Infinity, 
             ease: "easeInOut" 
           }}
@@ -58,8 +66,8 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         <motion.div 
           className="absolute inset-0 rounded-full border border-primary/20"
           initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1.5, opacity: 0 }}
-          transition={{ duration: 1, repeat: Infinity }}
+          animate={{ scale: 1.5, opacity: 0.3 }}
+          transition={{ duration: 1.5, repeat: Infinity }}
         />
       </div>
 
@@ -71,7 +79,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         </div>
         <div className={`h-1 w-full rounded-full overflow-hidden border ${isDark ? 'bg-white/5 border-white/5' : 'bg-black/5 border-black/5'}`}>
           <motion.div 
-            className="h-full bg-primary shadow-[0_0_10px_rgba(0,204,82,0.3)]"
+            className="h-full bg-primary shadow-[0_0_15px_rgba(0,204,82,0.5)]"
             style={{ width: `${progress}%` }}
             transition={{ ease: "linear" }}
           />
@@ -83,7 +91,7 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         <motion.p 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 0.4, y: 0 }}
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.5 }}
           className={`text-[8px] font-light tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
         >
           Powered by AI technology
