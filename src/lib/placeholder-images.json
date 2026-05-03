@@ -9,32 +9,44 @@
     {
       "id": "status-2",
       "description": "Cute pet status",
-      "imageUrl": "https://picsum.photos/seed/102/400/700",
+      "imageUrl": "https://picsum.photos/seed/102/400/500",
       "imageHint": "pet puppy"
     },
     {
       "id": "status-3",
       "description": "Minimalist art status",
-      "imageUrl": "https://picsum.photos/seed/103/400/700",
+      "imageUrl": "https://picsum.photos/seed/103/400/600",
       "imageHint": "minimalist art"
     },
     {
       "id": "status-4",
       "description": "Gourmet food status",
-      "imageUrl": "https://picsum.photos/seed/104/400/700",
+      "imageUrl": "https://picsum.photos/seed/104/400/550",
       "imageHint": "gourmet food"
     },
     {
       "id": "status-5",
       "description": "Abstract neon status",
-      "imageUrl": "https://picsum.photos/seed/105/400/700",
+      "imageUrl": "https://picsum.photos/seed/105/400/750",
       "imageHint": "abstract neon"
     },
     {
       "id": "status-6",
       "description": "Tech gadgets status",
-      "imageUrl": "https://picsum.photos/seed/106/400/700",
+      "imageUrl": "https://picsum.photos/seed/106/400/400",
       "imageHint": "tech gadgets"
+    },
+    {
+      "id": "status-7",
+      "description": "Night city status",
+      "imageUrl": "https://picsum.photos/seed/107/400/650",
+      "imageHint": "night city"
+    },
+    {
+      "id": "status-8",
+      "description": "Nature forest status",
+      "imageUrl": "https://picsum.photos/seed/108/400/800",
+      "imageHint": "nature forest"
     }
   ]
 }

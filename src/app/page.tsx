@@ -1,60 +1,79 @@
 
 "use client"
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusCard } from '@/components/status/StatusCard';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Search } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
+import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 
 export default function Home() {
-  const images = PlaceHolderImages.slice(0, 4);
-  const videos = PlaceHolderImages.slice(4, 6);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const images = PlaceHolderImages;
+  const videos = PlaceHolderImages.filter((_, i) => i % 3 === 0);
+
+  const handleRefresh = async () => {
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  };
 
   return (
-    <div className="pb-32 px-6 max-w-4xl mx-auto">
-      <div className="relative mb-8 mt-4">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-        <input 
-          type="text" 
-          placeholder="Search status..." 
-          className="w-full h-14 bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-        />
-      </div>
+    <PullToRefresh onRefresh={handleRefresh}>
+      <div className="pb-32 px-4 max-w-4xl mx-auto">
+        <div className="flex items-center justify-between mb-6 mt-2 px-2">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">Discover</h2>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Trending Protocols</p>
+          </div>
+          <div className="p-2 glass rounded-xl text-accent animate-pulse">
+            <Sparkles className="w-5 h-5" />
+          </div>
+        </div>
 
-      <Tabs defaultValue="images" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 glass rounded-2xl">
-          <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-semibold">IMAGES</TabsTrigger>
-          <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-semibold">VIDEOS</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="images" className="mt-0">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            {images.map((img) => (
-              <StatusCard 
-                key={img.id} 
-                id={img.id} 
-                imageUrl={img.imageUrl} 
-                imageHint={img.imageHint} 
-              />
-            ))}
-          </div>
-        </TabsContent>
-        
-        <TabsContent value="videos" className="mt-0">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            {videos.map((vid) => (
-              <StatusCard 
-                key={vid.id} 
-                id={vid.id} 
-                imageUrl={vid.imageUrl} 
-                imageHint={vid.imageHint} 
-                isVideo 
-              />
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
-    </div>
+        <div className="relative mb-6">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <input 
+            type="text" 
+            placeholder="Explore the matrix..." 
+            className="w-full h-14 bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-muted-foreground/50"
+          />
+        </div>
+
+        <Tabs defaultValue="all" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6 h-12 p-1 glass rounded-2xl border-white/5">
+            <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">FEED</TabsTrigger>
+            <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">VIDEOS</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="all" className="mt-0 outline-none">
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {images.map((img) => (
+                <StatusCard 
+                  key={img.id} 
+                  id={img.id} 
+                  imageUrl={img.imageUrl} 
+                  imageHint={img.imageHint} 
+                />
+              ))}
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="videos" className="mt-0 outline-none">
+            <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              {videos.map((vid) => (
+                <StatusCard 
+                  key={vid.id} 
+                  id={vid.id} 
+                  imageUrl={vid.imageUrl} 
+                  imageHint={vid.imageHint} 
+                  isVideo 
+                />
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </PullToRefresh>
   );
 }
