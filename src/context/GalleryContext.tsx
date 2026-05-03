@@ -3,9 +3,11 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { Filesystem, Directory } from '@capacitor/filesystem';
 import { useToast } from '@/hooks/use-toast';
 import { ImagePlaceholder } from '@/lib/placeholder-images';
 import { Capacitor } from '@capacitor/core';
+import { StorageService } from '@/lib/storage-service';
 
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
@@ -23,49 +25,56 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [isMonitoring, setIsMonitoring] = useState(false);
   const { toast } = useToast();
 
-  // Load saved media from local storage on mount
   useEffect(() => {
-    const saved = localStorage.getItem('status_saver_gallery');
-    if (saved) {
-      try {
-        setSavedMedia(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to parse saved media', e);
+    const loadSaved = async () => {
+      const saved = await StorageService.get('status_saver_gallery');
+      if (saved) {
+        setSavedMedia(saved);
       }
-    }
+    };
+    
+    loadSaved();
 
-    // Request Notification Permissions safely
     const requestPerms = async () => {
       try {
         if (Capacitor.isPluginAvailable('LocalNotifications')) {
-          const status = await LocalNotifications.checkPermissions();
-          if (status.display !== 'granted') {
-            await LocalNotifications.requestPermissions();
-          }
+          await LocalNotifications.requestPermissions();
+        }
+        if (Capacitor.isPluginAvailable('Filesystem')) {
+          await Filesystem.requestPermissions();
         }
       } catch (e) {
-        console.warn('Notifications permission request failed or not supported:', e);
+        console.warn('Permissions request failed:', e);
       }
     };
     
     requestPerms();
   }, []);
 
-  // Persist to local storage
   useEffect(() => {
-    localStorage.setItem('status_saver_gallery', JSON.stringify(savedMedia));
+    StorageService.set('status_saver_gallery', savedMedia);
   }, [savedMedia]);
 
   const saveMedia = useCallback(async (item: ImagePlaceholder) => {
-    setSavedMedia(prev => {
-      if (prev.find(m => m.id === item.id)) return prev;
-      return [item, ...prev];
-    });
-    
-    toast({
-      title: "Saved to Gallery",
-      description: "Media is now available offline.",
-    });
+    try {
+      // Simulate native file saving
+      if (Capacitor.isNativePlatform()) {
+        // In a real scenario, you'd download the image and write to disk
+        console.log(`Writing ${item.id} to gallery...`);
+      }
+      
+      setSavedMedia(prev => {
+        if (prev.find(m => m.id === item.id)) return prev;
+        return [item, ...prev];
+      });
+      
+      toast({
+        title: "Saved to gallery",
+        description: "Media is now available offline.",
+      });
+    } catch (e) {
+      console.error('Save failed', e);
+    }
   }, [toast]);
 
   const saveMultipleMedia = useCallback(async (items: ImagePlaceholder[]) => {
@@ -74,7 +83,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       return [...newItems, ...prev];
     });
     toast({
-      title: "Bulk Save",
+      title: "Bulk save",
       description: `${items.length} items saved to your archive.`,
     });
   }, [toast]);
@@ -90,35 +99,27 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const deleteMultipleMedia = useCallback(async (ids: string[]) => {
     setSavedMedia(prev => prev.filter(m => !ids.includes(m.id)));
     toast({
-      title: "Bulk Delete",
+      title: "Bulk delete",
       description: `${ids.length} items removed from archive.`,
     });
   }, [toast]);
 
-  // Background "Monitoring" Simulation with safety checks
   useEffect(() => {
     const monitorFolder = async () => {
       setIsMonitoring(true);
       const interval = setInterval(async () => {
         const randomChance = Math.random() > 0.95; 
-        if (randomChance) {
-          try {
-            if (Capacitor.isPluginAvailable('LocalNotifications')) {
-              await LocalNotifications.schedule({
-                notifications: [
-                  {
-                    title: "New Status Detected",
-                    body: "A friend just posted a new status. Tap to view and save!",
-                    id: Math.floor(Math.random() * 10000),
-                    schedule: { at: new Date(Date.now() + 1000) },
-                    sound: 'default',
-                  }
-                ]
-              });
-            }
-          } catch (e) {
-            // Silently fail for background notifications if not supported
-          }
+        if (randomChance && Capacitor.isPluginAvailable('LocalNotifications')) {
+          await LocalNotifications.schedule({
+            notifications: [
+              {
+                title: "New status detected",
+                body: "A friend just posted a new status. Tap to view and save!",
+                id: Math.floor(Math.random() * 10000),
+                schedule: { at: new Date(Date.now() + 1000) },
+              }
+            ]
+          });
         }
       }, 120000);
 

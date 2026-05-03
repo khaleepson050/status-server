@@ -2,9 +2,10 @@
 "use client"
 
 import { useState, useEffect } from 'react';
+import { StorageService } from '@/lib/storage-service';
 
 /**
- * Hook to manage Premium and Rewarded state for the prototype.
+ * Hook to manage Premium and Rewarded state using StorageService.
  */
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
@@ -12,35 +13,38 @@ export function usePremium() {
   const [adWatchCount, setAdWatchCount] = useState<Record<string, number>>({ '7h': 0, '24h': 0 });
 
   useEffect(() => {
-    // Load states from localStorage
-    const savedPremium = localStorage.getItem('is_premium_pro');
-    const savedExpiry = localStorage.getItem('rewarded_expiry');
-    const savedCounts = localStorage.getItem('ad_watch_counts');
+    const loadState = async () => {
+      const savedPremium = await StorageService.get('is_premium_pro');
+      const savedExpiry = await StorageService.get('rewarded_expiry');
+      const savedCounts = await StorageService.get('ad_watch_counts');
 
-    if (savedPremium === 'true') setIsPremium(true);
-    if (savedExpiry) setRewardedExpiry(parseInt(savedExpiry));
-    if (savedCounts) setAdWatchCount(JSON.parse(savedCounts));
+      if (savedPremium === true) setIsPremium(true);
+      if (savedExpiry) setRewardedExpiry(savedExpiry);
+      if (savedCounts) setAdWatchCount(savedCounts);
+    };
+    
+    loadState();
   }, []);
 
-  const togglePremium = (state?: boolean) => {
+  const togglePremium = async (state?: boolean) => {
     const newState = state !== undefined ? state : !isPremium;
     setIsPremium(newState);
-    localStorage.setItem('is_premium_pro', String(newState));
+    await StorageService.set('is_premium_pro', newState);
   };
 
-  const addAdWatch = (type: '7h' | '24h') => {
+  const addAdWatch = async (type: '7h' | '24h') => {
     const newCount = (adWatchCount[type] || 0) + 1;
     const updatedCounts = { ...adWatchCount, [type]: newCount >= 3 ? 0 : newCount };
     
     setAdWatchCount(updatedCounts);
-    localStorage.setItem('ad_watch_counts', JSON.stringify(updatedCounts));
+    await StorageService.set('ad_watch_counts', updatedCounts);
 
     if (newCount >= 3) {
       const hours = type === '7h' ? 7 : 24;
       const expiry = Date.now() + hours * 60 * 60 * 1000;
       setRewardedExpiry(expiry);
-      localStorage.setItem('rewarded_expiry', String(expiry));
-      return true; // Reward granted
+      await StorageService.set('rewarded_expiry', expiry);
+      return true;
     }
     return false;
   };

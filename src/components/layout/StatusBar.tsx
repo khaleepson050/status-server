@@ -1,9 +1,12 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { Wifi, WifiOff, Battery, BatteryFull, BatteryLow, BatteryMedium } from 'lucide-react';
 import { Network } from '@capacitor/network';
 import { Device } from '@capacitor/device';
+import { StatusBar as CapacitorStatusBar } from '@capacitor/status-bar';
+import { Capacitor } from '@capacitor/core';
 
 export function StatusBar() {
   const [battery, setBattery] = useState<number | null>(null);
@@ -11,7 +14,6 @@ export function StatusBar() {
   const [currentTime, setCurrentTime] = useState("");
 
   useEffect(() => {
-    // Clock update
     const updateTime = () => {
       const now = new Date();
       setCurrentTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -19,7 +21,14 @@ export function StatusBar() {
     updateTime();
     const timer = setInterval(updateTime, 1000);
 
-    // Capacitor Network monitoring
+    const setupStatusBar = async () => {
+      if (Capacitor.isPluginAvailable('StatusBar')) {
+        try {
+          await CapacitorStatusBar.setOverlaysWebView({ overlay: true });
+        } catch (e) {}
+      }
+    };
+
     const setupNetwork = async () => {
       try {
         const status = await Network.getStatus();
@@ -29,31 +38,18 @@ export function StatusBar() {
           setIsOnline(status.connected);
         });
       } catch (e) {
-        // Fallback to standard web API
         setIsOnline(navigator.onLine);
-        window.addEventListener('online', () => setIsOnline(true));
-        window.addEventListener('offline', () => setIsOnline(false));
       }
     };
 
-    // Capacitor Battery monitoring
     const setupBattery = async () => {
       try {
         const info = await Device.getBatteryInfo();
         setBattery(Math.round(info.batteryLevel! * 100));
-      } catch (e) {
-        // Fallback to standard web API
-        if ('getBattery' in navigator) {
-          (navigator as any).getBattery().then((bat: any) => {
-            setBattery(Math.round(bat.level * 100));
-            bat.addEventListener('levelchange', () => {
-              setBattery(Math.round(bat.level * 100));
-            });
-          });
-        }
-      }
+      } catch (e) {}
     };
 
+    setupStatusBar();
     setupNetwork();
     setupBattery();
 

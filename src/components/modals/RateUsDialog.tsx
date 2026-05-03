@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -7,13 +8,14 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogDescription,
-  DialogFooter
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Star, Heart } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { NativeMarket } from '@capacitor-community/native-market';
+import { Capacitor } from '@capacitor/core';
 
 interface RateUsDialogProps {
   isOpen: boolean;
@@ -30,7 +32,7 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
     setRating(value);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (rating === 0) {
       toast({
         title: "Selection required",
@@ -41,6 +43,18 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
     }
 
     setIsSubmitted(true);
+    
+    // Logic to open market if rating is high (4 or 5 stars)
+    if (rating >= 4 && Capacitor.isNativePlatform()) {
+      try {
+        await NativeMarket.openStoreListing({
+          appId: 'com.statussrv.app' // Placeholder package name
+        });
+      } catch (e) {
+        console.warn('Could not open store listing', e);
+      }
+    }
+
     setTimeout(() => {
       toast({
         title: "Feedback received",
