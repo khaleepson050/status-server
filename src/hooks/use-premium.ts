@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from 'react';
@@ -33,13 +32,15 @@ export function usePremium() {
   };
 
   const addAdWatch = async (type: '7h' | '24h') => {
+    const threshold = type === '7h' ? 1 : 3;
     const newCount = (adWatchCount[type] || 0) + 1;
-    const updatedCounts = { ...adWatchCount, [type]: newCount >= 3 ? 0 : newCount };
+    const isCompleted = newCount >= threshold;
+    const updatedCounts = { ...adWatchCount, [type]: isCompleted ? 0 : newCount };
     
     setAdWatchCount(updatedCounts);
     await StorageService.set('ad_watch_counts', updatedCounts);
 
-    if (newCount >= 3) {
+    if (isCompleted) {
       const hours = type === '7h' ? 7 : 24;
       const expiry = Date.now() + hours * 60 * 60 * 1000;
       setRewardedExpiry(expiry);

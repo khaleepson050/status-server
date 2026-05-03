@@ -40,16 +40,19 @@ export function PremiumScreen() {
    */
   const onAdRewardGranted = () => {
     if (adOverlay?.rewardType) {
-      const granted = addAdWatch(adOverlay.rewardType);
+      const type = adOverlay.rewardType;
+      const threshold = type === '7h' ? 1 : 3;
+      const granted = addAdWatch(type);
+      
       if (granted) {
         toast({
           title: "Premium activated",
-          description: `Ads successfully bypassed for the next ${adOverlay.rewardType}.`,
+          description: `Ads successfully bypassed for the next ${type}.`,
         });
       } else {
         toast({
           title: "Progress updated",
-          description: `Neural tracking: Video ${adWatchCount[adOverlay.rewardType] + 1}/3 complete.`,
+          description: `Neural tracking: Video ${adWatchCount[type] + 1}/${threshold} complete.`,
         });
       }
     }
@@ -81,13 +84,13 @@ export function PremiumScreen() {
               <Gift className="w-4 h-4 text-accent" />
             </div>
             <h3 className="text-lg font-bold mb-1">Standard bypass</h3>
-            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to disable ads for 7 hours</p>
+            <p className="text-xs text-muted-foreground mb-4">Watch 1 video to disable ads for 7 hours</p>
             <div className="space-y-2 mb-4">
               <div className="flex justify-between text-[10px] font-bold tracking-widest">
                 <span>Network progress</span>
-                <span>{adWatchCount['7h']}/3</span>
+                <span>{adWatchCount['7h']}/1</span>
               </div>
-              <Progress value={(adWatchCount['7h'] / 3) * 100} className="h-2 bg-black/5" />
+              <Progress value={(adWatchCount['7h'] / 1) * 100} className="h-2 bg-black/5" />
             </div>
             <Button 
               className="w-full h-12 rounded-xl font-bold gap-2 glass-button bg-primary/10 border-primary/20 text-primary"
