@@ -17,7 +17,7 @@ import { AdOverlay } from '@/components/ads/AdOverlay';
 import { usePremium } from '@/hooks/use-premium';
 
 export function HomeScreen() {
-  const { saveMultipleMedia } = useGallery();
+  const { saveMultipleMedia, scanForNewStatuses } = useGallery();
   const { isAdsRemoved } = usePremium();
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -30,7 +30,10 @@ export function HomeScreen() {
 
   const handleRefresh = async () => {
     setIsSyncing(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    // Start the real WhatsApp status scan
+    await scanForNewStatuses();
+    // Simulation delay for UI feel
+    await new Promise(resolve => setTimeout(resolve, 1000));
     setIsSyncing(false);
   };
 

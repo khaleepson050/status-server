@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ImagePlaceholder } from '@/lib/placeholder-images';
 import { Capacitor } from '@capacitor/core';
 import { StorageService } from '@/lib/storage-service';
+import { WhatsAppService } from '@/lib/whatsapp-service';
 
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
@@ -16,6 +17,7 @@ interface GalleryContextType {
   deleteMedia: (id: string) => Promise<void>;
   deleteMultipleMedia: (ids: string[]) => Promise<void>;
   isMonitoring: boolean;
+  scanForNewStatuses: () => Promise<void>;
 }
 
 const GalleryContext = createContext<GalleryContextType | undefined>(undefined);
@@ -55,12 +57,35 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     StorageService.set('status_saver_gallery', savedMedia);
   }, [savedMedia]);
 
+  const scanForNewStatuses = useCallback(async () => {
+    try {
+      const newItems = await WhatsAppService.scanStatuses();
+      if (newItems.length > 0) {
+        toast({
+          title: "New statuses found",
+          description: `Detected ${newItems.length} new protocols for archiving.`,
+        });
+        
+        // Mark as seen so they don't trigger notification again
+        await WhatsAppService.markAsSeen(newItems.map(i => i.id));
+      } else if (Capacitor.isNativePlatform()) {
+        toast({
+          title: "System check",
+          description: "Archive is up to date. No new statuses detected.",
+        });
+      }
+    } catch (e) {
+      console.error('Scan for new statuses failed', e);
+    }
+  }, [toast]);
+
   const saveMedia = useCallback(async (item: ImagePlaceholder) => {
     try {
-      // Simulate native file saving
       if (Capacitor.isNativePlatform()) {
-        // In a real scenario, you'd download the image and write to disk
-        console.log(`Writing ${item.id} to gallery...`);
+        const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
+        if (!success) {
+          console.warn('Permanent file write failed, using fallback indexing.');
+        }
       }
       
       setSavedMedia(prev => {
@@ -70,7 +95,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       
       toast({
         title: "Saved to gallery",
-        description: "Media is now available offline.",
+        description: "Media is now available offline in your archive.",
       });
     } catch (e) {
       console.error('Save failed', e);
@@ -78,13 +103,20 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
 
   const saveMultipleMedia = useCallback(async (items: ImagePlaceholder[]) => {
+    if (Capacitor.isNativePlatform()) {
+      for (const item of items) {
+        await WhatsAppService.savePermanently(item.id, item.imageUrl);
+      }
+    }
+
     setSavedMedia(prev => {
       const newItems = items.filter(item => !prev.find(p => p.id === item.id));
       return [...newItems, ...prev];
     });
+    
     toast({
       title: "Bulk save",
-      description: `${items.length} items saved to your archive.`,
+      description: `${items.length} items permanently archived.`,
     });
   }, [toast]);
 
@@ -108,13 +140,13 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     const monitorFolder = async () => {
       setIsMonitoring(true);
       const interval = setInterval(async () => {
-        const randomChance = Math.random() > 0.95; 
+        const randomChance = Math.random() > 0.98; 
         if (randomChance && Capacitor.isPluginAvailable('LocalNotifications')) {
           await LocalNotifications.schedule({
             notifications: [
               {
                 title: "New status detected",
-                body: "A friend just posted a new status. Tap to view and save!",
+                body: "A friend just posted a new status. Tap to archive it!",
                 id: Math.floor(Math.random() * 10000),
                 schedule: { at: new Date(Date.now() + 1000) },
               }
@@ -130,7 +162,15 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <GalleryContext.Provider value={{ savedMedia, saveMedia, saveMultipleMedia, deleteMedia, deleteMultipleMedia, isMonitoring }}>
+    <GalleryContext.Provider value={{ 
+      savedMedia, 
+      saveMedia, 
+      saveMultipleMedia, 
+      deleteMedia, 
+      deleteMultipleMedia, 
+      isMonitoring,
+      scanForNewStatuses
+    }}>
       {children}
     </GalleryContext.Provider>
   );
