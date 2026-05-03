@@ -10,7 +10,8 @@ import {
   HardDrive, 
   Share2, 
   Info, 
-  Crown 
+  Crown,
+  Zap
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { usePremium } from '@/hooks/use-premium';
@@ -18,6 +19,7 @@ import { AppUpdate } from '@capawesome/capacitor-app-update';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useWakeLock } from '@/hooks/use-wake-lock';
 
 interface SettingsScreenProps {
   onGoPremium: () => void;
@@ -26,13 +28,22 @@ interface SettingsScreenProps {
 export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
   const { isPremium } = usePremium();
   const { toast } = useToast();
+  const { requestWakeLock, releaseWakeLock, isActive: isWakeLockActive } = useWakeLock();
   const [isCheckingUpdates, setIsCheckingUpdates] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [keepScreenOn, setKeepScreenOn] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('app_theme');
+    const savedWakeLock = localStorage.getItem('keep_screen_on') === 'true';
+    
     setIsDarkMode(savedTheme === 'dark');
-  }, []);
+    setKeepScreenOn(savedWakeLock);
+    
+    if (savedWakeLock) {
+      requestWakeLock();
+    }
+  }, [requestWakeLock]);
 
   const toggleDarkMode = (checked: boolean) => {
     setIsDarkMode(checked);
@@ -49,6 +60,25 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
       title: "Theme updated",
       description: `Protocol switched to ${theme} mode.`,
     });
+  };
+
+  const toggleWakeLock = (checked: boolean) => {
+    setKeepScreenOn(checked);
+    localStorage.setItem('keep_screen_on', String(checked));
+    
+    if (checked) {
+      requestWakeLock();
+      toast({
+        title: "Wake lock active",
+        description: "Screen will stay on during app use.",
+      });
+    } else {
+      releaseWakeLock();
+      toast({
+        title: "Wake lock disabled",
+        description: "Standard power protocol restored.",
+      });
+    }
   };
 
   const handleCheckUpdates = async () => {
@@ -139,6 +169,19 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
                 </div>
               </div>
               <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} />
+            </div>
+
+            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
+              <div className="flex items-center gap-4">
+                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
+                  <Zap className={cn("w-6 h-6", (isWakeLockActive || keepScreenOn) && "text-primary animate-pulse")} />
+                </div>
+                <div>
+                  <span className="font-bold text-sm block">Keep screen on</span>
+                  <span className="text-[10px] text-muted-foreground">Prevent device sleep</span>
+                </div>
+              </div>
+              <Switch checked={keepScreenOn} onCheckedChange={toggleWakeLock} />
             </div>
           </div>
         </section>
