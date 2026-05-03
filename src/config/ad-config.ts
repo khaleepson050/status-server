@@ -14,8 +14,9 @@ export const AD_CONFIG = {
     BANNER: "banner_unit_345"
   },
   SETTINGS: {
-    INTERSTITIAL_INTERVAL: 2, // An rage shi zuwa 2 domin tallan ya rika fitowa sosai (High revenue)
-    APP_OPEN_COOLDOWN: 120000, // Mintoci 2 tsakanin app open ads don kiyaye income
+    INTERSTITIAL_COOLDOWN: 300000, // Mintoci 5 (5 minutes in milliseconds)
+    APP_OPEN_COOLDOWN: 30000, // Dakika 30 tsakanin nuna app open don kiyaye income
+    NATIVE_DENSITY: 8, // Talla 1 a kowane contents 8
     ADS_ENABLED: true
   }
 };

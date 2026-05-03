@@ -10,6 +10,7 @@ import { NativeAd } from '@/components/ads/NativeAd';
 import { Button } from '@/components/ui/button';
 import { useGallery } from '@/context/GalleryContext';
 import { motion } from 'framer-motion';
+import { AD_CONFIG } from '@/config/ad-config';
 
 export function HomeScreen() {
   const { saveMultipleMedia } = useGallery();
@@ -62,7 +63,7 @@ export function HomeScreen() {
             className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20 mt-2"
           >
             <span className="text-xs font-bold tracking-widest pl-2">
-              {selectedIds.length} selected
+              {selectedIds.length} Selected
             </span>
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
@@ -113,8 +114,8 @@ export function HomeScreen() {
                     isSelected={selectedIds.includes(img.id)}
                     onToggleSelect={toggleItemSelection}
                   />
-                  {/* Inject native ads strategically every 4 items */}
-                  {index === 3 && <NativeAd />}
+                  {/* Native ad placement: 1 per 8 items */}
+                  {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
                 </React.Fragment>
               ))}
             </div>
@@ -132,7 +133,7 @@ export function HomeScreen() {
                     isSelected={selectedIds.includes(img.id)}
                     onToggleSelect={toggleItemSelection}
                   />
-                  {index === 2 && <NativeAd />}
+                  {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
                 </React.Fragment>
               ))}
             </div>
@@ -151,7 +152,7 @@ export function HomeScreen() {
                     isSelected={selectedIds.includes(img.id)}
                     onToggleSelect={toggleItemSelection}
                   />
-                  {index === 1 && <NativeAd />}
+                  {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
                 </React.Fragment>
               ))}
             </div>

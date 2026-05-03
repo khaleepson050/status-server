@@ -35,6 +35,9 @@ export function PremiumScreen() {
     setLoadingType(null);
   };
 
+  /**
+   * Only grants reward if the AdOverlay timer completes (called from AdOverlay onReward)
+   */
   const onAdRewardGranted = () => {
     if (adOverlay?.rewardType) {
       const granted = addAdWatch(adOverlay.rewardType);

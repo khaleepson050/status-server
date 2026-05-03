@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -12,6 +11,9 @@ import { MediaViewer } from './MediaViewer';
 import { useGallery } from '@/context/GalleryContext';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { adService } from '@/lib/ad-service';
+import { AdOverlay } from '@/components/ads/AdOverlay';
+import { usePremium } from '@/hooks/use-premium';
 
 interface StatusCardProps {
   id: string;
@@ -34,10 +36,12 @@ export function StatusCard({
 }: StatusCardProps) {
   const { toast } = useToast();
   const { saveMedia, deleteMedia } = useGallery();
+  const { isAdsRemoved } = usePremium();
   const pathname = usePathname();
   const [isLoaded, setIsLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+  const [showInterstitial, setShowInterstitial] = useState(false);
 
   const isSavedPage = pathname === '/saved';
 
@@ -51,6 +55,12 @@ export function StatusCard({
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    
+    // Trigger Interstitial on download action
+    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+      setShowInterstitial(true);
+    }
+    
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
   };
 
@@ -69,6 +79,12 @@ export function StatusCard({
 
   const handleQuickSave = (e: React.MouseEvent) => {
     e.stopPropagation();
+    
+    // Trigger Interstitial on quick save action
+    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+      setShowInterstitial(true);
+    }
+    
     saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
   };
 
@@ -194,6 +210,12 @@ export function StatusCard({
           imageHint={imageHint}
         />
       )}
+
+      <AdOverlay 
+        type="interstitial" 
+        isOpen={showInterstitial} 
+        onClose={() => setShowInterstitial(false)} 
+      />
     </>
   );
 }

@@ -1,7 +1,6 @@
-
 "use client"
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronLeft, Search, MessageCircle, HelpCircle, FileText, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,16 +10,35 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { adService } from '@/lib/ad-service';
+import { AdOverlay } from '@/components/ads/AdOverlay';
+import { usePremium } from '@/hooks/use-premium';
 
 interface HelpCenterScreenProps {
   onBack: () => void;
 }
 
 export function HelpCenterScreen({ onBack }: HelpCenterScreenProps) {
+  const { isAdsRemoved } = usePremium();
+  const [showInterstitial, setShowInterstitial] = useState(false);
+
+  const handleBack = () => {
+    if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
+      setShowInterstitial(true);
+    } else {
+      onBack();
+    }
+  };
+
+  const handleInterstitialClose = () => {
+    setShowInterstitial(false);
+    onBack();
+  };
+
   return (
     <div className="px-6 max-w-4xl mx-auto min-h-screen flex flex-col pt-2 pb-12">
       <div className="flex items-center gap-4 mb-8">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-full glass-button">
+        <Button variant="ghost" size="icon" onClick={handleBack} className="rounded-full glass-button">
           <ChevronLeft className="w-6 h-6" />
         </Button>
         <h2 className="text-xl font-black tracking-tight">Help center</h2>
@@ -39,13 +57,13 @@ export function HelpCenterScreen({ onBack }: HelpCenterScreenProps) {
           <div className="w-12 h-12 glass rounded-2xl flex items-center justify-center text-primary">
             <MessageCircle className="w-6 h-6" />
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Chat support</span>
+          <span className="text-[10px] font-bold mt-2">Chat support</span>
         </div>
         <div className="glass-card p-4 border-black/5 flex flex-col items-center text-center gap-2 active:scale-95 transition-transform cursor-pointer">
           <div className="w-12 h-12 glass rounded-2xl flex items-center justify-center text-accent">
             <Zap className="w-6 h-6" />
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-widest mt-2">Quick start</span>
+          <span className="text-[10px] font-bold mt-2">Quick start</span>
         </div>
       </div>
 
@@ -95,6 +113,12 @@ export function HelpCenterScreen({ onBack }: HelpCenterScreenProps) {
           Contact support
         </Button>
       </div>
+
+      <AdOverlay 
+        type="interstitial" 
+        isOpen={showInterstitial} 
+        onClose={handleInterstitialClose} 
+      />
     </div>
   );
 }
