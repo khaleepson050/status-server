@@ -1,29 +1,41 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 225 10% 10%;
-    --foreground: 0 0% 100%;
-    --card: 225 10% 15%;
-    --card-foreground: 0 0% 100%;
-    --popover: 225 10% 10%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 210 100% 70%;
-    --primary-foreground: 225 10% 10%;
-    --secondary: 225 10% 20%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 225 10% 18%;
-    --muted-foreground: 225 10% 70%;
-    --accent: 188 90% 62%;
-    --accent-foreground: 225 10% 10%;
+    /* Deep Obsidian #0B0E11 */
+    --background: 210 21% 6%;
+    /* Off-White #F3F4F6 */
+    --foreground: 225 7% 96%;
+    
+    /* Cool Grey #1F2937 */
+    --card: 213 27% 17%;
+    --card-foreground: 225 7% 96%;
+    
+    --popover: 210 21% 6%;
+    --popover-foreground: 225 7% 96%;
+    
+    /* Electric Neon Green #00FF66 */
+    --primary: 144 100% 50%;
+    --primary-foreground: 210 21% 6%;
+    
+    --secondary: 213 27% 12%;
+    --secondary-foreground: 225 7% 96%;
+    
+    --muted: 213 27% 12%;
+    --muted-foreground: 213 10% 70%;
+    
+    /* Neon Green for Accents */
+    --accent: 144 100% 50%;
+    --accent-foreground: 210 21% 6%;
+    
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 225 10% 20%;
-    --input: 225 10% 20%;
-    --ring: 210 100% 70%;
+    
+    --border: 213 27% 25%;
+    --input: 213 27% 25%;
+    --ring: 144 100% 50%;
     --radius: 1.5rem;
   }
 }
@@ -43,11 +55,20 @@
   .glass {
     @apply bg-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl;
   }
+  /* Glassmorphism: Cool Grey with 40% transparency */
   .glass-card {
-    @apply bg-white/10 backdrop-blur-lg border border-white/20 shadow-xl rounded-3xl;
+    background-color: rgba(31, 41, 55, 0.4);
+    @apply backdrop-blur-lg border border-white/10 shadow-xl rounded-3xl;
   }
   .glass-button {
-    @apply bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition-all active:scale-90;
+    @apply bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 transition-all active:scale-90;
+  }
+  /* Neon Shadow Glow */
+  .neon-glow {
+    box-shadow: 0 0 15px hsla(var(--primary) / 0.4);
+  }
+  .neon-glow:hover {
+    box-shadow: 0 0 25px hsla(var(--primary) / 0.6);
   }
   .safe-area-top {
     padding-top: env(safe-area-inset-top);
@@ -71,7 +92,7 @@
     box-shadow: 0 0 10px hsla(var(--primary) / 0.4);
   }
   50% {
-    box-shadow: 0 0 25px hsla(var(--primary) / 0.7);
+    box-shadow: 0 0 25px hsla(var(--primary) / 0.8);
   }
 }
 

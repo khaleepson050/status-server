@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -140,7 +139,7 @@ export function StatusCard({
                     <Button 
                       size="icon" 
                       variant="ghost" 
-                      className="glass-button w-10 h-10 rounded-full text-primary"
+                      className="glass-button w-10 h-10 rounded-full text-primary neon-glow"
                       onClick={handleQuickSave}
                     >
                       <Bookmark className="w-5 h-5 fill-current" />
@@ -160,7 +159,7 @@ export function StatusCard({
                 <div className="flex items-center justify-between gap-2">
                   {!isSavedPage && (
                     <Button 
-                      className="flex-1 h-12 glass-button rounded-2xl font-bold text-xs tracking-widest gap-2"
+                      className="flex-1 h-12 glass-button rounded-2xl font-bold text-xs tracking-widest gap-2 bg-primary/20 text-primary border-primary/30"
                       onClick={handleDownload}
                     >
                       <Download className="w-4 h-4" />
@@ -170,7 +169,10 @@ export function StatusCard({
                   <Button 
                     size="icon" 
                     variant="ghost" 
-                    className={`glass-button w-12 h-12 rounded-2xl ${isSavedPage ? 'w-full flex-1' : ''}`}
+                    className={cn(
+                      "glass-button w-12 h-12 rounded-2xl text-primary",
+                      isSavedPage ? 'w-full flex-1' : ''
+                    )}
                     onClick={handleShare}
                   >
                     <Share2 className="w-4 h-4" />

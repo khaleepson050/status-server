@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { StatusBar } from '@/components/layout/StatusBar';
@@ -38,10 +37,10 @@ export default function RootLayout({
       </head>
       <body className="font-body touch-none">
         <GalleryProvider>
-          <div className="min-h-screen bg-[#0d0e12] relative flex flex-col overflow-hidden">
+          <div className="min-h-screen bg-[#0B0E11] relative flex flex-col overflow-hidden text-[#F3F4F6]">
             {/* Background Ambient Glow */}
             <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/5 blur-[150px] rounded-full pointer-events-none" />
-            <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-accent/5 blur-[150px] rounded-full pointer-events-none" />
+            <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/5 blur-[150px] rounded-full pointer-events-none" />
             
             <StatusBar />
             <Header />
