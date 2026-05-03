@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -42,7 +43,9 @@ export function MediaViewer({ isOpen, onClose, mediaUrl, isVideo, imageHint }: M
   }, [isOpen]);
 
   const handleCloseTrigger = () => {
-    adService.recordAction(); // Record action for idle timer
+    adService.recordAction(); // Reset idle timer
+    
+    // Trigger Interstitial on Back action if cooldown passed
     if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
       setShowInterstitial(true);
     } else {

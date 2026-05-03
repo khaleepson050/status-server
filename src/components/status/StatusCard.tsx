@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -56,9 +57,9 @@ export function StatusCard({
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    adService.recordAction(); // Record action for idle timer
+    adService.recordAction(); // Reset idle timer
     
-    // Trigger Interstitial on download action
+    // Trigger Interstitial on download action if cooldown passed
     if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
       setShowInterstitial(true);
     }
@@ -82,9 +83,9 @@ export function StatusCard({
   const handleQuickSave = (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    adService.recordAction(); // Record action for idle timer
+    adService.recordAction(); // Reset idle timer
     
-    // Trigger Interstitial on quick save action
+    // Trigger Interstitial on quick save action if cooldown passed
     if (!isAdsRemoved() && adService.shouldShowInterstitial()) {
       setShowInterstitial(true);
     }
