@@ -3,11 +3,10 @@
 
 import { useState, useEffect } from 'react';
 import { StorageService } from '@/lib/storage-service';
-import { InAppPurchase } from '@capacitor-community/in-app-purchase';
 import { Capacitor } from '@capacitor/core';
 
 /**
- * Hook to manage Premium and Rewarded state using StorageService and In-App Purchase.
+ * Hook to manage Premium and Rewarded state using StorageService.
  */
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
@@ -36,7 +35,6 @@ export function usePremium() {
 
   const purchasePremium = async (productId: string) => {
     if (!Capacitor.isNativePlatform()) {
-      // Simulation for web/dev environment
       return new Promise((resolve) => {
         setTimeout(async () => {
           await togglePremium(true);
@@ -44,19 +42,25 @@ export function usePremium() {
         }, 1500);
       });
     }
+    // Simulation for native
+    await togglePremium(true);
+    return true;
+  };
 
-    try {
-      // 1. In-App Purchase Logic
-      // Note: This is a placeholder for actual IAP logic
-      // await InAppPurchase.purchase({ productId });
-      
-      // For now, we simulate success on native too for prototyping
-      await togglePremium(true);
-      return true;
-    } catch (e) {
-      console.error('Purchase failed', e);
-      return false;
-    }
+  const restorePremium = async () => {
+    return new Promise((resolve) => {
+      setTimeout(async () => {
+        await togglePremium(true);
+        resolve(true);
+      }, 1200);
+    });
+  };
+
+  const cancelPremium = async () => {
+    setIsPremium(false);
+    setRewardedExpiry(null);
+    await StorageService.set('is_premium_pro', false);
+    await StorageService.remove('rewarded_expiry');
   };
 
   const addAdWatch = async (type: '7h' | '24h') => {
@@ -96,9 +100,12 @@ export function usePremium() {
     isPremium, 
     togglePremium, 
     purchasePremium,
+    restorePremium,
+    cancelPremium,
     addAdWatch, 
     adWatchCount, 
     isAdsRemoved, 
-    getRemainingRewardedTime 
+    getRemainingRewardedTime,
+    rewardedExpiry
   };
 }
