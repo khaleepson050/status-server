@@ -15,28 +15,24 @@ export function PremiumScreen() {
   const { isPremium, togglePremium, addAdWatch, adWatchCount, isAdsRemoved } = usePremium();
   const { toast } = useToast();
   const [loadingType, setLoadingType] = useState<'7h' | '24h' | 'Monthly' | 'Yearly' | null>(null);
-  const [adOverlay, setAdOverlay] = useState<{ type: 'interstitial' | 'rewarded' | 'appOpen', isOpen: boolean, rewardType?: '7h' | '24h' } | null>(null);
+  const [adOverlay, setAdOverlay] = useState<{ type: 'rewarded', isOpen: boolean, rewardType?: '7h' | '24h' } | null>(null);
 
-  const handleWatchAd = (type: '7h' | '24h') => {
+  const handleWatchAd = async (type: '7h' | '24h') => {
     setLoadingType(type);
     
-    // Call professional ad service
-    adService.showRewarded(
-      () => {
-        // Success
-        setAdOverlay({ type: 'rewarded', isOpen: true, rewardType: type });
-        setLoadingType(null);
-      },
-      () => {
-        // Fail
-        setLoadingType(null);
-        toast({
-          variant: "destructive",
-          title: "Ad failed",
-          description: "Could not connect to ad network. Try again later.",
-        });
-      }
-    );
+    // Check if ad is available
+    const available = await adService.loadRewardedAd();
+    
+    if (available) {
+      setAdOverlay({ type: 'rewarded', isOpen: true, rewardType: type });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Video unavailable",
+        description: "Protocol failure: Could not load ad stream.",
+      });
+    }
+    setLoadingType(null);
   };
 
   const onAdRewardGranted = () => {
@@ -44,13 +40,13 @@ export function PremiumScreen() {
       const granted = addAdWatch(adOverlay.rewardType);
       if (granted) {
         toast({
-          title: "Reward activated",
-          description: `Ads removed for the next ${adOverlay.rewardType}.`,
+          title: "Premium activated",
+          description: `Ads successfully bypassed for the next ${adOverlay.rewardType}.`,
         });
       } else {
         toast({
-          title: "Ad completed",
-          description: `Progress tracked for the ${adOverlay.rewardType} unlock.`,
+          title: "Progress updated",
+          description: `Neural tracking: Video ${adWatchCount[adOverlay.rewardType] + 1}/3 complete.`,
         });
       }
     }
@@ -62,8 +58,8 @@ export function PremiumScreen() {
       togglePremium(true);
       setLoadingType(null);
       toast({
-        title: "Upgrade successful",
-        description: `You are now a pro user with the ${plan} plan.`,
+        title: "Protocol upgraded",
+        description: `Lifetime pro status enabled via ${plan} subscription.`,
       });
     }, 1500);
   };
@@ -81,11 +77,11 @@ export function PremiumScreen() {
             <div className="absolute top-0 right-0 p-2 bg-accent/10 rounded-bl-xl">
               <Gift className="w-4 h-4 text-accent" />
             </div>
-            <h3 className="text-lg font-bold mb-1">Standard unlock</h3>
-            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to remove ads for 7 hours</p>
+            <h3 className="text-lg font-bold mb-1">Standard bypass</h3>
+            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to disable ads for 7 hours</p>
             <div className="space-y-2 mb-4">
               <div className="flex justify-between text-[10px] font-bold tracking-widest">
-                <span>Progress</span>
+                <span>Network progress</span>
                 <span>{adWatchCount['7h']}/3</span>
               </div>
               <Progress value={(adWatchCount['7h'] / 3) * 100} className="h-2 bg-black/5" />
@@ -96,7 +92,7 @@ export function PremiumScreen() {
               disabled={loadingType === '7h' || isAdsRemoved()}
             >
               <PlayCircle className="w-5 h-5" />
-              {loadingType === '7h' ? "Loading ad..." : "Watch video"}
+              {loadingType === '7h' ? "Syncing ad..." : "Watch video"}
             </Button>
           </div>
 
@@ -104,11 +100,11 @@ export function PremiumScreen() {
             <div className="absolute top-0 right-0 p-2 bg-primary/10 rounded-bl-xl">
               <Zap className="w-4 h-4 text-primary" />
             </div>
-            <h3 className="text-lg font-bold mb-1">Elite unlock</h3>
-            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to remove ads for 24 hours</p>
+            <h3 className="text-lg font-bold mb-1">Elite bypass</h3>
+            <p className="text-xs text-muted-foreground mb-4">Watch 3 videos to disable ads for 24 hours</p>
             <div className="space-y-2 mb-4">
               <div className="flex justify-between text-[10px] font-bold tracking-widest">
-                <span>Progress</span>
+                <span>Network progress</span>
                 <span>{adWatchCount['24h']}/3</span>
               </div>
               <Progress value={(adWatchCount['24h'] / 3) * 100} className="h-2 bg-black/5" />
@@ -119,7 +115,7 @@ export function PremiumScreen() {
               disabled={loadingType === '24h' || isAdsRemoved()}
             >
               <PlayCircle className="w-5 h-5" />
-              {loadingType === '24h' ? "Loading ad..." : "Watch video"}
+              {loadingType === '24h' ? "Syncing ad..." : "Watch video"}
             </Button>
           </div>
         </TabsContent>
@@ -131,16 +127,16 @@ export function PremiumScreen() {
             className="glass-card p-8 border-primary/20 text-center relative overflow-hidden"
           >
             {isPremium && <div className="absolute inset-0 bg-primary/10 animate-pulse pointer-events-none" />}
-            <div className="text-[10px] text-primary font-black tracking-[0.3em] mb-2">Monthly plan</div>
+            <div className="text-[10px] text-primary font-black tracking-[0.3em] mb-2">Monthly access</div>
             <div className="text-4xl font-black mb-1 tracking-tighter">$0.99</div>
-            <div className="text-[10px] text-muted-foreground tracking-widest mb-6">Per month</div>
+            <div className="text-[10px] text-muted-foreground tracking-widest mb-6">Subscription model</div>
             
             <Button 
               onClick={() => handlePurchase('Monthly')}
               disabled={isPremium || loadingType === 'Monthly'}
               className="w-full h-14 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg"
             >
-              {isPremium ? "Active plan" : (loadingType === 'Monthly' ? "Processing..." : "Activate monthly")}
+              {isPremium ? "Active protocol" : (loadingType === 'Monthly' ? "Processing..." : "Activate monthly")}
             </Button>
           </motion.div>
 
@@ -150,22 +146,22 @@ export function PremiumScreen() {
             transition={{ delay: 0.1 }}
             className="glass-card p-8 border-accent/20 text-center relative"
           >
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-4 py-1 rounded-full text-[8px] font-bold tracking-widest shadow-lg">Best value</div>
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-4 py-1 rounded-full text-[8px] font-bold tracking-widest shadow-lg">Optimal efficiency</div>
             <div className="text-4xl font-black mb-1 tracking-tighter">$3.99</div>
-            <div className="text-[10px] text-muted-foreground tracking-widest mb-6">Per year</div>
+            <div className="text-[10px] text-muted-foreground tracking-widest mb-6">Annual commitment</div>
             
             <Button 
               onClick={() => handlePurchase('Yearly')}
               disabled={isPremium || loadingType === 'Yearly'}
               className="w-full h-14 rounded-2xl font-bold glass-button border-accent/30 text-accent"
             >
-              {isPremium ? "Active plan" : (loadingType === 'Yearly' ? "Processing..." : "Activate yearly")}
+              {isPremium ? "Active protocol" : (loadingType === 'Yearly' ? "Processing..." : "Activate yearly")}
             </Button>
           </motion.div>
         </TabsContent>
       </Tabs>
 
-      {/* Full screen ad overlay */}
+      {/* Reward Video Overlay */}
       {adOverlay && (
         <AdOverlay 
           type={adOverlay.type} 

@@ -5,6 +5,9 @@ import { adService } from '@/lib/ad-service';
 import { AdOverlay } from '@/components/ads/AdOverlay';
 import { usePremium } from '@/hooks/use-premium';
 
+/**
+ * Global listener that handles App Open and potentially Interstitial triggers.
+ */
 export function PageAdListener() {
   const { isAdsRemoved } = usePremium();
   const [adState, setAdState] = useState<{ type: 'interstitial' | 'appOpen', isOpen: boolean } | null>(null);
@@ -12,11 +15,17 @@ export function PageAdListener() {
   useEffect(() => {
     if (isAdsRemoved()) return;
 
-    // Show app open ad on cold start
-    adService.showAppOpen(() => {
-      setAdState({ type: 'appOpen', isOpen: true });
-    });
+    // Trigger App Open ad on mount (cold start simulation)
+    if (adService.canShowAppOpen()) {
+      const timer = setTimeout(() => {
+        setAdState({ type: 'appOpen', isOpen: true });
+      }, 500); // Small delay after splash
+      return () => clearTimeout(timer);
+    }
   }, [isAdsRemoved]);
+
+  // Global listener for interstitial events could be added here
+  // For now, BottomNav triggers them directly for the SPA flow.
 
   return (
     <>

@@ -5,8 +5,8 @@ import { AD_CONFIG } from '@/config/ad-config';
 type AdType = 'interstitial' | 'rewarded' | 'appOpen';
 
 /**
- * Simulated Ad Service for Prototype
- * Handles the logic of when to show ads and managing their states.
+ * Professional Ad Service for Prototype
+ * Manages timings, cooldowns, and simulation of high-value video ads.
  */
 class AdService {
   private static instance: AdService;
@@ -23,54 +23,35 @@ class AdService {
   }
 
   /**
-   * Triggers an interstitial ad based on frequency logic
+   * Logic to determine if a full-screen interstitial should show.
+   * Typically triggered on navigation or significant user actions.
    */
-  public async showInterstitial(onDismiss: () => void, force: boolean = false) {
+  public shouldShowInterstitial(force: boolean = false): boolean {
     this.actionCount++;
-    
-    const shouldShow = force || (this.actionCount % AD_CONFIG.SETTINGS.INTERSTITIAL_INTERVAL === 0);
-    
-    if (shouldShow) {
-      // In a real app, this calls SDK: AppLovinMAX.showInterstitial(ID)
-      console.log(`[AdService] Showing Interstitial: ${AD_CONFIG.UNIT_IDS.INTERSTITIAL}`);
-      // Simulate ad loading and showing
-      setTimeout(onDismiss, 2000); 
-      return true;
-    }
-    
-    onDismiss();
-    return false;
+    if (force) return true;
+    return this.actionCount % AD_CONFIG.SETTINGS.INTERSTITIAL_INTERVAL === 0;
   }
 
   /**
-   * Triggers a rewarded ad
+   * Simplified mock call for rewarded ads.
+   * Real implementation would check if ad is loaded first.
    */
-  public async showRewarded(onReward: () => void, onFail: () => void) {
-    console.log(`[AdService] Loading Rewarded Ad: ${AD_CONFIG.UNIT_IDS.REWARDED}`);
-    
-    // Simulate ad process
-    setTimeout(() => {
-      const success = Math.random() > 0.1; // 90% success rate for simulation
-      if (success) {
-        onReward();
-      } else {
-        onFail();
-      }
-    }, 3000);
+  public async loadRewardedAd(): Promise<boolean> {
+    // Simulate network delay for loading high-res video ad
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(true), 800);
+    });
   }
 
   /**
-   * Triggers App Open ad
+   * Cooldown logic for App Open Ads to avoid annoying users.
    */
-  public async showAppOpen(onDismiss: () => void) {
+  public canShowAppOpen(): boolean {
     const now = Date.now();
     if (now - this.lastAppOpenTime > AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) {
       this.lastAppOpenTime = now;
-      console.log(`[AdService] Showing App Open Ad: ${AD_CONFIG.UNIT_IDS.APP_OPEN}`);
-      setTimeout(onDismiss, 2500);
       return true;
     }
-    onDismiss();
     return false;
   }
 }
