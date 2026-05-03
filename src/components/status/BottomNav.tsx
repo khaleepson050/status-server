@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -19,25 +18,30 @@ export function BottomNav() {
   ];
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md h-20 glass rounded-[2.5rem] flex items-center justify-around px-4 z-[100] shadow-2xl">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[94%] max-w-lg h-20 glass rounded-[2.5rem] flex items-center justify-around px-2 z-[100] shadow-2xl safe-area-bottom">
       {navItems.map((item) => {
         const isActive = pathname === item.path;
         return (
-          <Link key={item.path} href={item.path} className="relative flex-1 flex flex-col items-center py-2">
+          <Link 
+            key={item.path} 
+            href={item.path} 
+            className="relative flex-1 flex flex-col items-center justify-center h-full active:scale-90 transition-transform"
+          >
+            <div className={cn(
+              "relative z-10 flex flex-col items-center gap-1 transition-all duration-300",
+              isActive ? "text-primary scale-110" : "text-muted-foreground"
+            )}>
+              <item.icon className={cn("w-6 h-6", isActive && "drop-shadow-[0_0_8px_rgba(165,180,252,0.8)]")} />
+              <span className="text-[10px] font-bold uppercase tracking-widest">{item.label}</span>
+            </div>
+            
             {isActive && (
               <motion.div
-                layoutId="activeTab"
-                className="absolute inset-0 bg-primary/20 rounded-2xl -z-10"
-                transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
+                layoutId="navIndicator"
+                className="absolute w-12 h-12 bg-primary/15 rounded-2xl -z-0"
+                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
               />
             )}
-            <div className={cn(
-              "p-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1",
-              isActive ? "text-primary" : "text-muted-foreground hover:text-white"
-            )}>
-              <item.icon className={cn("w-6 h-6", isActive && "text-shadow-glow")} />
-              <span className="text-[9px] font-bold uppercase tracking-wider">{item.label}</span>
-            </div>
           </Link>
         );
       })}
