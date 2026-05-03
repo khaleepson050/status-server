@@ -1,10 +1,10 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { AppUpdate } from '@capawesome/capacitor-app-update';
 import { Device } from '@capacitor/device';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { 
   Dialog, 
@@ -21,7 +21,7 @@ import { NativeMarket } from '@capacitor-community/native-market';
 /**
  * Global listener for app lifecycle events:
  * 1. Checks for app updates on launch.
- * 2. Logs device info to Firebase Analytics.
+ * 2. Logs device info and user returns to Firebase Analytics.
  */
 export function AppLifecycleListener() {
   const [updateInfo, setUpdateInfo] = useState<{ available: boolean, version?: string } | null>(null);
@@ -43,9 +43,18 @@ export function AppLifecycleListener() {
           }
         });
 
-        // 2. Check for App Updates
+        // 2. Track App Resumes (User Returns)
+        App.addListener('appStateChange', async ({ isActive }) => {
+          if (isActive) {
+            await FirebaseAnalytics.logEvent({
+              name: 'user_return',
+              params: { timestamp: Date.now() }
+            });
+          }
+        });
+
+        // 3. Check for App Updates
         const info = await AppUpdate.getAppUpdateInfo();
-        // updateAvailability: 2 means UPDATE_AVAILABLE
         if (info.updateAvailability === 2) {
           setUpdateInfo({ 
             available: true, 
@@ -58,6 +67,12 @@ export function AppLifecycleListener() {
     };
 
     initializeApp();
+    
+    return () => {
+      if (Capacitor.isNativePlatform()) {
+        App.removeAllListeners();
+      }
+    };
   }, []);
 
   const handleUpdate = async () => {

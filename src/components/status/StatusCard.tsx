@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -16,6 +15,8 @@ import { adService } from '@/lib/ad-service';
 import { AdOverlay } from '@/components/ads/AdOverlay';
 import { usePremium } from '@/hooks/use-premium';
 import { Share } from '@capacitor/share';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { Capacitor } from '@capacitor/core';
 
 interface StatusCardProps {
   id: string;
@@ -55,6 +56,19 @@ export function StatusCard({
     }
   };
 
+  const logDownload = async (type: string) => {
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'status_downloaded',
+        params: {
+          status_id: id,
+          media_type: isVideo ? 'video' : 'image',
+          source: type
+        }
+      });
+    }
+  };
+
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
     const shouldShow = await adService.shouldShowInterstitial();
@@ -64,6 +78,7 @@ export function StatusCard({
       adService.recordAction();
     }
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
+    logDownload('button_click');
   };
 
   const handleQuickSave = async (e: React.MouseEvent) => {
@@ -75,6 +90,7 @@ export function StatusCard({
       adService.recordAction();
     }
     await saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
+    logDownload('quick_save');
   };
 
   const handleDelete = async (e: React.MouseEvent) => {

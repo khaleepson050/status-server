@@ -1,10 +1,12 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Loader2, Play, Pause, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { Capacitor } from '@capacitor/core';
+import { AD_CONFIG } from '@/config/ad-config';
 
 interface AdOverlayProps {
   type: 'interstitial' | 'rewarded' | 'appOpen';
@@ -53,9 +55,24 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
   const handleCloseAction = () => {
     if (canClose) {
       if (type === 'rewarded' && onReward) onReward();
-      // Simply close, do NOT trigger any other ad logic here
       onClose();
     }
+  };
+
+  const handleAdInstall = async () => {
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'ad_clicked',
+        params: {
+          type: type,
+          unit_id: type === 'rewarded' ? AD_CONFIG.UNIT_IDS.REWARDED : 
+                   type === 'appOpen' ? AD_CONFIG.UNIT_IDS.APP_OPEN : 
+                   AD_CONFIG.UNIT_IDS.INTERSTITIAL
+        }
+      });
+    }
+    // Simulation: Open store
+    window.open('https://play.google.com/store', '_blank');
   };
 
   const toggleMute = () => setIsMuted(!isMuted);
@@ -120,7 +137,10 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
                     </p>
                   </div>
 
-                  <Button className="h-14 px-12 rounded-2xl bg-primary text-primary-foreground font-bold shadow-2xl">
+                  <Button 
+                    onClick={handleAdInstall}
+                    className="h-14 px-12 rounded-2xl bg-primary text-primary-foreground font-bold shadow-2xl"
+                  >
                     Install now
                   </Button>
                 </div>

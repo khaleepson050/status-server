@@ -6,6 +6,9 @@ import { ExternalLink, Star, Play, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePremium } from '@/hooks/use-premium';
 import Image from 'next/image';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { Capacitor } from '@capacitor/core';
+import { AD_CONFIG } from '@/config/ad-config';
 
 export function NativeAd() {
   const { isAdsRemoved } = usePremium();
@@ -17,6 +20,19 @@ export function NativeAd() {
     const randomType = types[Math.floor(Math.random() * types.length)];
     setAdType(randomType);
   }, []);
+
+  const handleAdClick = async () => {
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'ad_clicked',
+        params: {
+          type: 'native',
+          ad_variant: adType,
+          unit_id: AD_CONFIG.UNIT_IDS.NATIVE
+        }
+      });
+    }
+  };
 
   if (isAdsRemoved()) return null;
 
@@ -53,7 +69,10 @@ export function NativeAd() {
                   <span className="text-[8px] font-bold text-white/60 tracking-widest uppercase">Verified offer</span>
                 </div>
                 <h5 className="text-white text-xs font-black mb-2 tracking-tight">Premium archive tool</h5>
-                <Button className="w-full h-10 rounded-xl bg-primary text-primary-foreground text-[10px] font-bold shadow-lg">
+                <Button 
+                  onClick={handleAdClick}
+                  className="w-full h-10 rounded-xl bg-primary text-primary-foreground text-[10px] font-bold shadow-lg"
+                >
                   Install now
                 </Button>
               </div>
@@ -70,7 +89,10 @@ export function NativeAd() {
               </div>
               <h5 className="text-white text-xs font-black mb-1 tracking-tight">Status Pro Max</h5>
               <p className="text-[8px] text-white/50 mb-4 px-4 line-clamp-2">Experience high-fidelity status preservation with AI enhancement.</p>
-              <Button className="w-full h-10 rounded-xl bg-accent text-accent-foreground text-[10px] font-bold shadow-lg">
+              <Button 
+                onClick={handleAdClick}
+                className="w-full h-10 rounded-xl bg-accent text-accent-foreground text-[10px] font-bold shadow-lg"
+              >
                 Watch video
               </Button>
             </div>
@@ -101,7 +123,10 @@ export function NativeAd() {
               Get the best high-fidelity status tool for your device today.
             </p>
 
-            <Button className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-[10px] font-bold shadow-md group">
+            <Button 
+              onClick={handleAdClick}
+              className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-[10px] font-bold shadow-md group"
+            >
               Install now
               <ExternalLink className="w-3 h-3 ml-2 group-hover:translate-x-0.5 transition-transform" />
             </Button>
