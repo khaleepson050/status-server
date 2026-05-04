@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -154,7 +155,7 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
     if (Capacitor.isNativePlatform()) {
       try {
         await NativeMarket.openStoreListing({
-          appId: 'com.statussrv.app' 
+          appId: 'com.qhaleelahmad.statusserver' 
         });
       } catch (e) {
         toast({

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -62,7 +63,7 @@ export function AppLifecycleListener() {
   const handleUpdate = async () => {
     if (Capacitor.isNativePlatform()) {
       await FirebaseAnalytics.logEvent({ name: 'update_flow_initiated' });
-      await NativeMarket.openStoreListing({ appId: 'com.statussrv.app' });
+      await NativeMarket.openStoreListing({ appId: 'com.qhaleelahmad.statusserver' });
     }
     setUpdateInfo(null);
   };

@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -27,7 +28,7 @@ export function RateUsDialog({ isOpen, onClose }: { isOpen: boolean; onClose: ()
         name: 'review_submitted',
         params: { rating, has_comment: !!comment }
       });
-      if (rating >= 4) await NativeMarket.openStoreListing({ appId: 'com.statussrv.app' });
+      if (rating >= 4) await NativeMarket.openStoreListing({ appId: 'com.qhaleelahmad.statusserver' });
     }
 
     setTimeout(() => {

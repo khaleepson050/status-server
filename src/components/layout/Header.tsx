@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -37,7 +38,7 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
   const handleRateApp = async () => {
     if (Capacitor.isNativePlatform()) {
       try {
-        await NativeMarket.openStoreListing({ appId: 'com.statussrv.app' });
+        await NativeMarket.openStoreListing({ appId: 'com.qhaleelahmad.statusserver' });
       } catch (e) {
         setIsRateOpen(true);
       }
