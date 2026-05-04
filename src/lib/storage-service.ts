@@ -4,7 +4,6 @@ import { Preferences } from '@capacitor/preferences';
 
 /**
  * Enhanced Storage Service using Capacitor Preferences.
- * Provides a robust interface for persistent state management with robust error handling.
  */
 export class StorageService {
   public static async set(key: string, value: any): Promise<void> {
@@ -20,12 +19,12 @@ export class StorageService {
   }
 
   public static async get(key: string): Promise<any> {
+    if (typeof window === 'undefined') return null;
     try {
       const { value } = await Preferences.get({ key });
       if (value === null) return null;
       
       try {
-        // Attempt to parse JSON, return raw value if parsing fails (likely a simple string)
         return JSON.parse(value);
       } catch {
         return value;
@@ -52,9 +51,6 @@ export class StorageService {
     }
   }
 
-  /**
-   * Helper to check if a key exists
-   */
   public static async exists(key: string): Promise<boolean> {
     const keys = await Preferences.keys();
     return keys.keys.includes(key);

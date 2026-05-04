@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useCallback } from 'react';
@@ -8,7 +7,6 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 
 /**
  * Enhanced Premium & In-App Purchase Logic.
- * Uses high-fidelity simulation for native IAP protocols.
  */
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
@@ -30,7 +28,6 @@ export function usePremium() {
   }, []);
 
   const purchasePremium = async (productId: string) => {
-    // Protocol Simulation for High-Fidelity UX
     return new Promise<boolean>((resolve) => {
       setTimeout(async () => {
         try {

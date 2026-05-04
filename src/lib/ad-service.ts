@@ -7,7 +7,6 @@ import { Capacitor } from '@capacitor/core';
 
 /**
  * High-Fidelity AdService for AppLovin MAX Simulation.
- * Manages ad states, cooldowns, and monetization analytics.
  */
 class AdService {
   private static instance: AdService;
@@ -17,7 +16,9 @@ class AdService {
   private isInitialized: boolean = false;
 
   private constructor() {
-    this.init();
+    if (typeof window !== 'undefined') {
+      this.init();
+    }
   }
 
   public static getInstance(): AdService {
@@ -29,14 +30,13 @@ class AdService {
 
   public async init() {
     if (this.isInitialized) return;
-    // Set initial cooldown to prevent immediate ads on cold start
     this.lastInterstitialTime = Date.now() - (AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN / 2);
     this.isInitialized = true;
   }
 
   private async isAdFree(): Promise<boolean> {
-    const premium = await StorageService.get('is_premium_pro');
-    const expiry = await StorageService.get('rewarded_expiry');
+    const premium = await StorageService.get('premium_status_v3');
+    const expiry = await StorageService.get('ad_bypass_expiry_v3');
     return premium === true || (expiry && expiry > Date.now());
   }
 
@@ -99,7 +99,6 @@ class AdService {
       });
     }
 
-    // Simulate real SDK loading delay
     return new Promise((resolve) => setTimeout(() => resolve(true), 1200));
   }
 }
