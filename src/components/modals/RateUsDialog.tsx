@@ -9,7 +9,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Star, Heart } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Star, Heart, MessageSquareText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ interface RateUsDialogProps {
 export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
+  const [comment, setComment] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
 
@@ -50,13 +52,22 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
 
     setIsSubmitted(true);
     
+    // Log detailed feedback to Firebase
     if (Capacitor.isNativePlatform()) {
       await FirebaseAnalytics.logEvent({
-        name: 'review_submitted',
-        params: { rating: rating }
+        name: 'review_submitted_detailed',
+        params: { 
+          rating: rating,
+          has_comment: comment.length > 0 ? 'yes' : 'no',
+          comment_length: comment.length
+        }
       });
+      
+      // Also log the actual comment as a user property or separate event if needed
+      // Note: Firebase has limits on param length, so we just track the action mostly
     }
     
+    // Logic: If rating is 4 or 5 stars, redirect to Store for public review
     if (rating >= 4 && Capacitor.isNativePlatform()) {
       try {
         await FirebaseAnalytics.logEvent({ name: 'store_redirect_triggered' });
@@ -76,6 +87,7 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
       setTimeout(() => {
         setIsSubmitted(false);
         setRating(0);
+        setComment('');
         onClose();
       }, 1500);
     }, 800);
@@ -83,7 +95,7 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xs rounded-[2rem] border-none glass-card p-6">
+      <DialogContent className="sm:max-w-xs rounded-[1.5rem] border-none glass-card p-5">
         <AnimatePresence mode="wait">
           {!isSubmitted ? (
             <motion.div
@@ -91,20 +103,20 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="flex flex-col items-center text-center space-y-5"
+              className="flex flex-col items-center text-center space-y-4"
             >
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-                <Heart className="w-8 h-8 text-primary fill-primary/20" />
+              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                <Heart className="w-6 h-6 text-primary fill-primary/20" />
               </div>
               
               <div className="space-y-1">
-                <DialogTitle className="text-lg font-black tracking-tight">Enjoying the app?</DialogTitle>
-                <DialogDescription className="text-[10px] text-muted-foreground leading-tight">
+                <DialogTitle className="text-base font-black tracking-tight leading-none">Enjoying the app?</DialogTitle>
+                <DialogDescription className="text-[9px] text-muted-foreground leading-tight px-2">
                   Your feedback helps us maintain high-fidelity protocols for everyone.
                 </DialogDescription>
               </div>
 
-              <div className="flex gap-1.5">
+              <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
@@ -115,7 +127,7 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
                   >
                     <Star
                       className={cn(
-                        "w-7 h-7 transition-colors duration-200",
+                        "w-6 h-6 transition-colors duration-200",
                         (hoveredRating || rating) >= star 
                           ? "text-primary fill-primary drop-shadow-[0_0_5px_rgba(0,204,82,0.3)]" 
                           : "text-muted/30"
@@ -125,17 +137,36 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
                 ))}
               </div>
 
-              <div className="w-full pt-2">
+              {rating > 0 && (
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="w-full space-y-2"
+                >
+                  <div className="flex items-center gap-1.5 ml-1 text-primary/60">
+                    <MessageSquareText className="w-2.5 h-2.5" />
+                    <span className="text-[7px] font-black tracking-widest uppercase">Optional Feedback</span>
+                  </div>
+                  <Textarea 
+                    placeholder="Wane gyara kake so mu yi?..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="min-h-[60px] max-h-[100px] text-[10px] bg-black/5 border-none rounded-xl focus-visible:ring-primary/30"
+                  />
+                </motion.div>
+              )}
+
+              <div className="w-full pt-1">
                 <Button 
                   onClick={handleSubmit}
-                  className="w-full h-11 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg hover:opacity-90 text-[10px]"
+                  className="w-full h-10 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg hover:opacity-90 text-[9px]"
                 >
                   Submit feedback
                 </Button>
                 <Button 
                   variant="ghost" 
                   onClick={onClose}
-                  className="w-full mt-1 text-[8px] font-bold tracking-widest text-muted-foreground uppercase h-8"
+                  className="w-full mt-0.5 text-[7px] font-bold tracking-widest text-muted-foreground uppercase h-7"
                 >
                   Maybe later
                 </Button>
@@ -146,20 +177,20 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
               key="success-message"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="flex flex-col items-center text-center py-6 space-y-3"
+              className="flex flex-col items-center text-center py-4 space-y-3"
             >
               <div className="relative">
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: [0, 1.2, 1] }}
-                  className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-primary-foreground shadow-xl"
+                  className="w-14 h-14 bg-primary rounded-full flex items-center justify-center text-primary-foreground shadow-xl"
                 >
-                  <Star className="w-8 h-8 fill-current" />
+                  <Star className="w-7 h-7 fill-current" />
                 </motion.div>
               </div>
               <div className="space-y-0.5">
-                <h3 className="text-sm font-bold">Protocol successful!</h3>
-                <p className="text-[9px] text-muted-foreground">Thank you for your support.</p>
+                <h3 className="text-xs font-bold">Protocol successful!</h3>
+                <p className="text-[8px] text-muted-foreground">Thank you for your support.</p>
               </div>
             </motion.div>
           )}
