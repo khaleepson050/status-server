@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusCard } from '@/components/status/StatusCard';
 import { Download, ListChecks, RefreshCcw, Loader2, Sparkles } from 'lucide-react';
@@ -36,10 +36,7 @@ export function HomeScreen() {
   const handleBulkSave = async () => {
     const itemsToSave = activeMedia.filter(m => selectedIds.includes(m.id));
     await saveMultipleMedia(itemsToSave);
-    
-    // Policy compliant: Forced interstitial for bulk action
     await adService.triggerInterstitial(true);
-    
     toggleSelectMode();
   };
 
@@ -56,12 +53,12 @@ export function HomeScreen() {
             >
               <div className="flex items-center gap-2 pl-2">
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span className="text-[8px] font-black tracking-widest uppercase">{selectedIds.length} Marked</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider">{selectedIds.length} Picked</span>
               </div>
               <div className="flex gap-1.5">
-                <Button size="sm" variant="ghost" className="h-7 text-[8px] font-bold px-3 uppercase text-white/60" onClick={() => setSelectedIds(activeMedia.map(m => m.id))}>Select All</Button>
-                <Button size="sm" className="h-7 bg-primary text-primary-foreground rounded-xl px-4 text-[8px] font-bold uppercase shadow-lg shadow-primary/20" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                  <Download className="w-3 h-3 mr-1.5" /> Archive
+                <Button size="sm" variant="ghost" className="h-7 text-[9px] font-bold px-3 uppercase" onClick={() => setSelectedIds(activeMedia.map(m => m.id))}>All</Button>
+                <Button size="sm" className="h-7 bg-primary text-primary-foreground rounded-xl px-4 text-[9px] font-bold uppercase" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                  <Download className="w-3 h-3 mr-1" /> Save
                 </Button>
                 <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={toggleSelectMode}>
                   <RefreshCcw className="w-3.5 h-3.5 rotate-45" />
@@ -73,10 +70,10 @@ export function HomeScreen() {
 
         <Tabs defaultValue="all" className="w-full">
           <div className="flex items-center gap-2 mb-4">
-            <TabsList className="flex-1 grid grid-cols-3 h-9 p-1 glass rounded-2xl border-white/5">
-              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black text-[8px] uppercase tracking-wider transition-all">Matrix</TabsTrigger>
-              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black text-[8px] uppercase tracking-wider transition-all">Visuals</TabsTrigger>
-              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black text-[8px] uppercase tracking-wider transition-all">Streams</TabsTrigger>
+            <TabsList className="flex-1 grid grid-cols-3 h-9 p-1 glass rounded-2xl border-black/5">
+              <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-wide">All</TabsTrigger>
+              <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-wide">Photos</TabsTrigger>
+              <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-wide">Videos</TabsTrigger>
             </TabsList>
             
             <div className="flex gap-1.5 h-9">
@@ -85,7 +82,7 @@ export function HomeScreen() {
                 onClick={toggleSelectMode} 
                 className={cn(
                   "h-full w-9 glass rounded-2xl transition-all",
-                  selectionMode ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'text-primary'
+                  selectionMode ? 'bg-primary text-primary-foreground shadow-lg' : 'text-primary'
                 )}
               >
                 <ListChecks className="w-4 h-4" />
@@ -111,7 +108,7 @@ export function HomeScreen() {
                     imageUrl={item.imageUrl} 
                     nativePath={item.nativePath}
                     imageHint={item.imageHint} 
-                    isVideo={item.imageUrl.includes('.mp4')} 
+                    isVideo={item.imageUrl.toLowerCase().includes('.mp4')} 
                     selectionMode={selectionMode} 
                     isSelected={selectedIds.includes(item.id)} 
                     onToggleSelect={toggleItemSelection} 
@@ -121,10 +118,9 @@ export function HomeScreen() {
             </div>
           </TabsContent>
           
-          {/* Repeat for images/videos with similar index logic if needed */}
           <TabsContent value="images" className="mt-0 outline-none">
             <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
-              {activeMedia.filter(m => !m.imageUrl.includes('.mp4')).map((img) => (
+              {activeMedia.filter(m => !m.imageUrl.toLowerCase().includes('.mp4')).map((img) => (
                 <StatusCard 
                   key={img.id} 
                   id={img.id} 
@@ -141,7 +137,7 @@ export function HomeScreen() {
 
           <TabsContent value="videos" className="mt-0 outline-none">
             <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
-              {activeMedia.filter(m => m.imageUrl.includes('.mp4')).map((vid) => (
+              {activeMedia.filter(m => m.imageUrl.toLowerCase().includes('.mp4')).map((vid) => (
                 <StatusCard 
                   key={vid.id} 
                   id={vid.id} 
@@ -168,8 +164,8 @@ export function HomeScreen() {
               <Sparkles className="w-8 h-8" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-[12px] font-black uppercase tracking-widest">Neural Link Offline</h3>
-              <p className="text-[9px] text-muted-foreground px-10 leading-tight">View statuses in WhatsApp first to trigger detection protocols.</p>
+              <h3 className="text-sm font-bold uppercase tracking-widest">No Statuses Found</h3>
+              <p className="text-[11px] text-muted-foreground px-10 leading-tight">Please view some statuses on WhatsApp first.</p>
             </div>
           </motion.div>
         )}
