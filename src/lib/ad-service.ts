@@ -12,6 +12,10 @@ declare global {
   }
 }
 
+/**
+ * Centralized Ad Management Service.
+ * Implements frequency capping, preload management, and safety protocols.
+ */
 class AdService {
   private static instance: AdService;
   private isInitialized: boolean = false;
@@ -44,10 +48,10 @@ class AdService {
         this.isInitialized = true;
         this.setupAdListeners();
         this.preloadAds();
-        logger.info('AdService: Initialized');
+        logger.info('AdService: Initialized with config', configuration);
       });
     } catch (e) {
-      logger.error('AdService: Init Error', e);
+      logger.error('AdService: Initialization error', e);
     }
   }
 

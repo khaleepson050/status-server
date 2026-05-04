@@ -42,9 +42,14 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 antialiased overflow-x-hidden text-[12px];
+    @apply bg-background text-foreground selection:bg-primary/20 antialiased overflow-x-hidden text-[11px] tablet:text-[13px] desktop:text-[14px];
     font-family: 'Space Grotesk', sans-serif;
   }
+  
+  /* Responsive Typography Scaling */
+  h1 { @apply text-base tablet:text-lg desktop:text-xl font-black; }
+  h2 { @apply text-sm tablet:text-base desktop:text-lg font-bold; }
+  p { @apply leading-tight; }
 }
 
 @layer utilities {
@@ -64,8 +69,12 @@
     box-shadow: 0 4px 12px hsla(var(--primary) / 0.1);
   }
 
-  .shimmer {
-    @apply relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite] before:bg-gradient-to-r before:from-transparent before:via-black/5 before:to-transparent;
+  .safe-area-pt {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
