@@ -61,9 +61,9 @@ export function StatusCard({
         layout
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ y: selectionMode ? 0 : -2 }}
+        whileHover={{ y: selectionMode ? 0 : -1 }}
         className={cn(
-          "relative mb-2 break-inside-avoid group overflow-hidden bg-white rounded-xl border transition-all duration-300",
+          "relative mb-1.5 break-inside-avoid group overflow-hidden bg-white rounded-lg border transition-all duration-300",
           isSelected ? "border-primary ring-1 ring-primary/20" : "border-black/5",
           selectionMode && "cursor-pointer"
         )}
@@ -84,49 +84,49 @@ export function StatusCard({
 
           {isVideo && (
             <div className="absolute top-1 right-1 glass p-0.5 rounded-full text-white z-10">
-              <Play className="w-2.5 h-2.5 fill-current" />
+              <Play className="w-2 h-2 fill-current" />
             </div>
           )}
 
           {selectionMode && (
             <div className="absolute top-1 left-1 z-10">
               <div className={cn(
-                "w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-all",
+                "w-3 h-3 rounded-full border flex items-center justify-center transition-all",
                 isSelected ? "bg-primary border-primary" : "bg-black/20 border-white/40"
               )}>
-                {isSelected && <CheckCircle2 className="w-2.5 h-2.5 text-primary-foreground" />}
+                {isSelected && <CheckCircle2 className="w-2 h-2 text-primary-foreground" />}
               </div>
             </div>
           )}
 
           {!selectionMode && (
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent p-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
               <div className="flex gap-1">
                 {isSaved ? (
                   <Button 
                     variant="destructive"
                     size="sm"
                     onClick={(e) => { e.stopPropagation(); handleDelete(id); }}
-                    className="flex-1 h-6 rounded-md text-[7px] font-bold uppercase p-0"
+                    className="flex-1 h-5 rounded-md text-[6px] font-bold uppercase p-0"
                   >
-                    <Trash2 className="w-2.5 h-2.5 mr-1" /> Remove
+                    <Trash2 className="w-2 h-2 mr-1" /> Remove
                   </Button>
                 ) : (
                   <Button 
                     size="sm"
                     onClick={onSaveClick}
-                    className="flex-1 h-6 bg-primary/90 text-white rounded-md text-[7px] font-bold uppercase p-0"
+                    className="flex-1 h-5 bg-primary/90 text-white rounded-md text-[6px] font-bold uppercase p-0"
                   >
-                    <Download className="w-2.5 h-2.5 mr-1" /> Save
+                    <Download className="w-2 h-2 mr-1" /> Save
                   </Button>
                 )}
                 <Button 
                   variant="ghost"
                   size="icon" 
                   onClick={(e) => { e.stopPropagation(); handleShare(imageUrl); }}
-                  className="h-6 w-6 glass rounded-md text-white p-0"
+                  className="h-5 w-5 glass rounded-md text-white p-0"
                 >
-                  <Share2 className="w-2.5 h-2.5" />
+                  <Share2 className="w-2 h-2" />
                 </Button>
               </div>
             </div>
