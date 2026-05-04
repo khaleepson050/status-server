@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -72,7 +71,7 @@ export function StatusCard({
       >
         <div className="relative">
           <Image
-            src={imageUrl}
+            src={imageUrl || 'https://picsum.photos/seed/placeholder/300/500'}
             alt="Status Media"
             width={300}
             height={500}
@@ -84,13 +83,13 @@ export function StatusCard({
           />
 
           {isVideo && (
-            <div className="absolute top-1.5 right-1.5 glass p-0.5 rounded-full text-white z-10">
-              <Play className="w-2 h-2 fill-current" />
+            <div className="absolute top-1 right-1 glass p-0.5 rounded-full text-white z-10">
+              <Play className="w-2.5 h-2.5 fill-current" />
             </div>
           )}
 
           {selectionMode && (
-            <div className="absolute top-1.5 left-1.5 z-10">
+            <div className="absolute top-1 left-1 z-10">
               <div className={cn(
                 "w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-all",
                 isSelected ? "bg-primary border-primary" : "bg-black/20 border-white/40"
@@ -108,26 +107,26 @@ export function StatusCard({
                     variant="destructive"
                     size="sm"
                     onClick={(e) => { e.stopPropagation(); handleDelete(id); }}
-                    className="flex-1 h-5 rounded-md text-[6px] font-bold uppercase p-0"
+                    className="flex-1 h-6 rounded-md text-[7px] font-bold uppercase p-0"
                   >
-                    <Trash2 className="w-2 h-2 mr-1" /> Purge
+                    <Trash2 className="w-2.5 h-2.5 mr-1" /> Remove
                   </Button>
                 ) : (
                   <Button 
                     size="sm"
                     onClick={onSaveClick}
-                    className="flex-1 h-5 bg-primary/90 text-white rounded-md text-[6px] font-bold uppercase p-0"
+                    className="flex-1 h-6 bg-primary/90 text-white rounded-md text-[7px] font-bold uppercase p-0"
                   >
-                    <Download className="w-2 h-2 mr-1" /> Save
+                    <Download className="w-2.5 h-2.5 mr-1" /> Save
                   </Button>
                 )}
                 <Button 
                   variant="ghost"
                   size="icon" 
                   onClick={(e) => { e.stopPropagation(); handleShare(imageUrl); }}
-                  className="h-5 w-5 glass rounded-md text-white p-0"
+                  className="h-6 w-6 glass rounded-md text-white p-0"
                 >
-                  <Share2 className="w-2 h-2" />
+                  <Share2 className="w-2.5 h-2.5" />
                 </Button>
               </div>
             </div>

@@ -30,14 +30,14 @@ export default function RootLayout({
   }, []);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
       </head>
-      <body className="font-body touch-none">
+      <body className="font-body touch-none bg-white">
         {mounted ? (
           <AppProvider>
             <GalleryProvider>
@@ -48,16 +48,12 @@ export default function RootLayout({
                     onFinish={() => setShowSplash(false)} 
                   />
                 ) : (
-                  <div key="main-content" className="min-h-screen bg-background relative flex flex-col overflow-hidden text-foreground pt-[env(safe-area-inset-top)]">
-                    <div className="fixed top-[-20%] left-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
-                    <div className="fixed bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-primary/3 blur-[150px] rounded-full pointer-events-none" />
-                    
+                  <div key="main-content" className="min-h-screen bg-white relative flex flex-col overflow-hidden text-foreground pt-[env(safe-area-inset-top)]">
                     <StatusBar />
                     <NoInternetOverlay />
                     <PageAdListener />
                     <AppLifecycleListener />
                     {children}
-                    
                     <Toaster />
                   </div>
                 )}
@@ -65,8 +61,7 @@ export default function RootLayout({
             </GalleryProvider>
           </AppProvider>
         ) : (
-          /* Render simple background during initial pass to avoid hydration flash but keep tags */
-          <div className="min-h-screen bg-background" />
+          <div className="min-h-screen bg-white" />
         )}
       </body>
     </html>
