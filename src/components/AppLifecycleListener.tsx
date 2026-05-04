@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -19,11 +18,6 @@ import { Button } from '@/components/ui/button';
 import { RefreshCcw, ArrowUpCircle, Sparkles } from 'lucide-react';
 import { NativeMarket } from '@capacitor-community/native-market';
 
-/**
- * Global listener for app lifecycle events:
- * 1. Checks for app updates on launch.
- * 2. Logs device info and DAU metrics to Firebase Analytics.
- */
 export function AppLifecycleListener() {
   const [updateInfo, setUpdateInfo] = useState<{ available: boolean, version?: string } | null>(null);
 
@@ -32,10 +26,8 @@ export function AppLifecycleListener() {
       if (!Capacitor.isNativePlatform()) return;
 
       try {
-        // 1. Log Device & DAU info
         const deviceInfo = await Device.getInfo();
         
-        // Track App Launch (DAU)
         await FirebaseAnalytics.logEvent({
           name: 'app_launch',
           params: {
@@ -46,13 +38,11 @@ export function AppLifecycleListener() {
           }
         });
 
-        // Set User Properties for Retention Tracking
         await FirebaseAnalytics.setUserProperty({
           name: 'app_version',
           value: '2.5.0-beta'
         });
 
-        // 2. Track App Resumes (Returning Users)
         App.addListener('appStateChange', async ({ isActive }) => {
           if (isActive) {
             await FirebaseAnalytics.logEvent({
@@ -65,7 +55,6 @@ export function AppLifecycleListener() {
           }
         });
 
-        // 3. Check for App Updates
         const info = await AppUpdate.getAppUpdateInfo();
         if (info.updateAvailability === 2) {
           setUpdateInfo({ 
@@ -107,36 +96,36 @@ export function AppLifecycleListener() {
 
   return (
     <Dialog open={!!updateInfo?.available} onOpenChange={() => setUpdateInfo(null)}>
-      <DialogContent className="sm:max-w-md rounded-[2.5rem] border-none glass-card p-8">
-        <div className="flex flex-col items-center text-center space-y-6">
+      <DialogContent className="sm:max-w-xs rounded-[2rem] border-none glass-card p-6">
+        <div className="flex flex-col items-center text-center space-y-5">
           <div className="relative">
-            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-              <ArrowUpCircle className="w-10 h-10 text-primary animate-bounce" />
+            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
+              <ArrowUpCircle className="w-7 h-7 text-primary animate-bounce" />
             </div>
-            <div className="absolute -top-2 -right-2 p-2 bg-accent rounded-full shadow-lg">
-              <Sparkles className="w-4 h-4 text-accent-foreground" />
+            <div className="absolute -top-1 -right-1 p-1 bg-accent rounded-full shadow-lg">
+              <Sparkles className="w-3 h-3 text-accent-foreground" />
             </div>
           </div>
           
-          <div className="space-y-2">
-            <DialogTitle className="text-2xl font-black tracking-tight">Sabon update ya sauka!</DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
+          <div className="space-y-1">
+            <DialogTitle className="text-lg font-black tracking-tight">Sabon update ya sauka!</DialogTitle>
+            <DialogDescription className="text-[10px] text-muted-foreground leading-tight">
               Mun samar da sabon sigar Status Server {updateInfo?.version ? `v${updateInfo.version}` : ''} domin kara sauri da ingancin aiki.
             </DialogDescription>
           </div>
 
-          <div className="w-full space-y-3 pt-4">
+          <div className="w-full space-y-2 pt-2">
             <Button 
               onClick={handleUpdate}
-              className="w-full h-14 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg flex items-center justify-center gap-2"
+              className="w-full h-11 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg flex items-center justify-center gap-1.5 text-[10px]"
             >
-              <RefreshCcw className="w-5 h-5" />
+              <RefreshCcw className="w-3.5 h-3.5" />
               Sabunta manhajar
             </Button>
             <Button 
               variant="ghost" 
               onClick={() => setUpdateInfo(null)}
-              className="w-full text-[10px] font-bold tracking-widest text-muted-foreground uppercase"
+              className="w-full text-[8px] font-bold tracking-widest text-muted-foreground uppercase h-8"
             >
               Daga baya
             </Button>
