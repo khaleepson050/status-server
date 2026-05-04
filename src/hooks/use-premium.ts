@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useCallback } from 'react';
@@ -20,28 +21,36 @@ export function usePremium() {
 
   useEffect(() => {
     const loadState = async () => {
-      const savedPremium = await StorageService.get('premium_status_v3');
-      const savedExpiry = await StorageService.get('ad_bypass_expiry_v3');
-      const savedCounts = await StorageService.get('ad_stream_progress_v3');
+      try {
+        const savedPremium = await StorageService.get('premium_status_v3');
+        const savedExpiry = await StorageService.get('ad_bypass_expiry_v3');
+        const savedCounts = await StorageService.get('ad_stream_progress_v3');
 
-      if (savedPremium === true) setIsPremium(true);
-      if (savedExpiry) setRewardedExpiry(savedExpiry);
-      if (savedCounts) setAdWatchCount(savedCounts);
+        if (savedPremium === true) setIsPremium(true);
+        if (savedExpiry) setRewardedExpiry(savedExpiry);
+        if (savedCounts) setAdWatchCount(savedCounts);
 
-      // Verify entitlement on native launch
-      if (Capacitor.isNativePlatform()) {
-        await PurchaseService.init(setPremiumActive);
+        // Verify entitlement via RevenueCat if native
+        if (Capacitor.isNativePlatform()) {
+          const active = await PurchaseService.checkEntitlements();
+          if (active) {
+            setIsPremium(true);
+            await StorageService.set('premium_status_v3', true);
+          }
+        }
+      } catch (e) {
+        console.error('Premium check failed', e);
+      } finally {
+        setIsEntitlementLoaded(true);
       }
-      setIsEntitlementLoaded(true);
     };
     
     loadState();
-  }, [setPremiumActive]);
+  }, []);
 
   const purchasePremium = async (productId: string) => {
-    analytics.logPurchaseFlow('started', { id: productId });
     if (Capacitor.isNativePlatform()) {
-      PurchaseService.order(productId);
+      await PurchaseService.order(productId);
       return true;
     }
     // Simulation for browser
@@ -50,9 +59,8 @@ export function usePremium() {
   };
 
   const restorePremium = async () => {
-    analytics.logPurchaseFlow('restored', { id: 'all' });
     if (Capacitor.isNativePlatform()) {
-      PurchaseService.restore();
+      await PurchaseService.restore();
       return true;
     }
     return false;
@@ -103,7 +111,7 @@ export function usePremium() {
     const diff = rewardedExpiry - Date.now();
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    return `${hours}h ${mins}m ad-free left`;
+    return `${hours}h ${mins}m left`;
   }, [rewardedExpiry]);
 
   return { 
@@ -116,6 +124,7 @@ export function usePremium() {
     isAdsRemoved, 
     getRemainingRewardedTime,
     rewardedExpiry,
-    isEntitlementLoaded
+    isEntitlementLoaded,
+    setPremiumActive
   };
 }

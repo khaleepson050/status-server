@@ -5,69 +5,104 @@ import { Capacitor } from '@capacitor/core';
 import { logger } from '@/config/env';
 import { analytics } from './analytics-service';
 
-declare global {
-  interface Window {
-    store: any;
-  }
-}
-
 /**
- * Robust In-App Purchase Service for Android.
- * Implements Fovea v10 lifecycle with secure verification.
+ * Robust Purchase Service.
+ * Integrates RevenueCat for subscription management with dynamic loading to prevent web build errors.
  */
 export class PurchaseService {
   private static isInitialized = false;
 
   public static async init(onPurchaseSuccess: (productId: string) => void) {
-    if (!Capacitor.isNativePlatform() || typeof window === 'undefined' || !window.store || this.isInitialized) {
+    if (!Capacitor.isNativePlatform() || typeof window === 'undefined' || this.isInitialized) {
       return;
     }
 
     try {
-      // Register Products
-      window.store.register([
-        { id: 'pro_monthly', type: window.store.PAID_SUBSCRIPTION },
-        { id: 'pro_yearly', type: window.store.PAID_SUBSCRIPTION }
-      ]);
+      // Use dynamic import to prevent Next.js from parsing react-native-purchases on the web
+      const PurchasesModule = await import('react-native-purchases');
+      const Purchases = PurchasesModule.default;
+      const { LOG_LEVEL } = PurchasesModule;
 
-      // Product State Listeners
-      window.store.when('pro_monthly').approved((p: any) => p.verify());
-      window.store.when('pro_yearly').approved((p: any) => p.verify());
+      const androidApiKey = 'test_KAnDOnxQLajDswSlYImhYyBGRNw';
+      
+      Purchases.setLogLevel(LOG_LEVEL.VERBOSE);
+      await Purchases.configure({ apiKey: androidApiKey });
 
-      // Verification Logic
-      window.store.when('product').verified((p: any) => {
-        logger.info(`PurchaseService: Product ${p.id} verified.`);
-        p.finish();
-        onPurchaseSuccess(p.id);
-        analytics.logPurchaseFlow('success', { id: p.id, price: p.price });
+      // Setup Customer Info Listener
+      Purchases.addCustomerInfoUpdateListener((customerInfo) => {
+        if (customerInfo.entitlements.active['pro'] !== undefined) {
+          logger.info('PurchaseService: Pro license active');
+          onPurchaseSuccess('premium');
+        }
       });
 
-      window.store.when('product').cancelled((p: any) => {
-        analytics.logPurchaseFlow('failed', { id: p.id }, 'User cancelled');
-      });
+      // Optional: Legacy Store Support
+      if (window.store) {
+        window.store.register([
+          { id: 'pro_monthly', type: window.store.PAID_SUBSCRIPTION },
+          { id: 'pro_yearly', type: window.store.PAID_SUBSCRIPTION }
+        ]);
 
-      window.store.error((error: any) => {
-        logger.error(`PurchaseService: Global Store Error: ${error.message}`);
-      });
+        window.store.when('product').verified((p: any) => {
+          p.finish();
+          onPurchaseSuccess(p.id);
+        });
 
-      // Synchronize with store
-      window.store.refresh();
+        window.store.refresh();
+      }
+
       this.isInitialized = true;
-      logger.info('PurchaseService: Initialization complete');
+      logger.info('PurchaseService: Initialization successful');
     } catch (e) {
-      logger.error('PurchaseService: Initialization failure', e);
+      logger.error('PurchaseService: Failed to start', e);
     }
   }
 
-  public static order(productId: string) {
-    if (!Capacitor.isNativePlatform() || !window.store) return;
-    window.store.order(productId);
-    analytics.logPurchaseFlow('started', { id: productId });
+  public static async order(productId: string) {
+    if (!Capacitor.isNativePlatform()) return;
+    
+    try {
+      analytics.logPurchaseFlow('started', { id: productId });
+      
+      const PurchasesModule = await import('react-native-purchases');
+      const Purchases = PurchasesModule.default;
+      
+      const offerings = await Purchases.getOfferings();
+      if (offerings.current !== null && offerings.current.availablePackages.length > 0) {
+        const pkg = offerings.current.availablePackages[0];
+        await Purchases.purchasePackage(pkg);
+      } else if (window.store) {
+        window.store.order(productId);
+      }
+    } catch (e: any) {
+      if (!e.userCancelled) {
+        analytics.logPurchaseFlow('failed', { id: productId }, e.message);
+      }
+    }
   }
 
-  public static restore() {
-    if (!Capacitor.isNativePlatform() || !window.store) return;
-    window.store.refresh();
-    analytics.logPurchaseFlow('restored', { id: 'all' });
+  public static async restore() {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      const PurchasesModule = await import('react-native-purchases');
+      const Purchases = PurchasesModule.default;
+      
+      await Purchases.restorePurchases();
+      if (window.store) window.store.refresh();
+      analytics.logPurchaseFlow('restored', { id: 'all' });
+    } catch (e) {}
+  }
+
+  public static async checkEntitlements(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return false;
+    try {
+      const PurchasesModule = await import('react-native-purchases');
+      const Purchases = PurchasesModule.default;
+      
+      const customerInfo = await Purchases.getCustomerInfo();
+      return customerInfo.entitlements.active['pro'] !== undefined;
+    } catch (e) {
+      return false;
+    }
   }
 }
