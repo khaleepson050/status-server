@@ -1,10 +1,9 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { GalleryProvider } from '@/context/GalleryContext';
+import { AppProvider } from '@/context/AppContext';
 import { SplashScreen } from '@/components/layout/SplashScreen';
 import { PageAdListener } from '@/components/page-ad-listener';
 import { AppLifecycleListener } from '@/components/AppLifecycleListener';
@@ -20,32 +19,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [showSplash, setShowSplash] = useState(true);
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    // Initial native setup
     if (Capacitor.isNativePlatform()) {
       NativeSplashScreen.hide().catch(() => {});
     }
-
-    const savedTheme = localStorage.getItem('app_theme');
-    const darkModeEnabled = savedTheme === 'dark';
-    setIsDarkMode(darkModeEnabled);
-    
-    if (darkModeEnabled) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-
-    if (showSplash) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
-  }, [showSplash]);
+  }, []);
 
   if (!mounted) return null;
 
@@ -58,13 +39,12 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
       </head>
       <body className="font-body touch-none">
-        <GalleryProvider>
+        <AppProvider>
           <AnimatePresence mode="wait">
             {showSplash ? (
               <SplashScreen 
                 key="splash" 
                 onFinish={() => setShowSplash(false)} 
-                isDark={isDarkMode}
               />
             ) : (
               <div key="main-content" className="min-h-screen bg-background relative flex flex-col overflow-hidden text-foreground pt-[env(safe-area-inset-top)]">
@@ -81,7 +61,7 @@ export default function RootLayout({
               </div>
             )}
           </AnimatePresence>
-        </GalleryProvider>
+        </AppProvider>
       </body>
     </html>
   );
