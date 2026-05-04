@@ -82,9 +82,9 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
               <Button 
                 size="sm" 
                 onClick={() => onNavigate?.('premium')}
-                className="h-6 px-2.5 rounded-full bg-primary text-primary-foreground font-bold text-[7px] tracking-widest uppercase"
+                className="h-6 px-2.5 rounded-full bg-primary text-primary-foreground font-bold text-[7px] tracking-widest uppercase flex items-center justify-center gap-1"
               >
-                <Zap className="w-2 h-2 fill-current mr-1" />
+                <Zap className="w-2 h-2 fill-current" />
                 Upgrade
               </Button>
             )}
