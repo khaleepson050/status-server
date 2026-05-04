@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -19,7 +20,6 @@ export class WhatsAppService {
 
   public static async scanStatuses(): Promise<any[]> {
     if (!Capacitor.isNativePlatform()) {
-      // Return empty or mock data for web
       return [];
     }
 
@@ -41,15 +41,14 @@ export class WhatsAppService {
             .map(f => ({
               id: f.name,
               name: f.name,
-              isVideo: f.name.endsWith('.mp4'),
-              fullPath: `${path}/${f.name}`,
-              imageUrl: `/_capacitor_file_/${path}/${f.name}`, // Capacitor bridge URL
+              description: `Status from ${path.includes('w4b') ? 'Business' : 'WhatsApp'}`,
+              imageUrl: Capacitor.convertFileSrc(`${path}/${f.name}`),
               imageHint: f.name.endsWith('.mp4') ? 'video status' : 'image status'
             }));
             
           discovered = [...discovered, ...filtered];
         } catch (e) {
-          // Path likely doesn't exist for this device/variant
+          // Path likely doesn't exist
         }
       }
 
@@ -82,7 +81,6 @@ export class WhatsAppService {
         toDirectory: Directory.Documents
       });
 
-      // Track that we've seen/saved this
       const seen = await StorageService.get('seen_status_index_v3') || [];
       if (!seen.includes(id)) {
         await StorageService.set('seen_status_index_v3', [...seen, id]);

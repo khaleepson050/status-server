@@ -10,10 +10,15 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2000,
+      launchShowDuration: 0,
       backgroundColor: "#ffffff",
       showSpinner: false,
       androidScaleType: "CENTER_CROP"
+    },
+    LocalNotifications: {
+      smallIcon: "ic_stat_icon_config_sample",
+      iconColor: "#00CC52",
+      sound: "beep.wav"
     }
   }
 };
