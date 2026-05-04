@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -59,70 +60,74 @@ export function StatusCard({
     <>
       <motion.div
         layout
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ y: selectionMode ? 0 : -5 }}
+        whileHover={{ y: selectionMode ? 0 : -3 }}
         className={cn(
-          "relative mb-3 break-inside-avoid group overflow-hidden glass-card rounded-2xl border transition-all duration-300",
-          isSelected ? "border-primary ring-2 ring-primary/20" : "border-white/5",
+          "relative mb-2 break-inside-avoid group overflow-hidden bg-white rounded-xl border transition-all duration-300",
+          isSelected ? "border-primary ring-1 ring-primary/30" : "border-black/5",
           selectionMode && "cursor-pointer"
         )}
         onClick={handleCardClick}
       >
-        <div className="relative aspect-auto">
+        <div className="relative">
           <Image
             src={imageUrl}
             alt="Status Media"
             width={300}
             height={500}
             className={cn(
-              "w-full h-auto object-cover transition-all duration-700",
-              isLoaded ? "opacity-100 scale-100" : "opacity-0 scale-105"
+              "w-full h-auto object-cover transition-all duration-500",
+              isLoaded ? "opacity-100" : "opacity-0"
             )}
             onLoad={() => setIsLoaded(true)}
           />
 
           {isVideo && (
-            <div className="absolute top-2 right-2 glass p-1 rounded-full text-white z-10">
-              <Play className="w-3 h-3 fill-current" />
+            <div className="absolute top-1.5 right-1.5 glass p-1 rounded-full text-white z-10">
+              <Play className="w-2.5 h-2.5 fill-current" />
             </div>
           )}
 
           {selectionMode && (
-            <div className="absolute top-2 left-2 z-10">
+            <div className="absolute top-1.5 left-1.5 z-10">
               <div className={cn(
-                "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
+                "w-4 h-4 rounded-full border flex items-center justify-center transition-all",
                 isSelected ? "bg-primary border-primary" : "bg-black/20 border-white/40"
               )}>
-                {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-primary-foreground" />}
+                {isSelected && <CheckCircle2 className="w-2.5 h-2.5 text-primary-foreground" />}
               </div>
             </div>
           )}
 
           {!selectionMode && (
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <div className="flex gap-2">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="flex gap-1.5">
                 {isSaved ? (
                   <Button 
+                    variant="destructive"
+                    size="sm"
                     onClick={(e) => { e.stopPropagation(); handleDelete(id); }}
-                    className="flex-1 h-8 rounded-xl bg-destructive/20 hover:bg-destructive/40 text-destructive border border-destructive/20 text-[8px] font-bold uppercase"
+                    className="flex-1 h-6 rounded-lg text-[7px] font-bold uppercase p-0"
                   >
-                    <Trash2 className="w-3 h-3 mr-1" /> Purge
+                    <Trash2 className="w-2.5 h-2.5 mr-1" /> Purge
                   </Button>
                 ) : (
                   <Button 
+                    size="sm"
                     onClick={onSaveClick}
-                    className="flex-1 h-8 glass-button text-primary border-primary/20 rounded-xl text-[8px] font-bold uppercase"
+                    className="flex-1 h-6 bg-primary/90 text-white rounded-lg text-[7px] font-bold uppercase p-0"
                   >
-                    <Download className="w-3 h-3 mr-1" /> Archive
+                    <Download className="w-2.5 h-2.5 mr-1" /> Save
                   </Button>
                 )}
                 <Button 
+                  variant="ghost"
                   size="icon" 
                   onClick={(e) => { e.stopPropagation(); handleShare(imageUrl); }}
-                  className="h-8 w-8 glass-button text-white rounded-xl"
+                  className="h-6 w-6 glass rounded-lg text-white p-0"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  <Share2 className="w-2.5 h-2.5" />
                 </Button>
               </div>
             </div>
