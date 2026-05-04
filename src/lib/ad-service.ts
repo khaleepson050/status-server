@@ -90,6 +90,8 @@ class AdService {
       this.isAdShowing = false;
       this.preloadAds();
     });
+    window.addEventListener('OnRewardedAdLoadedEvent', () => analytics.logAdLoadStatus('rewarded', 'success'));
+    window.addEventListener('OnRewardedAdLoadFailedEvent', () => this.retry('rewarded'));
   }
 
   private retry(type: string) {
@@ -112,6 +114,22 @@ class AdService {
   public recordAction() {
     this.userActionCount++;
     logger.info('AdService: Action recorded. Count:', this.userActionCount);
+  }
+
+  /**
+   * Checks if a rewarded ad is available and ready to show.
+   */
+  public async loadRewardedAd(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return true; // Simulator fallback
+
+    return new Promise((resolve) => {
+      window.AppLovinMAX.isRewardedAdReady(AD_CONFIG.UNIT_IDS.REWARDED, (ready: boolean) => {
+        if (!ready) {
+          window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
+        }
+        resolve(ready);
+      });
+    });
   }
 
   public async triggerAppOpen(): Promise<boolean> {
