@@ -1,31 +1,51 @@
-
 "use client"
 
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Filesystem, Directory, PermissionStatus } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { PlaceHolderImages } from './placeholder-images';
 import { analytics } from './analytics-service';
 
 /**
  * Enhanced WhatsApp Status Service.
- * Implements safe scanning, path validation, and reliable archiving.
+ * Implements safe scanning, path validation, and reliable archiving for Android 10-14+.
  */
 export class WhatsAppService {
   private static WHATSAPP_PATHS = [
+    // Standard WhatsApp (New Android Media Path)
     'Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
+    // Standard WhatsApp (Legacy Path)
     'WhatsApp/Media/.Statuses',
+    // WhatsApp Business (New Path)
     'Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    // WhatsApp Business (Legacy Path)
     'WhatsApp Business/Media/.Statuses',
+    // GB WhatsApp
     'Android/media/com.gbwhatsapp/GBWhatsApp/Media/.Statuses',
-    'Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
-    'Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses'
+    'GBWhatsApp/Media/.Statuses',
+    // FM WhatsApp & Others
+    'Android/media/com.fmwhatsapp/FMWhatsApp/Media/.Statuses',
+    'Android/media/com.yowhatsapp/YoWhatsApp/Media/.Statuses'
   ];
   
   private static VAULT_DIR = 'StatusServer_Archive';
 
   /**
+   * Requests necessary storage permissions based on Android version.
+   */
+  public static async requestStoragePermissions(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return true;
+    
+    try {
+      const status = await Filesystem.requestPermissions();
+      return status.publicStorage === 'granted';
+    } catch (e) {
+      console.error('Permission Request Failed:', e);
+      return false;
+    }
+  }
+
+  /**
    * Scans filesystem for WhatsApp statuses across all variants.
-   * Offline-ready and safe for simulator.
    */
   public static async scanStatuses(): Promise<any[]> {
     if (!Capacitor.isNativePlatform()) {
@@ -37,21 +57,27 @@ export class WhatsAppService {
       }));
     }
 
-    try {
-      const perms = await Filesystem.requestPermissions();
-      if (perms.publicStorage !== 'granted') return [];
+    const hasPermission = await this.requestStoragePermissions();
+    if (!hasPermission) return [];
 
-      let discovered: Map<string, any> = new Map();
-      
-      for (const basePath of this.WHATSAPP_PATHS) {
-        try {
-          const result = await Filesystem.readdir({
-            path: basePath,
-            directory: Directory.External
-          });
-          
+    let discovered: Map<string, any> = new Map();
+    
+    for (const basePath of this.WHATSAPP_PATHS) {
+      try {
+        const result = await Filesystem.readdir({
+          path: basePath,
+          directory: Directory.External
+        });
+        
+        if (result && result.files) {
           result.files.forEach(f => {
-            const isMedia = f.name.endsWith('.jpg') || f.name.endsWith('.mp4') || f.name.endsWith('.png') || f.name.endsWith('.gif');
+            const fileName = f.name.toLowerCase();
+            const isMedia = fileName.endsWith('.jpg') || 
+                            fileName.endsWith('.mp4') || 
+                            fileName.endsWith('.png') || 
+                            fileName.endsWith('.gif') ||
+                            fileName.endsWith('.jpeg');
+
             if (isMedia && !discovered.has(f.name)) {
               const fullPath = `${basePath}/${f.name}`;
               discovered.set(f.name, {
@@ -59,22 +85,21 @@ export class WhatsAppService {
                 name: f.name,
                 imageUrl: Capacitor.convertFileSrc(fullPath),
                 nativePath: fullPath,
-                type: f.name.endsWith('.mp4') ? 'video' : 'image',
+                type: fileName.endsWith('.mp4') ? 'video' : 'image',
                 imageHint: 'status media',
-                source: basePath.includes('w4b') ? 'Business' : basePath.includes('gb') ? 'GB' : 'WhatsApp'
+                source: basePath.toLowerCase().includes('w4b') ? 'Business' : 
+                        basePath.toLowerCase().includes('gb') ? 'GB' : 'WhatsApp'
               });
             }
           });
-        } catch (e) {
-          // Path likely doesn't exist on this device variant
         }
+      } catch (e) {
+        // Silence errors for paths that don't exist
       }
-
-      return Array.from(discovered.values());
-    } catch (e) {
-      console.error('WhatsAppService: Fatal scan error', e);
-      return [];
     }
+
+    // Sort by name (usually implies date for WhatsApp files)
+    return Array.from(discovered.values()).reverse();
   }
 
   /**
@@ -84,7 +109,7 @@ export class WhatsAppService {
     if (!Capacitor.isNativePlatform() || !nativePath) return true;
 
     try {
-      // Create Vault if missing
+      // Ensure Vault Directory Exists
       try {
         await Filesystem.mkdir({
           path: this.VAULT_DIR,
@@ -93,23 +118,26 @@ export class WhatsAppService {
         });
       } catch (e) {}
 
-      // Check if already exists to prevent redundant IO
+      const targetPath = `${this.VAULT_DIR}/${id}`;
+
+      // Check if already archived
       try {
-        const check = await Filesystem.stat({
-          path: `${this.VAULT_DIR}/${id}`,
+        await Filesystem.stat({
+          path: targetPath,
           directory: Directory.Documents
         });
-        if (check) return true; 
+        return true; 
       } catch (e) {}
 
+      // Copy from temporary status folder to permanent app vault
       await Filesystem.copy({
         from: nativePath,
-        to: `${this.VAULT_DIR}/${id}`,
+        to: targetPath,
         directory: Directory.External,
         toDirectory: Directory.Documents
       });
 
-      analytics.logUserAction('save_success', id);
+      analytics.logUserAction('save_success', { id, type: id.endsWith('.mp4') ? 'video' : 'image' });
       return true;
     } catch (e) {
       console.error('WhatsAppService: Save failure', e);
@@ -143,6 +171,7 @@ export class WhatsAppService {
         path: `${this.VAULT_DIR}/${id}`,
         directory: Directory.Documents
       });
+      analytics.logUserAction('delete_success', id);
       return true;
     } catch (e) {
       return false;
