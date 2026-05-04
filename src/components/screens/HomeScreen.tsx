@@ -30,7 +30,7 @@ export function HomeScreen() {
   const handleRefresh = async () => {
     setIsSyncing(true);
     await scanForNewStatuses();
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, 800));
     setIsSyncing(false);
   };
 
@@ -45,83 +45,69 @@ export function HomeScreen() {
     );
   };
 
-  const handleSelectAll = () => {
-    setSelectedIds(allMedia.map(m => m.id));
-  };
-
-  const handleUnmarkAll = () => {
-    setSelectedIds([]);
-  };
-
   const handleBulkSave = async () => {
     const itemsToSave = allMedia.filter(m => selectedIds.includes(m.id));
     await saveMultipleMedia(itemsToSave);
-    
-    // Logic for Bulk Save: Trigger ad if due and RESET action timer
     adService.recordAction(); 
-    
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) {
       setShowInterstitial(true);
     }
-    
     toggleSelectMode();
   };
 
   return (
     <>
       <PullToRefresh onRefresh={handleRefresh}>
-        <div className="px-4 max-w-4xl mx-auto">
+        <div className="px-3 max-w-5xl mx-auto">
           {selectionMode && (
             <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex items-center justify-between mb-4 glass-card p-3 border-primary/20 mt-2"
+              initial={{ opacity: 0, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center justify-between mb-3 glass-card p-2 border-primary/20"
             >
-              <span className="text-xs font-bold tracking-widest pl-2">
-                {selectedIds.length} Selected
+              <span className="text-[9px] font-bold tracking-widest pl-2">
+                {selectedIds.length} MARKED
               </span>
               <div className="flex gap-1">
-                <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleSelectAll}>All</Button>
-                <Button size="sm" variant="ghost" className="text-[10px] font-bold" onClick={handleUnmarkAll}>Unmark</Button>
-                <Button size="sm" variant="ghost" className="text-[10px] font-bold text-destructive" onClick={toggleSelectMode}>Cancel</Button>
-                <Button size="sm" className="bg-primary text-primary-foreground rounded-xl" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                  <Download className="w-4 h-4 mr-1" /> Save
+                <Button size="sm" variant="ghost" className="h-7 text-[9px] font-bold" onClick={() => setSelectedIds(allMedia.map(m => m.id))}>All</Button>
+                <Button size="sm" variant="ghost" className="h-7 text-[9px] font-bold text-destructive" onClick={toggleSelectMode}>Cancel</Button>
+                <Button size="sm" className="h-7 bg-primary text-primary-foreground rounded-lg px-3 text-[9px] font-bold" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                  <Download className="w-3 h-3 mr-1" /> Save
                 </Button>
               </div>
             </motion.div>
           )}
 
-          <Tabs defaultValue="all" className="w-full mt-4">
-            <div className="flex items-center gap-2 mb-6">
-              <TabsList className="flex-1 grid grid-cols-3 h-12 p-1 glass rounded-2xl border-black/5">
-                <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">All</TabsTrigger>
-                <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Images</TabsTrigger>
-                <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] tracking-widest transition-all">Videos</TabsTrigger>
+          <Tabs defaultValue="all" className="w-full">
+            <div className="flex items-center gap-2 mb-4">
+              <TabsList className="flex-1 grid grid-cols-3 h-9 p-1 glass rounded-xl">
+                <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[9px] uppercase transition-all">All</TabsTrigger>
+                <TabsTrigger value="images" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[9px] uppercase transition-all">Images</TabsTrigger>
+                <TabsTrigger value="videos" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[9px] uppercase transition-all">Videos</TabsTrigger>
               </TabsList>
               
-              <div className="flex gap-1.5 h-12">
+              <div className="flex gap-1 h-9">
                 <Button 
                   size="icon" 
                   onClick={toggleSelectMode}
-                  className={`h-full w-12 glass rounded-2xl transition-all border-black/5 ${selectionMode ? 'bg-primary text-primary-foreground border-primary/50' : 'text-primary'}`}
+                  className={`h-full w-9 glass rounded-xl transition-all ${selectionMode ? 'bg-primary text-primary-foreground' : 'text-primary'}`}
                 >
-                  {selectionMode ? <X className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
+                  <ListChecks className="w-4 h-4" />
                 </Button>
                 <Button 
                   size="icon" 
                   onClick={handleRefresh}
-                  className="h-full w-12 glass rounded-2xl text-primary border-black/5"
+                  className="h-full w-9 glass rounded-xl text-primary"
                 >
-                  <RefreshCcw className={`w-5 h-5 ${isSyncing ? 'animate-spin' : ''}`} />
+                  <RefreshCcw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
                 </Button>
               </div>
             </div>
             
             <TabsContent value="all" className="mt-0 outline-none">
-              <div className="columns-2 md:columns-3 gap-4 space-y-4">
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
                 <NativeAd />
-                
                 {allMedia.map((img, index) => (
                   <React.Fragment key={img.id}>
                     <StatusCard 
@@ -133,53 +119,47 @@ export function HomeScreen() {
                       isSelected={selectedIds.includes(img.id)}
                       onToggleSelect={toggleItemSelection}
                     />
-                    {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
+                    {(index + 1) % 10 === 0 && <NativeAd />}
                   </React.Fragment>
                 ))}
               </div>
             </TabsContent>
             
             <TabsContent value="images" className="mt-0 outline-none">
-              <div className="columns-2 md:columns-3 gap-4 space-y-4">
-                <NativeAd />
-                {imageMedia.map((img, index) => (
-                  <React.Fragment key={img.id}>
-                    <StatusCard 
-                      id={img.id} 
-                      imageUrl={img.imageUrl} 
-                      imageHint={img.imageHint} 
-                      selectionMode={selectionMode}
-                      isSelected={selectedIds.includes(img.id)}
-                      onToggleSelect={toggleItemSelection}
-                    />
-                    {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
-                  </React.Fragment>
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
+                {imageMedia.map((img) => (
+                  <StatusCard 
+                    key={img.id}
+                    id={img.id} 
+                    imageUrl={img.imageUrl} 
+                    imageHint={img.imageHint} 
+                    selectionMode={selectionMode}
+                    isSelected={selectedIds.includes(img.id)}
+                    onToggleSelect={toggleItemSelection}
+                  />
                 ))}
               </div>
             </TabsContent>
 
             <TabsContent value="videos" className="mt-0 outline-none">
-              <div className="columns-2 md:columns-3 gap-4 space-y-4">
-                <NativeAd />
-                {videoMedia.map((img, index) => (
-                  <React.Fragment key={img.id}>
-                    <StatusCard 
-                      id={img.id} 
-                      imageUrl={img.imageUrl} 
-                      imageHint={img.imageHint} 
-                      isVideo
-                      selectionMode={selectionMode}
-                      isSelected={selectedIds.includes(img.id)}
-                      onToggleSelect={toggleItemSelection}
-                    />
-                    {(index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
-                  </React.Fragment>
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
+                {videoMedia.map((img) => (
+                  <StatusCard 
+                    key={img.id}
+                    id={img.id} 
+                    imageUrl={img.imageUrl} 
+                    imageHint={img.imageHint} 
+                    isVideo
+                    selectionMode={selectionMode}
+                    isSelected={selectedIds.includes(img.id)}
+                    onToggleSelect={toggleItemSelection}
+                  />
                 ))}
               </div>
             </TabsContent>
           </Tabs>
           
-          <div className="h-24" /> {/* Spacer instead of ad */}
+          <div className="h-20" />
         </div>
       </PullToRefresh>
 

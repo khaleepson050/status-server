@@ -20,28 +20,28 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   ];
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[94%] max-w-lg h-20 glass rounded-[2.5rem] flex items-center justify-around px-2 z-[100] shadow-xl safe-area-bottom border border-black/5">
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md h-14 glass rounded-full flex items-center justify-around px-2 z-[100] shadow-lg safe-area-bottom border border-black/5">
       {navItems.map((item) => {
         const isActive = activeTab === item.id;
         return (
           <button 
             key={item.id} 
             onClick={() => onTabChange(item.id)}
-            className="relative flex-1 flex flex-col items-center justify-center h-full active:scale-90 transition-transform outline-none"
+            className="relative flex-1 flex flex-col items-center justify-center h-full active:scale-95 transition-transform outline-none"
           >
             <div className={cn(
-              "relative z-10 flex flex-col items-center gap-1 transition-all duration-300",
-              isActive ? "text-primary scale-110" : "text-muted-foreground"
+              "relative z-10 flex flex-col items-center gap-0.5 transition-all duration-300",
+              isActive ? "text-primary" : "text-muted-foreground"
             )}>
-              <item.icon className={cn("w-6 h-6", isActive && "drop-shadow-[0_0_8px_rgba(0,204,82,0.3)]")} />
-              <span className="text-[10px] font-bold tracking-widest">{item.label}</span>
+              <item.icon className={cn("w-4 h-4", isActive && "drop-shadow-[0_0_5px_rgba(0,204,82,0.2)]")} />
+              <span className="text-[8px] font-bold tracking-tight uppercase">{item.label}</span>
             </div>
             
             {isActive && (
               <motion.div
                 layoutId="navIndicator"
-                className="absolute w-12 h-12 bg-primary/10 rounded-2xl -z-0"
-                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                className="absolute w-10 h-10 bg-primary/5 rounded-full -z-0"
+                transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
               />
             )}
           </button>

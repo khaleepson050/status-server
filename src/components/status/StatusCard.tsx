@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -57,19 +56,6 @@ export function StatusCard({
     }
   };
 
-  const logStatusSaved = async (method: string) => {
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'status_saved',
-        params: {
-          status_id: id,
-          media_type: isVideo ? 'video' : 'image',
-          method: method
-        }
-      });
-    }
-  };
-
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation();
     const shouldShow = await adService.shouldShowInterstitial();
@@ -79,31 +65,18 @@ export function StatusCard({
       adService.recordAction();
     }
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
-    logStatusSaved('button_click');
   };
 
   const handleQuickSave = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const shouldShow = await adService.shouldShowInterstitial();
-    if (shouldShow && !isAdsRemoved()) {
-      setShowInterstitial(true);
-    } else {
-      adService.recordAction();
-    }
-    await saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
-    logStatusSaved('quick_save');
+    adService.recordAction();
+    await saveMedia({ id, imageUrl, imageHint, description: "Quick saved" });
   };
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
     adService.recordAction(); 
     await deleteMedia(id);
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'status_deleted',
-        params: { status_id: id }
-      });
-    }
   };
 
   const handleShare = async (e: React.MouseEvent) => {
@@ -111,20 +84,10 @@ export function StatusCard({
     adService.recordAction();
     try {
       await Share.share({
-        title: 'Status Server Pro',
-        text: `Check out this status: ${imageHint}`,
+        title: 'Status Server',
         url: imageUrl,
-        dialogTitle: 'Share with friends',
       });
-      if (Capacitor.isNativePlatform()) {
-        await FirebaseAnalytics.logEvent({
-          name: 'media_shared',
-          params: { type: isVideo ? 'video' : 'image', origin: 'card' }
-        });
-      }
-    } catch (e) {
-      toast({ title: "Share Error", description: "Sharing protocol failed." });
-    }
+    } catch (e) {}
   };
 
   const handleRepost = async (e: React.MouseEvent) => {
@@ -132,39 +95,26 @@ export function StatusCard({
     adService.recordAction();
     try {
       await Share.share({
-        title: 'Repost to WhatsApp',
-        text: `Shared via Status Server App`,
         url: imageUrl,
-        dialogTitle: 'Repost Status',
       });
-      if (Capacitor.isNativePlatform()) {
-        await FirebaseAnalytics.logEvent({
-          name: 'media_reposted',
-          params: { type: isVideo ? 'video' : 'image' }
-        });
-      }
-      toast({ title: "Repost", description: "Opening repost protocol..." });
-    } catch (e) {
-      toast({ title: "Repost Error", description: "Could not initiate repost." });
-    }
+    } catch (e) {}
   };
 
   return (
     <>
       <motion.div 
         layout
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.8 }}
         className={cn(
-          "relative mb-4 break-inside-avoid group cursor-pointer transition-all duration-300",
-          isSelected && "ring-4 ring-primary rounded-3xl"
+          "relative mb-3 break-inside-avoid group cursor-pointer",
+          isSelected && "ring-2 ring-primary rounded-xl"
         )}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleClick}
       >
-        <div className="relative overflow-hidden glass-card rounded-3xl">
+        <div className="relative overflow-hidden glass-card rounded-xl">
           {!isLoaded && (
             <Skeleton className="absolute inset-0 w-full h-full bg-white/5 animate-pulse" />
           )}
@@ -172,33 +122,29 @@ export function StatusCard({
           <Image
             src={imageUrl}
             alt={imageHint}
-            width={400}
-            height={700}
-            className={`w-full h-auto object-cover transition-all duration-700 ${isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105'}`}
+            width={300}
+            height={500}
+            className={`w-full h-auto object-cover transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => setIsLoaded(true)}
             data-ai-hint={imageHint}
           />
           
           {isVideo && isLoaded && (
-            <div className="absolute top-4 right-4 z-10">
-              <div className="w-8 h-8 glass flex items-center justify-center rounded-full text-white/80">
-                <Play className="fill-current w-4 h-4 ml-0.5" />
+            <div className="absolute top-2 right-2 z-10">
+              <div className="w-6 h-6 glass flex items-center justify-center rounded-full text-white/80">
+                <Play className="fill-current w-2.5 h-2.5 ml-0.5" />
               </div>
             </div>
           )}
 
           {selectionMode && isLoaded && (
-            <div className="absolute inset-0 bg-black/20 flex items-center justify-center z-20">
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className={cn(
-                  "p-2 rounded-full",
+            <div className="absolute inset-0 bg-black/10 flex items-center justify-center z-20">
+              <div className={cn(
+                  "p-1.5 rounded-full",
                   isSelected ? "bg-primary text-primary-foreground" : "bg-white/20 text-white"
-                )}
-              >
-                {isSelected ? <CheckCircle2 className="w-8 h-8" /> : <Circle className="w-8 h-8" />}
-              </motion.div>
+                )}>
+                {isSelected ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+              </div>
             </div>
           )}
 
@@ -208,58 +154,55 @@ export function StatusCard({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col justify-between p-4 z-10"
+                className="absolute inset-0 bg-black/30 backdrop-blur-[1px] flex flex-col justify-between p-2 z-10"
               >
-                <div className="flex justify-end gap-2">
+                <div className="flex justify-end gap-1.5">
                   <Button 
                     size="icon" 
                     variant="ghost" 
-                    className="glass-button w-10 h-10 rounded-full text-primary"
+                    className="glass-button w-7 h-7 rounded-lg text-primary"
                     onClick={handleRepost}
                   >
-                    <RefreshCw className="w-5 h-5" />
+                    <RefreshCw className="w-3.5 h-3.5" />
                   </Button>
                   {!isSavedPage ? (
                     <Button 
                       size="icon" 
                       variant="ghost" 
-                      className="glass-button w-10 h-10 rounded-full text-white/60 hover:text-primary transition-colors"
+                      className="glass-button w-7 h-7 rounded-lg text-white"
                       onClick={handleQuickSave}
                     >
-                      <Bookmark className="w-5 h-5 fill-current" />
+                      <Bookmark className="w-3.5 h-3.5 fill-current" />
                     </Button>
                   ) : (
                     <Button 
                       size="icon" 
                       variant="ghost" 
-                      className="glass-button w-10 h-10 rounded-full text-destructive"
+                      className="glass-button w-7 h-7 rounded-lg text-destructive"
                       onClick={handleDelete}
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
                   {!isSavedPage && (
                     <Button 
-                      className="flex-1 h-12 glass-button rounded-2xl font-bold text-xs tracking-widest gap-2 bg-primary/20 text-primary border-primary/30"
+                      className="flex-1 h-8 glass-button rounded-lg font-bold text-[9px] uppercase gap-1 bg-primary/20 text-primary"
                       onClick={handleDownload}
                     >
-                      <Download className="w-4 h-4" />
+                      <Download className="w-3 h-3" />
                       Save
                     </Button>
                   )}
                   <Button 
                     size="icon" 
                     variant="ghost" 
-                    className={cn(
-                      "glass-button w-12 h-12 rounded-2xl text-accent",
-                      isSavedPage ? 'w-full flex-1' : ''
-                    )}
+                    className={cn("glass-button w-8 h-8 rounded-lg text-accent", isSavedPage && "flex-1 w-full")}
                     onClick={handleShare}
                   >
-                    <Share2 className="w-4 h-4" />
+                    <Share2 className="w-3 h-3" />
                   </Button>
                 </div>
               </motion.div>

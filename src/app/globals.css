@@ -23,7 +23,7 @@
     --border: 210 15% 90%;
     --input: 210 15% 90%;
     --ring: 144 100% 40%;
-    --radius: 1.5rem;
+    --radius: 1rem;
   }
 
   .dark {
@@ -53,26 +53,23 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 antialiased overflow-x-hidden;
+    @apply bg-background text-foreground selection:bg-primary/20 antialiased overflow-x-hidden text-[13px];
     font-family: 'Space Grotesk', sans-serif;
   }
 }
 
 @layer utilities {
   .glass {
-    @apply bg-white/10 backdrop-blur-2xl border border-white/5 shadow-lg;
+    @apply bg-white/10 backdrop-blur-xl border border-white/5 shadow-sm;
   }
   .glass-card {
-    @apply backdrop-blur-lg border border-black/5 dark:border-white/5 shadow-md rounded-3xl bg-card/80;
+    @apply backdrop-blur-lg border border-black/5 dark:border-white/5 shadow-sm rounded-2xl bg-card/80;
   }
   .glass-button {
-    @apply bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md border border-black/5 transition-all active:scale-90;
+    @apply bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md border border-black/5 transition-all active:scale-95;
   }
   .neon-glow {
-    box-shadow: 0 0 15px hsla(var(--primary) / 0.2);
-  }
-  .neon-glow:hover {
-    box-shadow: 0 0 20px hsla(var(--primary) / 0.4);
+    box-shadow: 0 0 10px hsla(var(--primary) / 0.15);
   }
   .safe-area-top {
     padding-top: env(safe-area-inset-top);
@@ -80,26 +77,4 @@
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .animate-gradient-x {
-    background-size: 200% 200%;
-    animation: gradient-x 15s ease infinite;
-  }
-}
-
-@keyframes gradient-x {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 10px hsla(var(--primary) / 0.2);
-  }
-  50% {
-    box-shadow: 0 0 20px hsla(var(--primary) / 0.5);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
 }
