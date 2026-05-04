@@ -1,161 +1,101 @@
+
 "use client"
 
 import React, { useState } from 'react';
-import { PlayCircle, Gift, Zap, Crown, RefreshCcw } from 'lucide-react';
+import { Crown, PlayCircle, RefreshCcw, Gift, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePremium } from '@/hooks/use-premium';
-import { useToast } from '@/hooks/use-toast';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 import { adService } from '@/lib/ad-service';
+import { useToast } from '@/hooks/use-toast';
+import { Progress } from "@/components/ui/progress";
 import { AdOverlay } from '@/components/ads/AdOverlay';
-import { PurchaseService } from '@/lib/purchase-service';
-import { cn } from '@/lib/utils';
 
 export function PremiumScreen() {
-  const { 
-    isPremium, 
-    restorePremium, 
-    cancelPremium, 
-    addAdWatch, 
-    adWatchCount, 
-    isAdsRemoved, 
-    getRemainingRewardedTime,
-    setPremiumActive
-  } = usePremium();
+  const { isAdsRemoved, addReward, rewardProgress, getRemainingTime, restore } = usePremium();
   const { toast } = useToast();
-  const [loadingType, setLoadingType] = useState<string | null>(null);
-  const [adOverlay, setAdOverlay] = useState<{ type: 'rewarded', isOpen: boolean, rewardType?: '7h' | '24h' } | null>(null);
+  const [adOpen, setAdOpen] = useState(false);
+  const [rewardType, setRewardType] = useState<'7h' | '24h' | null>(null);
 
-  const handleWatchAd = async (type: '7h' | '24h') => {
-    setLoadingType(type);
-    const available = await adService.loadRewardedAd();
-    if (available) {
-      setAdOverlay({ type: 'rewarded', isOpen: true, rewardType: type });
+  const startAd = async (type: '7h' | '24h') => {
+    const ready = await adService.loadRewardedAd();
+    if (ready) {
+      setRewardType(type);
+      setAdOpen(true);
+      adService.showRewardedAd();
     } else {
-      toast({
-        variant: "destructive",
-        title: "Video Unavailable",
-        description: "Please try again in a few moments.",
-      });
-    }
-    setLoadingType(null);
-  };
-
-  const onAdRewardGranted = async () => {
-    if (adOverlay?.rewardType) {
-      const type = adOverlay.rewardType;
-      const granted = await addAdWatch(type);
-      
-      if (granted) {
-        toast({
-          title: "Premium Active",
-          description: `Ads removed for ${type}.`,
-        });
-      } else {
-        const threshold = type === '7h' ? 1 : 3;
-        toast({
-          title: "Progress",
-          description: `Video ${adWatchCount[type] + 1}/${threshold} complete.`,
-        });
-      }
+      toast({ title: "Ad not ready", description: "Please wait a moment." });
     }
   };
 
-  const handlePurchase = async () => {
-    setLoadingType('purchase');
-    const success = await PurchaseService.presentPaywall();
-    if (success) {
-      setPremiumActive('paywall_license');
-      toast({ title: "Welcome to Pro", description: "All premium features are now unlocked." });
+  const handleReward = async () => {
+    if (!rewardType) return;
+    const activated = await addReward(rewardType);
+    if (activated) {
+      toast({ title: "Premium Activated", description: `Ads removed for ${rewardType}.` });
     } else {
-      toast({ variant: "destructive", title: "Purchase Cancelled", description: "You can try again later." });
+      toast({ title: "Progress Recorded", description: "Watch more to unlock." });
     }
-    setLoadingType(null);
   };
 
   return (
-    <div className="px-3 max-w-4xl mx-auto min-h-screen flex flex-col pt-1 bg-white">
-      <Tabs defaultValue={isAdsRemoved() ? "manage" : "rewarded"} className="w-full">
-        <TabsList className={cn(
-          "grid w-full mb-3 h-8 p-0.5 glass rounded-lg border-black/5",
-          isAdsRemoved() ? "grid-cols-3" : "grid-cols-2"
-        )}>
-          <TabsTrigger value="rewarded" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] tracking-widest uppercase">Rewards</TabsTrigger>
-          <TabsTrigger value="payment" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] tracking-widest uppercase">Pricing</TabsTrigger>
-          {isAdsRemoved() && (
-            <TabsTrigger value="manage" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] tracking-widest uppercase">Status</TabsTrigger>
-          )}
-        </TabsList>
+    <div className="px-4 pt-4 pb-24 bg-white min-h-screen space-y-4">
+      <div className="glass-card p-6 border-primary/20 text-center">
+        <Crown className="w-12 h-12 text-primary mx-auto mb-4" />
+        <h2 className="text-xl font-black mb-1">Status Server Pro</h2>
+        <p className="text-[10px] text-muted-foreground mb-6">Remove ads and support high-fidelity protocols.</p>
+        <Button className="w-full font-bold h-11">Go Premium</Button>
+        <Button variant="ghost" className="w-full mt-2 text-[8px] font-bold uppercase tracking-widest" onClick={restore}>
+          <RefreshCcw className="w-3 h-3 mr-2" /> Restore Purchase
+        </Button>
+      </div>
 
-        <TabsContent value="rewarded" className="space-y-2 outline-none">
-          {[
-            { id: '7h', title: '7 Hours Free', desc: 'No ads for 7 hours', icon: Gift, color: 'primary', target: 1 },
-            { id: '24h', title: '24 Hours Free', desc: 'No ads for 24 hours', icon: Zap, color: 'accent', target: 3 }
-          ].map((item) => (
-            <div key={item.id} className="glass-card p-3 border-black/5 relative bg-white">
-              <div className={cn("absolute top-0 right-0 p-1 rounded-bl-lg bg-opacity-10", `bg-${item.color}`)}>
-                <item.icon className={cn("w-2.5 h-2.5", `text-${item.color}`)} />
-              </div>
-              <h3 className="text-[10px] font-bold mb-0.5">{item.title}</h3>
-              <p className="text-[7px] text-muted-foreground mb-2">{item.desc} (watch {item.target} video{item.target > 1 ? 's' : ''})</p>
-              <div className="space-y-1 mb-2">
-                <Progress value={(adWatchCount[item.id] / item.target) * 100} className="h-0.5 bg-black/5" />
-              </div>
-              <Button 
-                className={cn("w-full h-8 rounded-lg font-bold text-[8px] gap-1.5 glass-button", `text-${item.color}`)}
-                onClick={() => handleWatchAd(item.id as any)}
-                disabled={!!loadingType || isAdsRemoved()}
-              >
-                <PlayCircle className="w-3 h-3" /> Watch Video
-              </Button>
+      <h3 className="text-[10px] font-bold text-primary tracking-widest uppercase ml-1">Daily Rewards</h3>
+      
+      <div className="space-y-3">
+        <div className="glass-card p-4 border-black/5 bg-gray-50/30">
+          <div className="flex justify-between items-start mb-2">
+            <div>
+              <h4 className="text-[12px] font-bold">7 Hours Ad-Free</h4>
+              <p className="text-[9px] text-muted-foreground">Watch 1 short video</p>
             </div>
-          ))}
-        </TabsContent>
-
-        <TabsContent value="payment" className="space-y-4 outline-none pb-10">
-          <div className="glass-card p-6 border-primary/20 text-center bg-white">
-            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Crown className="w-6 h-6 text-primary fill-current" />
-            </div>
-            <h2 className="text-sm font-black mb-1">Status Server Pro</h2>
-            <p className="text-[9px] text-muted-foreground mb-6">Remove ads forever and support the app.</p>
-            
-            <Button 
-              onClick={handlePurchase} 
-              disabled={isPremium || !!loadingType} 
-              className="w-full h-10 rounded-xl bg-primary text-[10px] font-bold shadow-lg"
-            >
-              {loadingType === 'purchase' ? 'Loading...' : 'View Plans'}
-            </Button>
+            <Gift className="w-5 h-5 text-primary" />
           </div>
-
-          <Button variant="ghost" onClick={restorePremium} className="w-full h-8 text-[7px] font-bold tracking-widest uppercase border border-black/5 rounded-lg">
-            <RefreshCcw className="w-2.5 h-2.5 mr-1.5" /> Restore Purchase
+          <Button 
+            disabled={isAdsRemoved()} 
+            onClick={() => startAd('7h')}
+            className="w-full h-10 bg-white border-black/5 text-primary hover:bg-primary/5 font-bold text-[10px]"
+          >
+            <PlayCircle className="w-4 h-4 mr-2" /> Watch Video
           </Button>
-        </TabsContent>
+        </div>
 
-        <TabsContent value="manage" className="space-y-2 outline-none">
-          <div className="glass-card p-4 border-primary/20 text-center bg-white">
-            <div className="flex justify-center mb-3">
-              <Crown className="w-8 h-8 text-primary fill-primary/10" />
+        <div className="glass-card p-4 border-black/5 bg-gray-50/30">
+          <div className="flex justify-between items-start mb-2">
+            <div>
+              <h4 className="text-[12px] font-bold">24 Hours Ad-Free</h4>
+              <p className="text-[9px] text-muted-foreground">Watch 3 videos ({rewardProgress}/3)</p>
             </div>
-            <h3 className="text-[11px] font-black mb-1">Premium Active</h3>
-            <p className="text-[8px] text-muted-foreground mb-4">You have full access to all features.</p>
-            {getRemainingRewardedTime() && (
-              <div className="p-2 bg-primary/5 rounded-lg border border-primary/10 mb-4 text-[10px] font-mono font-bold">
-                {getRemainingRewardedTime()}
-              </div>
-            )}
-            <Button variant="ghost" onClick={cancelPremium} className="w-full h-8 text-destructive text-[7px] font-bold tracking-widest uppercase hover:bg-destructive/10 rounded-lg">
-              Deactivate
-            </Button>
+            <Zap className="w-5 h-5 text-accent" />
           </div>
-        </TabsContent>
-      </Tabs>
-      {adOverlay && (
-        <AdOverlay type="rewarded" isOpen={adOverlay.isOpen} onClose={() => setAdOverlay(null)} onReward={onAdRewardGranted} />
+          <Progress value={(rewardProgress / 3) * 100} className="h-1 mb-3" />
+          <Button 
+            disabled={isAdsRemoved()} 
+            onClick={() => startAd('24h')}
+            className="w-full h-10 bg-white border-black/5 text-accent hover:bg-accent/5 font-bold text-[10px]"
+          >
+            <PlayCircle className="w-4 h-4 mr-2" /> {rewardProgress === 2 ? 'Final Video' : 'Watch Video'}
+          </Button>
+        </div>
+      </div>
+
+      {isAdsRemoved() && (
+        <div className="p-4 bg-primary/10 rounded-xl text-center border border-primary/20">
+          <p className="text-[10px] font-bold text-primary">Status: Premium Active</p>
+          <p className="text-[8px] font-mono mt-1 uppercase">{getRemainingTime() || 'Lifetime'}</p>
+        </div>
       )}
+
+      {adOpen && <AdOverlay type="rewarded" isOpen={adOpen} onClose={() => setAdOpen(false)} onReward={handleReward} />}
     </div>
   );
 }

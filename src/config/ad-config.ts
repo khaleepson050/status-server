@@ -3,14 +3,11 @@ import { ENV } from './env';
 
 /**
  * AppLovin MAX Ad Unit Configuration.
- * Separate Test vs Production IDs for safety.
  */
 export const AD_CONFIG = {
-  // REPLACE with your real AppLovin SDK Key from Dashboard
   SDK_KEY: "YOUR_REAL_APPLOVIN_SDK_KEY_HERE",
   
   UNIT_IDS: {
-    // These IDs automatically switch based on environment
     APP_OPEN: ENV.isProduction ? "PROD_APP_OPEN_ID" : "test_app_open",
     INTERSTITIAL: ENV.isProduction ? "PROD_INTERSTITIAL_ID" : "test_interstitial",
     REWARDED: ENV.isProduction ? "PROD_REWARDED_ID" : "test_rewarded",
@@ -19,12 +16,11 @@ export const AD_CONFIG = {
   },
   
   SETTINGS: {
-    INTERSTITIAL_COOLDOWN: 3 * 60 * 1000, // 3 minutes
-    APP_OPEN_COOLDOWN: 30 * 1000, // 30 seconds
+    INTERSTITIAL_COOLDOWN: 5 * 60 * 1000, // 5 minutes policy safe
+    APP_OPEN_COOLDOWN: 1 * 60 * 1000, // 1 minute
     RETRY_DELAY: 5000,
     MAX_RETRIES: 5,
-    ADS_ENABLED: true,
-    NATIVE_DENSITY: 6, // Show native ad every 6 items
-    INTERSTITIAL_ACTION_THRESHOLD: 3 // Show ad after 3 significant actions
+    NATIVE_DENSITY: 8, // 1 ad every 8 items
+    SPLASH_TIMEOUT: 6000 // Max wait for app open ad
   }
 };
