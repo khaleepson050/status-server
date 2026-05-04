@@ -1,22 +1,25 @@
+import { ENV } from './env';
+
 /**
  * AppLovin MAX Ad Unit Configuration
- * Replace these IDs with your actual IDs from the AppLovin Dashboard.
+ * Automatically switches between Test IDs and Real IDs based on environment.
  */
 export const AD_CONFIG = {
   PROVIDERS: {
     APPLOVIN_MAX: true,
   },
   UNIT_IDS: {
-    APP_OPEN: "app_open_unit_123",
-    INTERSTITIAL: "interstitial_unit_456",
-    REWARDED: "rewarded_unit_789",
-    NATIVE: "native_unit_012",
-    BANNER: "banner_unit_345"
+    // These are placeholders. Replace with real AppLovin IDs for Production.
+    APP_OPEN: ENV.useTestAds ? "test_app_open_unit" : "app_open_unit_real_123",
+    INTERSTITIAL: ENV.useTestAds ? "test_interstitial_unit" : "interstitial_unit_real_456",
+    REWARDED: ENV.useTestAds ? "test_rewarded_unit" : "rewarded_unit_real_789",
+    NATIVE: ENV.useTestAds ? "test_native_unit" : "native_unit_real_012",
+    BANNER: ENV.useTestAds ? "test_banner_unit" : "banner_unit_real_345"
   },
   SETTINGS: {
-    INTERSTITIAL_COOLDOWN: 300000, // 5 minutes in milliseconds
-    APP_OPEN_COOLDOWN: 30000, // 30 seconds cooldown between app open shows
-    NATIVE_DENSITY: 8, // Show 1 native ad every 8 items
+    INTERSTITIAL_COOLDOWN: 300000, // 5 minutes
+    APP_OPEN_COOLDOWN: 30000, 
+    NATIVE_DENSITY: 8,
     ADS_ENABLED: true
   }
 };

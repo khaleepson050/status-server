@@ -1,13 +1,10 @@
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
+import { ENV, logger } from '@/config/env';
 import { StorageService } from './storage-service';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { Capacitor } from '@capacitor/core';
 
-/**
- * High-Fidelity AdService for AppLovin MAX Simulation.
- */
 class AdService {
   private static instance: AdService;
   private lastInterstitialTime: number = 0; 
@@ -32,6 +29,7 @@ class AdService {
     if (this.isInitialized) return;
     this.lastInterstitialTime = Date.now() - (AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN / 2);
     this.isInitialized = true;
+    logger.info('AdService initialized in ' + (ENV.isProduction ? 'Production' : 'Debug') + ' mode.');
   }
 
   private async isAdFree(): Promise<boolean> {
@@ -68,6 +66,7 @@ class AdService {
     const isCooldownOver = (now - this.lastInterstitialTime) >= cooldown;
 
     if (isIdle && isCooldownOver) {
+      logger.info('Inactivity detected. Triggering idle ad.');
       this.lastInterstitialTime = now;
       this.recordAction();
       return true;
@@ -92,13 +91,14 @@ class AdService {
   public async loadRewardedAd(): Promise<boolean> {
     if (await this.isAdFree()) return false;
     
-    if (Capacitor.isNativePlatform()) {
+    if (ENV.isNative && ENV.enableAnalytics) {
       await FirebaseAnalytics.logEvent({
         name: 'ad_request',
         params: { ad_type: 'rewarded', provider: 'applovin_max' }
       });
     }
 
+    logger.log('Loading rewarded ad stream...');
     return new Promise((resolve) => setTimeout(() => resolve(true), 1200));
   }
 }
