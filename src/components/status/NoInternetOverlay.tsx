@@ -56,40 +56,40 @@ export function NoInternetOverlay() {
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[3000] bg-background flex flex-col items-center justify-center p-6 text-center"
         >
-          <div className="relative mb-8">
+          <div className="relative mb-6">
             <motion.div
               animate={{ 
-                scale: [1, 1.1, 1],
-                rotate: [0, 5, -5, 0]
+                scale: [1, 1.05, 1],
+                rotate: [0, 3, -3, 0]
               }}
               transition={{ duration: 4, repeat: Infinity }}
-              className="w-32 h-32 bg-destructive/10 rounded-full flex items-center justify-center border-2 border-destructive/20"
+              className="w-24 h-24 bg-destructive/10 rounded-full flex items-center justify-center border border-destructive/20"
             >
-              <WifiOff className="w-16 h-16 text-destructive" />
+              <WifiOff className="w-10 h-10 text-destructive" />
             </motion.div>
-            <div className="absolute -top-2 -right-2 bg-background p-2 rounded-full border border-destructive/20 shadow-lg" title="Connection Alert">
-              <AlertTriangle className="w-6 h-6 text-destructive animate-pulse" />
+            <div className="absolute -top-1 -right-1 bg-background p-1.5 rounded-full border border-destructive/20 shadow-lg">
+              <AlertTriangle className="w-4 h-4 text-destructive animate-pulse" />
             </div>
           </div>
 
-          <div className="space-y-3 max-w-xs">
-            <h2 className="text-2xl font-black tracking-tight">Ba ka da gizo (Offline)</h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              An rasa hadin yanar gizo. Da fatan a duba data ko wifi dinka domin duba sabbin statuses.
+          <div className="space-y-2 max-w-[200px]">
+            <h2 className="text-base font-black tracking-tight">No Connection</h2>
+            <p className="text-[10px] text-muted-foreground leading-tight px-4">
+              You are currently offline. Please check your network settings to view new statuses.
             </p>
           </div>
 
-          <div className="mt-10 w-full max-w-[240px] space-y-4">
+          <div className="mt-8 w-full max-w-[200px] space-y-3">
             <Button 
               onClick={handleRetry}
               disabled={isRetrying}
-              className="w-full h-14 rounded-2xl bg-primary text-primary-foreground font-bold shadow-lg gap-2"
+              className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-bold shadow-lg gap-2 text-[10px]"
             >
-              <RefreshCcw className={`w-5 h-5 ${isRetrying ? 'animate-spin' : ''}`} />
-              {isRetrying ? "Checking connection..." : "Sake gwadawa"}
+              <RefreshCcw className={`w-3.5 h-3.5 ${isRetrying ? 'animate-spin' : ''}`} />
+              {isRetrying ? "Reconnecting..." : "Retry Connection"}
             </Button>
             
-            <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+            <p className="text-[7px] font-bold tracking-[0.4em] text-muted-foreground uppercase">
               Offline protocols active
             </p>
           </div>
