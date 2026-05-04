@@ -1,27 +1,25 @@
-
-# Standard Capacitor rules
+# Capacitor ProGuard Rules
 -keep class com.getcapacitor.** { *; }
 -keep  class **.R$* {
     <fields>;
 }
--keep public class * extends com.getcapacitor.CapacitorPlugin
+-keepnames class com.getcapacitor.android.R
 
 # AppLovin MAX ProGuard Rules
 -keep class com.applovin.** { *; }
 -keep class com.applovin.mediation.** { *; }
--keepnames class com.applovin.mediation.MaxAdFormat
--keepnames class com.applovin.sdk.AppLovinSdk
+-keep class com.applovin.sdk.** { *; }
 
-# RevenueCat / Google Play Billing
+# RevenueCat / Purchases ProGuard Rules
 -keep class com.revenuecat.purchases.** { *; }
--keep class com.android.billingclient.** { *; }
 
-# Firebase
+# Firebase / GMS Rules
 -keep class com.google.firebase.** { *; }
 -keep class com.google.android.gms.** { *; }
 
-# Apache Cordova
--keep class org.apache.cordova.** { *; }
-
-# Prevent shrinking of important metadata
--keepattributes Signature, InnerClasses, AnnotationDefault, EnclosingMethod
+# General optimizations
+-dontwarn okio.**
+-dontwarn javax.annotation.**
+-dontwarn org.checkerframework.**
+-ignorewarnings
+-keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod

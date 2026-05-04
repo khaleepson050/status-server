@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Capacitor } from '@capacitor/core';
@@ -25,8 +24,11 @@ export class PurchaseService {
       const Purchases = PurchasesModule.default;
       const { LOG_LEVEL } = PurchasesModule;
 
-      // Production API key vs Test
-      const apiKey = "test_KAnDOnxQLajDswSlYImhYyBGRNw"; 
+      // Production API key vs Test Key logic
+      // Ideally these should be environment variables injected during build
+      const apiKey = ENV.isProduction 
+        ? "YOUR_REAL_REVENUECAT_PROD_KEY" 
+        : "test_KAnDOnxQLajDswSlYImhYyBGRNw"; 
       
       await Purchases.setLogLevel(ENV.isProduction ? LOG_LEVEL.INFO : LOG_LEVEL.VERBOSE);
       await Purchases.configure({ apiKey });
@@ -35,11 +37,12 @@ export class PurchaseService {
         if (customerInfo.entitlements.active[this.ENTITLEMENT_ID] !== undefined) {
           logger.info(`PurchaseService: Entitlement ${this.ENTITLEMENT_ID} active`);
           onPurchaseSuccess('premium_active');
+          analytics.logPurchase(this.ENTITLEMENT_ID, true);
         }
       });
 
       this.isInitialized = true;
-      logger.info('PurchaseService: Initialized successfully');
+      logger.info(`PurchaseService: Initialized in ${ENV.isProduction ? 'PROD' : 'DEBUG'} mode`);
     } catch (e) {
       logger.error('PurchaseService: Initialization failed', e);
     }
@@ -54,7 +57,13 @@ export class PurchaseService {
       const { PAYWALL_RESULT } = uiModule;
 
       const result = await RevenueCatUI.presentPaywall();
-      return result === PAYWALL_RESULT.PURCHASED || result === PAYWALL_RESULT.RESTORED;
+      const success = result === PAYWALL_RESULT.PURCHASED || result === PAYWALL_RESULT.RESTORED;
+      
+      if (success) {
+        analytics.logPurchase(this.ENTITLEMENT_ID, true);
+      }
+      
+      return success;
     } catch (e) {
       logger.error('PurchaseService: Paywall error', e);
       return false;
@@ -69,7 +78,8 @@ export class PurchaseService {
       const Purchases = PurchasesModule.default;
       
       const customerInfo = await Purchases.getCustomerInfo();
-      return !!customerInfo.entitlements.active[this.ENTITLEMENT_ID];
+      const active = !!customerInfo.entitlements.active[this.ENTITLEMENT_ID];
+      return active;
     } catch (e) {
       return false;
     }
@@ -81,7 +91,14 @@ export class PurchaseService {
       const libName = "react-native-purchases";
       const PurchasesModule = await import(/* webpackIgnore: true */ libName);
       const Purchases = PurchasesModule.default;
-      await Purchases.restorePurchases();
-    } catch (e) {}
+      
+      const customerInfo = await Purchases.restorePurchases();
+      const active = !!customerInfo.entitlements.active[this.ENTITLEMENT_ID];
+      
+      analytics.logEvent('purchase_restore_attempt', { success: active });
+      return active;
+    } catch (e) {
+      return false;
+    }
   }
 }
