@@ -2,17 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, Star, Play, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Star, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { usePremium } from '@/hooks/use-premium';
 import Image from 'next/image';
-import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { analytics } from '@/lib/analytics-service';
 import { Capacitor } from '@capacitor/core';
 import { AD_CONFIG } from '@/config/ad-config';
 
 export function NativeAd() {
   const { isAdsRemoved } = usePremium();
-  const [adType, setAdType] = useState<'image' | 'video' | 'app'>('app');
+  const [adType, setAdType] = useState<'image' | 'video' | 'app' | null>(null);
 
   useEffect(() => {
     const types: ('image' | 'video' | 'app')[] = ['image', 'video', 'app'];
@@ -22,18 +22,11 @@ export function NativeAd() {
 
   const handleAdClick = async () => {
     if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'ad_clicked',
-        params: {
-          type: 'native',
-          ad_variant: adType,
-          unit_id: AD_CONFIG.UNIT_IDS.NATIVE
-        }
-      });
+      await analytics.logAdClick('native', AD_CONFIG.UNIT_IDS.NATIVE);
     }
   };
 
-  if (isAdsRemoved()) return null;
+  if (isAdsRemoved() || !adType) return null;
 
   return (
     <motion.div 

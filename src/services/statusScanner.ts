@@ -2,6 +2,7 @@
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export interface DiscoveredMedia {
   id: string;
@@ -9,7 +10,7 @@ export interface DiscoveredMedia {
   imageUrl: string;
   nativePath: string;
   type: 'image' | 'video';
-  source: 'WhatsApp' | 'Business' | 'GBWhatsApp';
+  source: 'WhatsApp' | 'Business' | 'GBWhatsApp' | 'Simulator';
 }
 
 /**
@@ -27,7 +28,16 @@ export class StatusScanner {
   ];
 
   public static async scan(): Promise<DiscoveredMedia[]> {
-    if (!Capacitor.isNativePlatform()) return [];
+    if (!Capacitor.isNativePlatform()) {
+      return PlaceHolderImages.map(item => ({
+        id: item.id,
+        name: item.id,
+        imageUrl: item.imageUrl,
+        nativePath: '',
+        type: item.imageUrl.includes('.mp4') ? 'video' : 'image',
+        source: 'Simulator'
+      }));
+    }
 
     try {
       const perms = await Filesystem.requestPermissions();

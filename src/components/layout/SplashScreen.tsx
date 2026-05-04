@@ -11,17 +11,17 @@ import { useGallery } from '@/context/GalleryContext';
 import { adService } from '@/lib/ad-service';
 
 export function SplashScreen({ onFinish }: { onFinish: () => void }) {
-  const { scanForNewStatuses, isInitialScanComplete } = useGallery();
+  const { scanForNewStatuses } = useGallery();
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('Initializing Matrix...');
 
   useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      NativeSplashScreen.hide().catch(() => {});
-    }
-
     const initSequence = async () => {
       if (Capacitor.isNativePlatform()) {
+        try {
+          await NativeSplashScreen.hide();
+        } catch (e) {}
+        
         setStatus('Syncing Neural Protocols');
         await Filesystem.requestPermissions().catch(() => {});
         await LocalNotifications.requestPermissions().catch(() => {});
@@ -30,8 +30,8 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
         const scanPromise = scanForNewStatuses(true);
         const adPromise = adService.triggerAppOpen();
         
-        // Set a safety timeout for the splash screen (max 6 seconds)
-        const timeout = new Promise(resolve => setTimeout(resolve, 6000));
+        // Set a safety timeout for the splash screen (max 4 seconds on native)
+        const timeout = new Promise(resolve => setTimeout(resolve, 4000));
         
         await Promise.race([
           Promise.all([scanPromise, adPromise]),
@@ -40,8 +40,10 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
         
         setProgress(100);
       } else {
-        // Fallback for browser
-        setTimeout(() => setProgress(100), 2000);
+        // Simulation for web preview
+        setStatus('Browser Simulator Active');
+        setTimeout(() => setProgress(50), 500);
+        setTimeout(() => setProgress(100), 1200);
       }
     };
 
@@ -56,10 +58,10 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
     
     const interval = setInterval(() => {
       setProgress(prev => {
-        if (prev >= 95) return prev;
+        if (prev >= 98) return prev;
         return prev + 1;
       });
-    }, 40);
+    }, 30);
 
     return () => clearInterval(interval);
   }, [progress, onFinish]);

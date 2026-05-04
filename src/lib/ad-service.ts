@@ -15,7 +15,7 @@ declare global {
 class AdService {
   private static instance: AdService;
   private isInitialized: boolean = false;
-  private lastActionTime: number = Date.now();
+  private lastActionTime: number = 0;
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
   private isAdShowing: boolean = false;
@@ -34,13 +34,14 @@ class AdService {
   }
 
   public async init() {
-    if (this.isInitialized || !window.AppLovinMAX) return;
+    if (!Capacitor.isNativePlatform() || this.isInitialized || !window.AppLovinMAX) {
+      return;
+    }
 
     try {
       window.AppLovinMAX.initialize(AD_CONFIG.SDK_KEY, (configuration: any) => {
         this.isInitialized = true;
         logger.info('Ad Engine: SDK Initialized and Ready.');
-        
         this.setupAdListeners();
         this.preloadAds();
       });
@@ -52,7 +53,6 @@ class AdService {
   private setupAdListeners() {
     if (!window.AppLovinMAX) return;
 
-    // Interstitial Listeners
     window.addEventListener('OnInterstitialLoadedEvent', () => {
       analytics.logAdLoadStatus('interstitial', 'success');
     });
@@ -70,7 +70,6 @@ class AdService {
       this.preloadAds();
     });
 
-    // Rewarded Listeners
     window.addEventListener('OnRewardedAdLoadedEvent', () => {
       analytics.logAdLoadStatus('rewarded', 'success');
     });
@@ -82,7 +81,6 @@ class AdService {
       this.preloadAds();
     });
 
-    // App Open Listeners
     window.addEventListener('OnAppOpenAdDisplayedEvent', (ad: any) => {
       this.isAdShowing = true;
       this.lastAppOpenTime = Date.now();
@@ -111,12 +109,9 @@ class AdService {
     this.lastActionTime = Date.now();
   }
 
-  /**
-   * Policy compliant Interstitial trigger.
-   * Checks for premium status and 5-minute cooldown.
-   * @param force - If true, bypasses the 5-minute cooldown (used for bulk actions).
-   */
   public async triggerInterstitial(force: boolean = false): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return false;
+    
     const premium = await this.isAdsRemoved();
     if (premium || this.isAdShowing || !window.AppLovinMAX) return false;
 
@@ -139,10 +134,9 @@ class AdService {
     return false;
   }
 
-  /**
-   * Safe App Open Ad trigger for Splash and App Resume.
-   */
   public async triggerAppOpen(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return false;
+
     const premium = await this.isAdsRemoved();
     if (premium || this.isAdShowing || !window.AppLovinMAX) return false;
 
@@ -150,7 +144,6 @@ class AdService {
     if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
 
     return new Promise((resolve) => {
-      // In Capacitor MAX plugin, App Open is often handled via Interstitial ID or specific App Open ID
       window.AppLovinMAX.isInterstitialReady(AD_CONFIG.UNIT_IDS.APP_OPEN, (ready: boolean) => {
         if (ready) {
           window.AppLovinMAX.showInterstitial(AD_CONFIG.UNIT_IDS.APP_OPEN);
@@ -163,6 +156,8 @@ class AdService {
   }
 
   public async loadRewardedAd(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return false;
+
     return new Promise((resolve) => {
       if (!window.AppLovinMAX) return resolve(false);
       window.AppLovinMAX.isRewardedAdReady(AD_CONFIG.UNIT_IDS.REWARDED, (ready: boolean) => {

@@ -1,8 +1,8 @@
 "use client"
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { StorageService } from './storage-service';
 import { Capacitor } from '@capacitor/core';
+import { PlaceHolderImages } from './placeholder-images';
 
 /**
  * Advanced WhatsApp Status Protocol.
@@ -19,7 +19,12 @@ export class WhatsAppService {
 
   public static async scanStatuses(): Promise<any[]> {
     if (!Capacitor.isNativePlatform()) {
-      return [];
+      // Return placeholders for web preview simulation
+      return PlaceHolderImages.map(item => ({
+        ...item,
+        nativePath: '',
+        description: 'Web Preview Simulator'
+      }));
     }
 
     try {
