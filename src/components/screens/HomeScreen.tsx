@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -53,7 +54,7 @@ export function HomeScreen() {
             >
               <div className="flex items-center gap-2 pl-2">
                 <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">{selectedIds.length} Picked</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider">{selectedIds.length} Selected</span>
               </div>
               <div className="flex gap-1.5">
                 <Button size="sm" variant="ghost" className="h-7 text-[9px] font-bold px-3 uppercase" onClick={() => setSelectedIds(activeMedia.map(m => m.id))}>All</Button>
@@ -164,8 +165,8 @@ export function HomeScreen() {
               <Sparkles className="w-8 h-8" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold uppercase tracking-widest">No Statuses Found</h3>
-              <p className="text-[11px] text-muted-foreground px-10 leading-tight">Please view some statuses on WhatsApp first.</p>
+              <h3 className="text-sm font-bold uppercase tracking-widest">No status found</h3>
+              <p className="text-[11px] text-muted-foreground px-10 leading-tight">Please watch some statuses on WhatsApp first.</p>
             </div>
           </motion.div>
         )}

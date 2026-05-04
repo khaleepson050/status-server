@@ -24,6 +24,7 @@ class AdService {
   private lastAppOpenTime: number = 0;
   private isAdShowing: boolean = false;
   private appOpenReady: boolean = false;
+  private userActionCount: number = 0;
 
   private constructor() {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
@@ -103,6 +104,14 @@ class AdService {
     if (window.AppLovinMAX.loadAppOpenAd) {
       window.AppLovinMAX.loadAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN);
     }
+  }
+
+  /**
+   * Records a user action to track activity.
+   */
+  public recordAction() {
+    this.userActionCount++;
+    logger.info('AdService: Action recorded. Count:', this.userActionCount);
   }
 
   public async triggerAppOpen(): Promise<boolean> {

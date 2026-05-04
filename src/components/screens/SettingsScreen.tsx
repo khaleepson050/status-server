@@ -71,7 +71,7 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
 
     toast({
       title: "Theme updated",
-      description: `Protocol switched to ${theme} mode.`,
+      description: `Switching to ${theme} mode.`,
     });
   };
 
@@ -82,14 +82,14 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
     if (checked) {
       requestWakeLock();
       toast({
-        title: "Wake lock active",
-        description: "Screen will stay on during app use.",
+        title: "Screen lock",
+        description: "Screen will stay on while using the app.",
       });
     } else {
       releaseWakeLock();
       toast({
-        title: "Wake lock disabled",
-        description: "Standard power protocol restored.",
+        title: "Screen lock",
+        description: "Screen can now turn off automatically.",
       });
     }
   };
@@ -99,7 +99,7 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
     localStorage.setItem('status_notifications', String(checked));
     toast({
       title: "Notifications",
-      description: checked ? "New status alerts enabled." : "Status alerts silenced.",
+      description: checked ? "New status alerts enabled." : "Status alerts turned off.",
     });
   };
 
@@ -108,7 +108,7 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
     localStorage.setItem('smart_cleaning', String(checked));
     toast({
       title: "Smart cleaning",
-      description: checked ? "Auto-purge for old media enabled." : "Manual cleaning only.",
+      description: checked ? "Automatic cleaning enabled." : "Manual cleaning only.",
     });
   };
 
@@ -119,18 +119,18 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
       if (info.updateAvailability === 2) { 
         toast({
           title: "Update available",
-          description: "A new version of Status Server is available.",
+          description: "A new version is ready for download.",
         });
       } else {
         toast({
           title: "Up to date",
-          description: "You are running the latest version.",
+          description: "You have the latest version.",
         });
       }
     } catch (e) {
       toast({
         title: "Update check",
-        description: "Standard protocol: No updates found.",
+        description: "No updates found at this time.",
       });
     } finally {
       setIsCheckingUpdates(false);
@@ -139,15 +139,15 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
 
   const handleClearCache = () => {
     toast({
-      title: "Cache purged",
-      description: "Neural cache has been successfully cleared.",
+      title: "Cache cleared",
+      description: "Temporary files deleted successfully.",
     });
   };
 
   const handleShareApp = () => {
     toast({
-      title: "Sharing protocol",
-      description: "Generating invitation link...",
+      title: "Share app",
+      description: "Opening share menu...",
     });
   };
 
@@ -160,20 +160,20 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
       } catch (e) {
         toast({
           title: "Rating",
-          description: "Store listing not available.",
+          description: "Store page not available.",
         });
       }
     } else {
       toast({
         title: "Rating",
-        description: "Store rating available on native devices.",
+        description: "Please rate us on the Play Store.",
       });
     }
   };
 
   return (
     <div className="px-3 max-w-4xl mx-auto min-h-screen pt-1">
-      {/* Dynamic Premium Header: CTA vs Active Status */}
+      {/* Premium CTA */}
       {isAdsRemoved() ? (
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
@@ -184,10 +184,10 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
             <div className="space-y-1">
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-primary" />
-                <h2 className="text-sm font-black tracking-tight text-foreground">Pro active</h2>
+                <h2 className="text-sm font-black tracking-tight text-foreground">Premium Active</h2>
               </div>
               <p className="text-muted-foreground text-[7px] font-bold tracking-widest uppercase">
-                {isPremium ? "Lifetime active" : getRemainingRewardedTime() || "Premium enabled"}
+                {isPremium ? "Lifetime pro" : getRemainingRewardedTime() || "Ads removed"}
               </p>
             </div>
             <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20 text-primary">
@@ -204,8 +204,8 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-blue-500 opacity-90" />
           <div className="relative z-10 flex items-center justify-between">
             <div className="space-y-0.5 text-white">
-              <h2 className="text-sm font-bold tracking-tight">Go pro</h2>
-              <p className="text-white/70 text-[7px] font-bold tracking-widest uppercase">Unlock premium features</p>
+              <h2 className="text-sm font-bold tracking-tight">Go Premium</h2>
+              <p className="text-white/70 text-[7px] font-bold tracking-widest uppercase">Remove all ads forever</p>
             </div>
             <div className="p-2.5 bg-white/20 backdrop-blur-md rounded-xl border border-white/30 text-white">
               <Crown className="w-6 h-6 fill-current" />
@@ -216,12 +216,11 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
 
       <div className="space-y-4">
         <section>
-          <h3 className="text-[8px] font-bold text-primary tracking-[0.3em] mb-2 ml-2 uppercase">Core behavior</h3>
+          <h3 className="text-[8px] font-bold text-primary tracking-[0.3em] mb-2 ml-2 uppercase">General</h3>
           <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
             {[
-              { label: 'Status notifications', sub: 'New detection alerts', icon: Bell, checked: notifications, onChange: toggleNotifications },
-              { label: 'Auto-save media', sub: 'Automatic backup', icon: Shield, checked: false, onChange: () => {} },
-              { label: 'Dark mode', sub: 'OLED visual matrix', icon: Moon, checked: isDarkMode, onChange: toggleDarkMode },
+              { label: 'Status notifications', sub: 'Get alerts for new statuses', icon: Bell, checked: notifications, onChange: toggleNotifications },
+              { label: 'Dark mode', sub: 'Easier on the eyes', icon: Moon, checked: isDarkMode, onChange: toggleDarkMode },
             ].map((item, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors group">
                 <div className="flex items-center gap-3">
@@ -240,12 +239,12 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
         </section>
 
         <section>
-          <h3 className="text-[8px] font-bold text-accent tracking-[0.3em] mb-2 ml-2 uppercase">Neural intelligence</h3>
+          <h3 className="text-[8px] font-bold text-accent tracking-[0.3em] mb-2 ml-2 uppercase">Advanced</h3>
           <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
             {[
-              { label: 'Smart cleaning', sub: 'Auto-purge older than 24h', icon: Trash2, checked: smartCleaning, onChange: toggleSmartCleaning, color: 'accent' },
-              { label: 'High fidelity engine', sub: 'Priority quality logic', icon: Cpu, checked: true, onChange: () => {}, color: 'primary' },
-              { label: 'Keep screen on', sub: 'Force device awake', icon: Zap, checked: keepScreenOn, onChange: toggleWakeLock, color: 'primary', active: isWakeLockActive || keepScreenOn },
+              { label: 'Smart cleaning', sub: 'Delete old media automatically', icon: Trash2, checked: smartCleaning, onChange: toggleSmartCleaning, color: 'accent' },
+              { label: 'High quality save', sub: 'Save media in original quality', icon: Cpu, checked: true, onChange: () => {}, color: 'primary' },
+              { label: 'Keep screen on', sub: 'Prevent screen from sleeping', icon: Zap, checked: keepScreenOn, onChange: toggleWakeLock, color: 'primary', active: isWakeLockActive || keepScreenOn },
             ].map((item, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors group">
                 <div className="flex items-center gap-3">
@@ -264,7 +263,7 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
         </section>
 
         <section>
-          <h3 className="text-[8px] font-bold text-muted-foreground tracking-[0.3em] mb-2 ml-2 uppercase">System matrix</h3>
+          <h3 className="text-[8px] font-bold text-muted-foreground tracking-[0.3em] mb-2 ml-2 uppercase">System</h3>
           <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
             <div onClick={handleCheckUpdates} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors cursor-pointer group">
               <div className="flex items-center gap-3">
@@ -272,8 +271,8 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
                   <RefreshCcw className={cn("w-4 h-4", isCheckingUpdates && "animate-spin")} />
                 </div>
                 <div>
-                  <span className="font-bold text-[10px] block leading-none">Firmware sync</span>
-                  <span className="text-[7px] text-muted-foreground">Check for neural updates</span>
+                  <span className="font-bold text-[10px] block leading-none">Check for updates</span>
+                  <span className="text-[7px] text-muted-foreground">Sync with latest version</span>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -285,8 +284,8 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
                   <HardDrive className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="font-bold text-[10px] block leading-none">Purge cache</span>
-                  <span className="text-[7px] text-muted-foreground">Clear temporary archive</span>
+                  <span className="font-bold text-[10px] block leading-none">Clear cache</span>
+                  <span className="text-[7px] text-muted-foreground">Free up local storage</span>
                 </div>
               </div>
               <span className="text-[7px] font-mono text-muted-foreground">12.4 MB</span>
@@ -295,14 +294,14 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
         </section>
 
         <section className="pb-10">
-          <h3 className="text-[8px] font-bold text-muted-foreground tracking-[0.3em] mb-2 ml-2 uppercase">Deployment</h3>
+          <h3 className="text-[8px] font-bold text-muted-foreground tracking-[0.3em] mb-2 ml-2 uppercase">Info</h3>
           <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
             <div onClick={handleShareApp} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors cursor-pointer group">
               <div className="flex items-center gap-3">
                 <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-primary transition-colors">
                   <Share2 className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-[10px]">Spread protocol</span>
+                <span className="font-bold text-[10px]">Share with friends</span>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
             </div>
@@ -311,9 +310,9 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
                 <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-primary transition-colors">
                   <Info className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-[10px]">Build manifest</span>
+                <span className="font-bold text-[10px]">App version</span>
               </div>
-              <span className="text-[7px] font-mono text-muted-foreground tracking-widest uppercase">v2.5.0-beta</span>
+              <span className="text-[7px] font-mono text-muted-foreground tracking-widest uppercase">v2.5.0</span>
             </div>
           </div>
         </section>
