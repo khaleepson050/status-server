@@ -1,10 +1,9 @@
-
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.qhaleelahmad.statusserver',
   appName: 'Status Server',
-  webDir: 'out',
+  webDir: 'out', // Wannan ya dace da foldar da Next.js zai samar
   server: {
     androidScheme: 'https'
   },

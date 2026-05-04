@@ -1,14 +1,10 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  /* Saita Next.js don samar da static assets don Capacitor */
+  output: 'export',
   images: {
+    unoptimized: true, // Dole ne a kashe image optimization don static export
     remotePatterns: [
       {
         protocol: 'https',
@@ -29,6 +25,12 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
   },
 };
 
