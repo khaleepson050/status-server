@@ -4,14 +4,23 @@ import { useState, useEffect, useCallback } from 'react';
 import { StorageService } from '@/lib/storage-service';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { PurchaseService } from '@/lib/purchase-service';
 
-/**
- * Enhanced Premium & In-App Purchase Logic.
- */
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
   const [rewardedExpiry, setRewardedExpiry] = useState<number | null>(null);
   const [adWatchCount, setAdWatchCount] = useState<Record<string, number>>({ '7h': 0, '24h': 0 });
+
+  const setPremiumActive = useCallback(async (productId: string) => {
+    setIsPremium(true);
+    await StorageService.set('premium_status_v3', true);
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'purchase_success',
+        params: { product_id: productId }
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const loadState = async () => {
@@ -22,52 +31,32 @@ export function usePremium() {
       if (savedPremium === true) setIsPremium(true);
       if (savedExpiry) setRewardedExpiry(savedExpiry);
       if (savedCounts) setAdWatchCount(savedCounts);
+
+      // Initialize real store
+      if (Capacitor.isNativePlatform()) {
+        PurchaseService.init(setPremiumActive);
+      }
     };
     
     loadState();
-  }, []);
+  }, [setPremiumActive]);
 
   const purchasePremium = async (productId: string) => {
-    return new Promise<boolean>((resolve) => {
-      setTimeout(async () => {
-        try {
-          await StorageService.set('premium_status_v3', true);
-          setIsPremium(true);
-
-          if (Capacitor.isNativePlatform()) {
-            await FirebaseAnalytics.logEvent({
-              name: 'purchase',
-              params: {
-                transaction_id: `T-${Date.now()}`,
-                value: productId.includes('monthly') ? 0.99 : 3.99,
-                currency: 'USD',
-                items: [{ item_id: productId, item_name: 'Premium Protocol License' }]
-              }
-            });
-          }
-          resolve(true);
-        } catch (e) {
-          resolve(false);
-        }
-      }, 1500);
-    });
+    if (Capacitor.isNativePlatform()) {
+      PurchaseService.order(productId);
+      return true;
+    }
+    // Simulation for browser
+    setTimeout(() => setPremiumActive(productId), 1000);
+    return true;
   };
 
   const restorePremium = async () => {
-    return new Promise<boolean>((resolve) => {
-      setTimeout(async () => {
-        const saved = await StorageService.get('premium_status_v3');
-        if (saved === true) {
-          setIsPremium(true);
-          if (Capacitor.isNativePlatform()) {
-            await FirebaseAnalytics.logEvent({ name: 'purchase_restored' });
-          }
-          resolve(true);
-        } else {
-          resolve(false);
-        }
-      }, 1200);
-    });
+    if (Capacitor.isNativePlatform()) {
+      PurchaseService.restore();
+      return true;
+    }
+    return false;
   };
 
   const cancelPremium = async () => {
@@ -75,9 +64,6 @@ export function usePremium() {
     setRewardedExpiry(null);
     await StorageService.set('premium_status_v3', false);
     await StorageService.remove('ad_bypass_expiry_v3');
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({ name: 'subscription_cancelled' });
-    }
   };
 
   const addAdWatch = async (type: '7h' | '24h') => {
@@ -88,25 +74,14 @@ export function usePremium() {
     if (nextCount >= threshold) {
       const hours = type === '7h' ? 7 : 24;
       const expiry = Date.now() + hours * 60 * 60 * 1000;
-      const updatedCounts = { ...adWatchCount, [type]: 0 };
-      
       setRewardedExpiry(expiry);
-      setAdWatchCount(updatedCounts);
-      
+      setAdWatchCount(prev => ({ ...prev, [type]: 0 }));
       await StorageService.set('ad_bypass_expiry_v3', expiry);
-      await StorageService.set('ad_stream_progress_v3', updatedCounts);
-      
-      if (Capacitor.isNativePlatform()) {
-        await FirebaseAnalytics.logEvent({
-          name: 'reward_granted',
-          params: { bypass_type: type, duration_hours: hours }
-        });
-      }
+      await StorageService.set('ad_stream_progress_v3', { ...adWatchCount, [type]: 0 });
       return true;
     } else {
-      const updatedCounts = { ...adWatchCount, [type]: nextCount };
-      setAdWatchCount(updatedCounts);
-      await StorageService.set('ad_stream_progress_v3', updatedCounts);
+      setAdWatchCount(prev => ({ ...prev, [type]: nextCount }));
+      await StorageService.set('ad_stream_progress_v3', { ...adWatchCount, [type]: nextCount });
       return false;
     }
   };

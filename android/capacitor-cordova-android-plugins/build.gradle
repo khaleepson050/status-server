@@ -46,7 +46,8 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "org.apache.cordova:framework:$cordovaAndroidVersion"
     // SUB-PROJECT DEPENDENCIES START
-
+    implementation "com.android.billingclient:billing:3.0.0"
+    implementation "com.applovin:applovin-sdk:13.2.0"
     // SUB-PROJECT DEPENDENCIES END
 }
 

@@ -1,25 +1,23 @@
 import { ENV } from './env';
 
 /**
- * AppLovin MAX Ad Unit Configuration
- * Automatically switches between Test IDs and Real IDs based on environment.
+ * Production-ready AppLovin MAX Ad Unit Configuration.
+ * These IDs should be replaced with your actual AppLovin MAX Unit IDs from the dashboard.
  */
 export const AD_CONFIG = {
-  PROVIDERS: {
-    APPLOVIN_MAX: true,
-  },
+  SDK_KEY: "YOUR_APPLOVIN_SDK_KEY_HERE",
   UNIT_IDS: {
-    // These are placeholders. Replace with real AppLovin IDs for Production.
-    APP_OPEN: ENV.useTestAds ? "test_app_open_unit" : "app_open_unit_real_123",
-    INTERSTITIAL: ENV.useTestAds ? "test_interstitial_unit" : "interstitial_unit_real_456",
-    REWARDED: ENV.useTestAds ? "test_rewarded_unit" : "rewarded_unit_real_789",
-    NATIVE: ENV.useTestAds ? "test_native_unit" : "native_unit_real_012",
-    BANNER: ENV.useTestAds ? "test_banner_unit" : "banner_unit_real_345"
+    APP_OPEN: ENV.isProduction ? "PROD_APP_OPEN_ID" : "test_app_open",
+    INTERSTITIAL: ENV.isProduction ? "PROD_INTERSTITIAL_ID" : "test_interstitial",
+    REWARDED: ENV.isProduction ? "PROD_REWARDED_ID" : "test_rewarded",
+    NATIVE: ENV.isProduction ? "PROD_NATIVE_ID" : "test_native",
+    BANNER: ENV.isProduction ? "PROD_BANNER_ID" : "test_banner"
   },
   SETTINGS: {
-    INTERSTITIAL_COOLDOWN: 300000, // 5 minutes
-    APP_OPEN_COOLDOWN: 30000, 
-    NATIVE_DENSITY: 8,
+    INTERSTITIAL_COOLDOWN: 180000, // 3 minutes for better UX
+    APP_OPEN_COOLDOWN: 30000,
+    RETRY_DELAY: 5000,
+    MAX_RETRIES: 3,
     ADS_ENABLED: true
   }
 };
