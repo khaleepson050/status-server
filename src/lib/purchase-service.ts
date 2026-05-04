@@ -11,6 +11,7 @@ import { analytics } from './analytics-service';
  */
 export class PurchaseService {
   private static isInitialized = false;
+  private static ENTITLEMENT_ID = 'status server Pro';
 
   public static async init(onPurchaseSuccess: (productId: string) => void) {
     if (!Capacitor.isNativePlatform() || typeof window === 'undefined' || this.isInitialized) {
@@ -18,38 +19,24 @@ export class PurchaseService {
     }
 
     try {
-      // Use dynamic import to prevent Next.js from parsing react-native-purchases on the web
-      const PurchasesModule = await import('react-native-purchases');
+      // Using a dynamic string to prevent Next.js static analyzer from crawling react-native-purchases
+      const packageName = 'react-native-purchases';
+      const PurchasesModule = await import(packageName);
       const Purchases = PurchasesModule.default;
       const { LOG_LEVEL } = PurchasesModule;
 
       const androidApiKey = 'test_KAnDOnxQLajDswSlYImhYyBGRNw';
       
-      Purchases.setLogLevel(LOG_LEVEL.VERBOSE);
+      await Purchases.setLogLevel(LOG_LEVEL.VERBOSE);
       await Purchases.configure({ apiKey: androidApiKey });
 
       // Setup Customer Info Listener
-      Purchases.addCustomerInfoUpdateListener((customerInfo) => {
-        if (customerInfo.entitlements.active['pro'] !== undefined) {
-          logger.info('PurchaseService: Pro license active');
-          onPurchaseSuccess('premium');
+      Purchases.addCustomerInfoUpdateListener((customerInfo: any) => {
+        if (customerInfo.entitlements.active[this.ENTITLEMENT_ID] !== undefined) {
+          logger.info(`PurchaseService: ${this.ENTITLEMENT_ID} license active`);
+          onPurchaseSuccess('premium_active');
         }
       });
-
-      // Optional: Legacy Store Support
-      if (window.store) {
-        window.store.register([
-          { id: 'pro_monthly', type: window.store.PAID_SUBSCRIPTION },
-          { id: 'pro_yearly', type: window.store.PAID_SUBSCRIPTION }
-        ]);
-
-        window.store.when('product').verified((p: any) => {
-          p.finish();
-          onPurchaseSuccess(p.id);
-        });
-
-        window.store.refresh();
-      }
 
       this.isInitialized = true;
       logger.info('PurchaseService: Initialization successful');
@@ -64,15 +51,16 @@ export class PurchaseService {
     try {
       analytics.logPurchaseFlow('started', { id: productId });
       
-      const PurchasesModule = await import('react-native-purchases');
+      const packageName = 'react-native-purchases';
+      const PurchasesModule = await import(packageName);
       const Purchases = PurchasesModule.default;
       
       const offerings = await Purchases.getOfferings();
       if (offerings.current !== null && offerings.current.availablePackages.length > 0) {
-        const pkg = offerings.current.availablePackages[0];
+        const pkg = offerings.current.availablePackages.find((p: any) => p.product.identifier === productId) 
+                   || offerings.current.availablePackages[0];
+        
         await Purchases.purchasePackage(pkg);
-      } else if (window.store) {
-        window.store.order(productId);
       }
     } catch (e: any) {
       if (!e.userCancelled) {
@@ -84,11 +72,11 @@ export class PurchaseService {
   public static async restore() {
     if (!Capacitor.isNativePlatform()) return;
     try {
-      const PurchasesModule = await import('react-native-purchases');
+      const packageName = 'react-native-purchases';
+      const PurchasesModule = await import(packageName);
       const Purchases = PurchasesModule.default;
       
       await Purchases.restorePurchases();
-      if (window.store) window.store.refresh();
       analytics.logPurchaseFlow('restored', { id: 'all' });
     } catch (e) {}
   }
@@ -96,12 +84,14 @@ export class PurchaseService {
   public static async checkEntitlements(): Promise<boolean> {
     if (!Capacitor.isNativePlatform()) return false;
     try {
-      const PurchasesModule = await import('react-native-purchases');
+      const packageName = 'react-native-purchases';
+      const PurchasesModule = await import(packageName);
       const Purchases = PurchasesModule.default;
       
       const customerInfo = await Purchases.getCustomerInfo();
-      return customerInfo.entitlements.active['pro'] !== undefined;
+      return typeof customerInfo.entitlements.active[this.ENTITLEMENT_ID] !== "undefined";
     } catch (e) {
+      logger.error('PurchaseService: Entitlement check failed', e);
       return false;
     }
   }

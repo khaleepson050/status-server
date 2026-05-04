@@ -7,6 +7,9 @@ import { Capacitor } from '@capacitor/core';
 import { PurchaseService } from '@/lib/purchase-service';
 import { analytics } from '@/lib/analytics-service';
 
+/**
+ * Premium hook to manage subscription state and rewarded ad bypass.
+ */
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
   const [rewardedExpiry, setRewardedExpiry] = useState<number | null>(null);
@@ -30,12 +33,14 @@ export function usePremium() {
         if (savedExpiry) setRewardedExpiry(savedExpiry);
         if (savedCounts) setAdWatchCount(savedCounts);
 
-        // Verify entitlement via RevenueCat if native
         if (Capacitor.isNativePlatform()) {
           const active = await PurchaseService.checkEntitlements();
           if (active) {
             setIsPremium(true);
             await StorageService.set('premium_status_v3', true);
+          } else if (savedPremium === true) {
+            setIsPremium(false);
+            await StorageService.set('premium_status_v3', false);
           }
         }
       } catch (e) {
@@ -61,7 +66,12 @@ export function usePremium() {
   const restorePremium = async () => {
     if (Capacitor.isNativePlatform()) {
       await PurchaseService.restore();
-      return true;
+      const active = await PurchaseService.checkEntitlements();
+      if (active) {
+        setIsPremium(true);
+        await StorageService.set('premium_status_v3', true);
+        return true;
+      }
     }
     return false;
   };

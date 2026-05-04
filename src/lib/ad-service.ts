@@ -1,3 +1,4 @@
+
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
@@ -74,16 +75,22 @@ class AdService {
     window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
   }
 
+  /**
+   * Records a user action for ad targeting and cooldown logic.
+   */
   public recordAction() {
     this.userActionCount++;
-    logger.info('AdService: User action recorded. Count:', this.userActionCount);
+    logger.info('AdService: Action recorded. Total:', this.userActionCount);
   }
 
+  /**
+   * Checks if a rewarded ad is ready to be shown.
+   */
   public async loadRewardedAd(): Promise<boolean> {
-    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return true;
+    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return false;
     return new Promise((resolve) => {
       window.AppLovinMAX.isRewardedAdReady(AD_CONFIG.UNIT_IDS.REWARDED, (ready: boolean) => {
-        if (!ready) window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
+        if (!ready) this.preloadAds();
         resolve(ready);
       });
     });
@@ -97,7 +104,7 @@ class AdService {
     const now = Date.now();
     if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
 
-    // Implementation of AppOpen trigger depends on the AppLovinMAX plugin version support
+    // Implementation would show app open ad if ready
     return false; 
   }
 
