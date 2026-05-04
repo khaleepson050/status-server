@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -8,8 +7,10 @@ import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
 import { Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
+import { useGallery } from '@/context/GalleryContext';
 
 export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDark?: boolean }) {
+  const { scanForNewStatuses, isInitialScanComplete } = useGallery();
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('Initializing...');
 
@@ -20,33 +21,35 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
 
     const initSequence = async () => {
       if (Capacitor.isNativePlatform()) {
-        setStatus('Requesting Permissions');
+        setStatus('Syncing Protocols');
         await Filesystem.requestPermissions().catch(() => {});
         await LocalNotifications.requestPermissions().catch(() => {});
+        // Trigger initial scan and wait for it
+        await scanForNewStatuses(true);
+      } else {
+        // Fallback for browser
+        setTimeout(() => setProgress(100), 1000);
       }
-      
-      const duration = 2500;
-      const interval = 20;
-      const step = 100 / (duration / interval);
-      
-      const timer = setInterval(() => {
-        setProgress(prev => {
-          if (prev >= 100) {
-            clearInterval(timer);
-            setTimeout(onFinish, 300);
-            return 100;
-          }
-          if (prev > 40 && prev < 80) setStatus('Scanning Media');
-          if (prev >= 80) setStatus('Finalizing Protocol');
-          return prev + step;
-        });
-      }, interval);
-
-      return () => clearInterval(timer);
     };
 
     initSequence();
-  }, [onFinish]);
+  }, [scanForNewStatuses]);
+
+  useEffect(() => {
+    if (isInitialScanComplete || progress >= 100) {
+      const timer = setTimeout(onFinish, 500);
+      return () => clearTimeout(timer);
+    }
+    
+    const interval = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 90) return prev;
+        return prev + 2;
+      });
+    }, 50);
+
+    return () => clearInterval(interval);
+  }, [isInitialScanComplete, progress, onFinish]);
 
   return (
     <motion.div 
@@ -68,18 +71,18 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
       <div className="w-48 space-y-3">
         <div className="flex justify-between items-end px-1">
           <span className="text-[7px] font-black tracking-widest text-primary/60 uppercase">{status}</span>
-          <span className="text-[10px] font-mono text-primary">{Math.round(progress)}%</span>
+          <span className="text-[10px] font-mono text-primary">{Math.round(isInitialScanComplete ? 100 : progress)}%</span>
         </div>
         <div className="h-0.5 w-full bg-primary/10 rounded-full overflow-hidden">
           <motion.div 
             className="h-full bg-primary shadow-[0_0_8px_rgba(0,204,82,0.5)]"
-            style={{ width: `${progress}%` }}
+            animate={{ width: isInitialScanComplete ? "100%" : `${progress}%` }}
           />
         </div>
       </div>
 
       <div className="absolute bottom-12 text-center opacity-30">
-        <p className="text-[6px] font-bold tracking-[0.5em] uppercase">Powered by High Fidelity Neural Link</p>
+        <p className="text-[6px] font-bold tracking-[0.5em] uppercase">Powered by Status Server Core</p>
       </div>
     </motion.div>
   );

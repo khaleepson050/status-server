@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -17,8 +16,9 @@ interface GalleryContextType {
   saveMultipleMedia: (items: ImagePlaceholder[]) => Promise<void>;
   deleteMedia: (id: string) => Promise<void>;
   deleteMultipleMedia: (ids: string[]) => Promise<void>;
-  scanForNewStatuses: () => Promise<void>;
+  scanForNewStatuses: (isInitial?: boolean) => Promise<boolean>;
   isLoading: boolean;
+  isInitialScanComplete: boolean;
 }
 
 const GalleryContext = createContext<GalleryContextType | undefined>(undefined);
@@ -27,6 +27,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [savedMedia, setSavedMedia] = useState<ImagePlaceholder[]>([]);
   const [activeMedia, setActiveMedia] = useState<ImagePlaceholder[]>(PlaceHolderImages);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialScanComplete, setIsInitialScanComplete] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -42,15 +43,14 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
             await LocalNotifications.schedule({
               notifications: [
                 {
-                  title: "New Statuses Detected",
-                  body: "Open Status Server to archive them before they expire!",
+                  title: "Daily Status Update",
+                  body: "Check out new statuses from your friends before they disappear!",
                   id: 101,
                   schedule: { on: { hour: 10, minute: 0 }, repeats: true },
                 }
               ]
             });
           }
-          await scanForNewStatuses();
         } catch (e) {}
       }
     };
@@ -61,22 +61,33 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     StorageService.set('status_saver_gallery_v3', savedMedia);
   }, [savedMedia]);
 
-  const scanForNewStatuses = useCallback(async () => {
+  const scanForNewStatuses = useCallback(async (isInitial: boolean = false) => {
     setIsLoading(true);
     try {
       const discovered = await WhatsAppService.scanStatuses();
       if (discovered.length > 0) {
         setActiveMedia(prev => [...discovered, ...prev].slice(0, 100));
-        await FirebaseAnalytics.logEvent({
-          name: 'scan_complete',
-          params: { count: discovered.length }
-        });
-        toast({ title: "Scan Complete", description: `${discovered.length} new items found.` });
-      } else {
+        
+        if (Capacitor.isNativePlatform()) {
+          await FirebaseAnalytics.logEvent({
+            name: isInitial ? 'app_launch_sync_complete' : 'scan_complete',
+            params: { count: discovered.length }
+          });
+        }
+        
+        if (!isInitial) {
+          toast({ title: "Scan Complete", description: `${discovered.length} new items found.` });
+        }
+      } else if (!isInitial) {
         toast({ title: "System Synced", description: "No new statuses detected." });
       }
+      
+      if (isInitial) setIsInitialScanComplete(true);
+      return true;
     } catch (e) {
       console.error(e);
+      if (isInitial) setIsInitialScanComplete(true);
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -88,7 +99,14 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       const savedPath = await WhatsAppService.getSavedMediaPath(item.id);
       const newItem = { ...item, imageUrl: savedPath || item.imageUrl };
       setSavedMedia(prev => [newItem, ...prev]);
-      await FirebaseAnalytics.logEvent({ name: 'media_saved', params: { id: item.id } });
+      
+      if (Capacitor.isNativePlatform()) {
+        await FirebaseAnalytics.logEvent({ 
+          name: 'media_download_success', 
+          params: { id: item.id, type: item.imageUrl.includes('.mp4') ? 'video' : 'image' } 
+        });
+      }
+      
       toast({ title: "Archived", description: "Status saved to local vault." });
     }
   }, [toast]);
@@ -98,13 +116,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       await WhatsAppService.savePermanently(item.id, item.imageUrl);
     }
     setSavedMedia(prev => [...items, ...prev]);
-    await FirebaseAnalytics.logEvent({ name: 'bulk_save', params: { count: items.length } });
+    
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({ name: 'bulk_save_complete', params: { count: items.length } });
+    }
+    
     toast({ title: "Bulk Saved", description: `${items.length} items archived.` });
   }, [toast]);
 
   const deleteMedia = useCallback(async (id: string) => {
     setSavedMedia(prev => prev.filter(m => m.id !== id));
-    await FirebaseAnalytics.logEvent({ name: 'media_deleted' });
     toast({ title: "Deleted", description: "Item removed from archive." });
   }, [toast]);
 
@@ -116,7 +137,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   return (
     <GalleryContext.Provider value={{ 
       savedMedia, activeMedia, saveMedia, saveMultipleMedia, 
-      deleteMedia, deleteMultipleMedia, scanForNewStatuses, isLoading 
+      deleteMedia, deleteMultipleMedia, scanForNewStatuses, isLoading,
+      isInitialScanComplete
     }}>
       {children}
     </GalleryContext.Provider>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -18,6 +17,9 @@ export class WhatsAppService {
   ];
   private static VAULT_DIR = 'PreservedStatuses';
 
+  /**
+   * Smart Scan Feature: Automatically checks multiple potential paths for statuses.
+   */
   public static async scanStatuses(): Promise<any[]> {
     if (!Capacitor.isNativePlatform()) {
       return [];
@@ -48,7 +50,7 @@ export class WhatsAppService {
             
           discovered = [...discovered, ...filtered];
         } catch (e) {
-          // Path likely doesn't exist
+          // Path likely doesn't exist on this device partition
         }
       }
 
@@ -64,7 +66,6 @@ export class WhatsAppService {
     if (!Capacitor.isNativePlatform()) return true;
 
     try {
-      // Ensure Vault Directory exists
       try {
         await Filesystem.mkdir({
           path: this.VAULT_DIR,
@@ -73,7 +74,6 @@ export class WhatsAppService {
         });
       } catch (e) {}
 
-      // Copy file from source to internal vault
       await Filesystem.copy({
         from: sourcePath,
         to: `${this.VAULT_DIR}/${id}`,
