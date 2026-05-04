@@ -1,7 +1,6 @@
-
 {
   "appId": "com.qhaleelahmad.statusserver",
-  "appName": "Status Server Pro",
+  "appName": "Status Server ",
   "webDir": "out",
   "bundledWebRuntime": false,
   "server": {

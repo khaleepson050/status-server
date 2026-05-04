@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Status Server </string>
+    <string name="title_activity_main">Status Server </string>
+    <string name="package_name">com.qhaleelahmad.statusserver</string>
+    <string name="custom_url_scheme">com.qhaleelahmad.statusserver</string>
+</resources>
