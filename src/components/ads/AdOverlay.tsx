@@ -3,11 +3,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Loader2, Play, Pause, Volume2, VolumeX, Info } from 'lucide-react';
+import { X, Loader2, Play, Volume2, VolumeX, Info, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { Capacitor } from '@capacitor/core';
-import { AD_CONFIG } from '@/config/ad-config';
+import { analytics } from '@/lib/analytics-service';
 
 interface AdOverlayProps {
   type: 'interstitial' | 'rewarded' | 'appOpen';
@@ -19,7 +18,6 @@ interface AdOverlayProps {
 export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
   const [loading, setLoading] = useState(true);
   const [canClose, setCanClose] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [timer, setTimer] = useState(type === 'rewarded' ? 15 : 5);
 
@@ -27,22 +25,11 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
     if (isOpen) {
       setLoading(true);
       setCanClose(false);
-      setIsPlaying(true);
       
-      const loadTimer = setTimeout(async () => {
+      const loadTimer = setTimeout(() => {
         setLoading(false);
-        if (Capacitor.isNativePlatform()) {
-          await FirebaseAnalytics.logEvent({
-            name: 'ad_impression',
-            params: {
-              ad_platform: 'applovin_max',
-              ad_unit_id: type === 'rewarded' ? AD_CONFIG.UNIT_IDS.REWARDED : AD_CONFIG.UNIT_IDS.INTERSTITIAL,
-              ad_format: type,
-              estimated_ecpm: type === 'rewarded' ? 12.50 : 4.20
-            }
-          });
-        }
-      }, 1000);
+        analytics.logEvent('ad_overlay_impression', { type });
+      }, 1200);
 
       const countdown = setInterval(() => {
         setTimer((prev) => {
@@ -71,23 +58,10 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
     }
   };
 
-  const handleAdInstall = async () => {
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'ad_click',
-        params: {
-          ad_platform: 'applovin_max',
-          ad_format: type,
-          ad_unit_id: type === 'rewarded' ? AD_CONFIG.UNIT_IDS.REWARDED : 
-                   type === 'appOpen' ? AD_CONFIG.UNIT_IDS.APP_OPEN : 
-                   AD_CONFIG.UNIT_IDS.INTERSTITIAL
-        }
-      });
-    }
+  const handleInstallClick = () => {
+    analytics.logAdClick(type, 'overlay_unit');
     window.open('https://play.google.com/store', '_blank');
   };
-
-  const toggleMute = () => setIsMuted(!isMuted);
 
   return (
     <AnimatePresence>
@@ -96,20 +70,20 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[2000] bg-black flex flex-col items-center justify-center p-0 text-white overflow-hidden"
+          className="fixed inset-0 z-[2000] bg-black flex flex-col items-center justify-center text-white overflow-hidden"
         >
-          {/* Top Bar - Refined */}
+          {/* Top Control Bar */}
           <div className="absolute top-8 left-6 right-6 flex justify-between items-center z-50">
             <div className="px-3 py-1 bg-white/10 backdrop-blur-xl rounded-full border border-white/10 flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              <span className="text-[8px] font-black tracking-widest uppercase opacity-80">Promoted Protocol</span>
+              <span className="text-[8px] font-black tracking-widest uppercase opacity-80">Premium Sponsored Content</span>
             </div>
             
             <div className="flex gap-2">
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={toggleMute}
+                onClick={() => setIsMuted(!isMuted)}
                 className="rounded-full glass-button w-8 h-8"
               >
                 {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
@@ -131,43 +105,46 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
             {loading ? (
               <div className="flex flex-col items-center gap-4">
                 <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-[9px] font-black tracking-[0.4em] text-primary uppercase">Neural Loading...</p>
+                <p className="text-[9px] font-black tracking-[0.4em] text-primary uppercase">Syncing Neural Stream...</p>
               </div>
             ) : (
               <div className="relative w-full h-full flex items-center justify-center p-6">
-                <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-black/80" />
+                <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-transparent to-black" />
                 
-                <div className="relative z-10 flex flex-col items-center gap-6 text-center max-w-[280px]">
-                  <motion.div 
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="w-20 h-20 bg-primary/20 rounded-3xl flex items-center justify-center border border-primary/30 shadow-2xl animate-pulse-glow"
-                  >
-                    <Play className="w-8 h-8 text-primary fill-current ml-1" />
-                  </motion.div>
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="relative z-10 flex flex-col items-center gap-6 text-center max-w-[280px]"
+                >
+                  <div className="w-24 h-24 bg-primary/20 rounded-[2rem] flex items-center justify-center border border-primary/30 shadow-2xl animate-pulse-glow">
+                    <Play className="w-10 h-10 text-primary fill-current ml-1" />
+                  </div>
                   
                   <div className="space-y-2">
-                    <h4 className="text-2xl font-black tracking-tight leading-none">Elite Status Pro</h4>
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      {[1,2,3,4,5].map(i => <Star key={i} className="w-2.5 h-2.5 text-primary fill-primary" />)}
+                    </div>
+                    <h4 className="text-2xl font-black tracking-tight leading-none uppercase">Status Server Elite</h4>
                     <p className="text-[11px] text-white/60 leading-tight">
-                      Experience the ultimate in high-fidelity status preservation with our premium neural archive.
+                      Experience high-fidelity status preservation with our enterprise-grade neural archive protocol.
                     </p>
                   </div>
 
                   <div className="w-full space-y-3">
                     <Button 
-                      onClick={handleAdInstall}
+                      onClick={handleInstallClick}
                       className="w-full h-12 rounded-2xl bg-primary text-primary-foreground font-black shadow-2xl text-[11px] uppercase tracking-widest active:scale-95 transition-transform"
                     >
-                      Install Now
+                      Get Started Now
                     </Button>
                     <div className="flex items-center justify-center gap-1.5 opacity-40">
                       <Info className="w-3 h-3" />
-                      <span className="text-[8px] font-bold tracking-widest uppercase">Verified Secure</span>
+                      <span className="text-[8px] font-bold tracking-widest uppercase">Secured by Neural Labs</span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
 
-                {/* Progress Bar Container */}
+                {/* Progress Visualizer */}
                 <div className="absolute bottom-12 left-8 right-8 space-y-4">
                   <div className="h-1 w-full bg-white/10 rounded-full overflow-hidden">
                     <motion.div 
@@ -178,8 +155,8 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
                     />
                   </div>
                   <div className="flex justify-between items-center text-[7px] font-black tracking-[0.3em] text-white/30 uppercase">
-                    <span>Neural Ads Network v2.5</span>
-                    <span>HD Stream</span>
+                    <span>Protocol v2.5.0</span>
+                    <span>Encrypted Stream</span>
                   </div>
                 </div>
               </div>

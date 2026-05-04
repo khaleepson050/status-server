@@ -19,7 +19,7 @@ export function usePremium() {
 
     if (savedPremium) setIsPremium(true);
     if (savedExpiry) setRewardedExpiry(savedExpiry);
-    if (savedProgress) setRewardProgress(savedProgress);
+    if (savedProgress) setRewardProgress(savedProgress || 0);
 
     if (Capacitor.isNativePlatform()) {
       const active = await PurchaseService.checkEntitlements();
@@ -46,7 +46,7 @@ export function usePremium() {
       analytics.logEvent('reward_activated', { type: '7h' });
       return true;
     } else {
-      const nextProgress = rewardProgress + 1;
+      const nextProgress = (rewardProgress || 0) + 1;
       if (nextProgress >= 3) {
         const expiry = Date.now() + 24 * 60 * 60 * 1000;
         setRewardedExpiry(expiry);

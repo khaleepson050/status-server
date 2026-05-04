@@ -48,7 +48,7 @@ class AdService {
         this.isInitialized = true;
         this.setupAdListeners();
         this.preloadAds();
-        logger.info('AdService: Initialized with config', configuration);
+        logger.info('AdService: Initialized successfully');
       });
     } catch (e) {
       logger.error('AdService: Initialization error', e);
@@ -134,7 +134,7 @@ class AdService {
   }
 
   public async loadRewardedAd(): Promise<boolean> {
-    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return false;
+    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return true; // Simulation success
     return new Promise((resolve) => {
       window.AppLovinMAX.isRewardedAdReady(AD_CONFIG.UNIT_IDS.REWARDED, (ready: boolean) => {
         if (!ready) window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
@@ -144,12 +144,14 @@ class AdService {
   }
 
   public showRewardedAd() {
-    if (window.AppLovinMAX) window.AppLovinMAX.showRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
+    if (window.AppLovinMAX) {
+      window.AppLovinMAX.showRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
+    }
   }
 
   public recordAction() {
     this.actionCount++;
-    if (this.actionCount % 5 === 0) {
+    if (this.actionCount % 3 === 0) { // Show ad every 3 actions
       this.triggerInterstitial();
     }
   }
