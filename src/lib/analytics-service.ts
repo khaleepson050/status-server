@@ -30,6 +30,10 @@ class AnalyticsService {
     });
   }
 
+  public async logAdClick(format: string, id: string) {
+    this.logEvent('ad_click', { ad_format: format, ad_unit_id: id });
+  }
+
   public logPurchase(id: string, success: boolean) {
     this.logEvent(success ? 'purchase_success' : 'purchase_failed', { product_id: id });
   }
@@ -39,6 +43,19 @@ class AnalyticsService {
       FirebaseAnalytics.setScreenName({ screenName }).catch(() => {});
     }
     this.logEvent('screen_view', { screen_name: screenName });
+  }
+
+  // Alias for backward compatibility and missing method fix
+  public logScreenView(screenName: string) {
+    this.logScreen(screenName);
+  }
+
+  public logUserAction(action: string, value: any) {
+    this.logEvent('user_action', { action, value });
+  }
+
+  public logReviewAction(status: string, rating?: number) {
+    this.logEvent('review_action', { status, rating });
   }
 }
 

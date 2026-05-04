@@ -91,6 +91,7 @@ class AdService {
     if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
 
     return new Promise((resolve) => {
+      if (!window.AppLovinMAX) return resolve(false);
       window.AppLovinMAX.isAppOpenAdReady(AD_CONFIG.UNIT_IDS.APP_OPEN, (ready: boolean) => {
         if (ready) {
           this.lastAppOpenTime = Date.now();
@@ -112,6 +113,7 @@ class AdService {
 
     if (force || cooldownOver) {
       return new Promise((resolve) => {
+        if (!window.AppLovinMAX) return resolve(false);
         window.AppLovinMAX.isInterstitialReady(AD_CONFIG.UNIT_IDS.INTERSTITIAL, (ready: boolean) => {
           if (ready) {
             this.lastInterstitialTime = Date.now();

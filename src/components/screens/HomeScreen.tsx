@@ -31,22 +31,22 @@ export function HomeScreen() {
 
   return (
     <PullToRefresh onRefresh={scanForNewStatuses}>
-      <div className="px-2 pt-1 pb-24 bg-white min-h-screen">
+      <div className="px-1.5 pt-0.5 pb-24 bg-white min-h-screen">
         <AnimatePresence>
           {selectionMode && (
             <motion.div 
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="flex items-center justify-between mb-2 glass-card p-1.5 border-primary/20 bg-primary/5"
+              className="flex items-center justify-between mb-1.5 glass-card p-1 border-primary/20 bg-primary/5"
             >
-              <span className="text-[7px] font-bold px-2">{selectedIds.length} Selected</span>
-              <div className="flex gap-1.5">
-                <Button size="sm" className="h-6 text-[7px] font-bold uppercase" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                  <Download className="w-2.5 h-2.5 mr-1" /> Save
+              <span className="text-[6px] font-black tracking-widest px-2 uppercase">{selectedIds.length} Marked</span>
+              <div className="flex gap-1">
+                <Button size="sm" className="h-5 text-[6px] font-black uppercase px-2" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                  <Download className="w-2 h-2 mr-1" /> Save
                 </Button>
-                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => setSelectionMode(false)}>
-                  <RefreshCcw className="w-2.5 h-2.5 rotate-45" />
+                <Button size="icon" variant="ghost" className="h-5 w-5" onClick={() => setSelectionMode(false)}>
+                  <RefreshCcw className="w-2 h-2 rotate-45" />
                 </Button>
               </div>
             </motion.div>
@@ -54,24 +54,24 @@ export function HomeScreen() {
         </AnimatePresence>
 
         <Tabs defaultValue="all">
-          <div className="flex items-center gap-1.5 mb-2">
-            <TabsList className="flex-1 h-8 bg-gray-50 rounded-lg p-0.5">
-              <TabsTrigger value="all" className="flex-1 text-[8px] font-bold h-full">All</TabsTrigger>
-              <TabsTrigger value="images" className="flex-1 text-[8px] font-bold h-full">Photos</TabsTrigger>
-              <TabsTrigger value="videos" className="flex-1 text-[8px] font-bold h-full">Videos</TabsTrigger>
+          <div className="flex items-center gap-1 mb-1.5">
+            <TabsList className="flex-1 h-7 bg-gray-50 rounded-lg p-0.5">
+              <TabsTrigger value="all" className="flex-1 text-[7px] font-black h-full uppercase">All</TabsTrigger>
+              <TabsTrigger value="images" className="flex-1 text-[7px] font-black h-full uppercase">Photos</TabsTrigger>
+              <TabsTrigger value="videos" className="flex-1 text-[7px] font-black h-full uppercase">Videos</TabsTrigger>
             </TabsList>
             <Button 
               size="icon" 
               variant="ghost" 
               onClick={() => setSelectionMode(!selectionMode)} 
-              className={cn("h-8 w-8 rounded-lg", selectionMode ? "text-primary bg-primary/10" : "bg-gray-50")}
+              className={cn("h-7 w-7 rounded-lg", selectionMode ? "text-primary bg-primary/10" : "bg-gray-50")}
             >
-              <ListChecks className="w-3 h-3" />
+              <ListChecks className="w-2.5 h-2.5" />
             </Button>
           </div>
           
-          <TabsContent value="all" className="outline-none">
-            <div className="columns-2 gap-2 space-y-2">
+          <TabsContent value="all" className="outline-none mt-0">
+            <div className="columns-2 gap-1.5 space-y-1.5">
               {activeMedia.map((item, index) => (
                 <React.Fragment key={item.id}>
                   <StatusCard 
@@ -86,8 +86,8 @@ export function HomeScreen() {
               ))}
             </div>
           </TabsContent>
-          <TabsContent value="images" className="outline-none">
-            <div className="columns-2 gap-2 space-y-2">
+          <TabsContent value="images" className="outline-none mt-0">
+            <div className="columns-2 gap-1.5 space-y-1.5">
               {activeMedia.filter(m => m.type === 'image').map((item) => (
                 <StatusCard 
                   key={item.id}
@@ -100,8 +100,8 @@ export function HomeScreen() {
               ))}
             </div>
           </TabsContent>
-          <TabsContent value="videos" className="outline-none">
-            <div className="columns-2 gap-2 space-y-2">
+          <TabsContent value="videos" className="outline-none mt-0">
+            <div className="columns-2 gap-1.5 space-y-1.5">
               {activeMedia.filter(m => m.type === 'video').map((item) => (
                 <StatusCard 
                   key={item.id}
