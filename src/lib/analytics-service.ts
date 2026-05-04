@@ -1,4 +1,3 @@
-
 "use client"
 
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
@@ -7,7 +6,7 @@ import { ENV, logger } from '@/config/env';
 
 /**
  * Centralized Analytics Manager for Status Server.
- * Handles Ads, IAP, Reviews, and User Behavior.
+ * handles comprehensive event logging for monetization and performance.
  */
 class AnalyticsService {
   private static instance: AnalyticsService;
@@ -22,9 +21,6 @@ class AnalyticsService {
     return AnalyticsService.instance;
   }
 
-  /**
-   * Log a generic event with offline safety.
-   */
   public async logEvent(name: string, params: any = {}) {
     if (!this.isNative || !ENV.enableAnalytics) {
       logger.log(`[Analytics Simulation]: ${name}`, params);
@@ -34,26 +30,22 @@ class AnalyticsService {
     try {
       await FirebaseAnalytics.logEvent({ name, params });
     } catch (e) {
-      logger.error(`Analytics failure for event ${name}:`, e);
+      logger.error(`Analytics failure: ${name}`, e);
     }
   }
 
-  // --- AD ANALYTICS ---
-
+  // AD METRICS
   public logAdImpression(adInfo: any) {
     this.logEvent('ad_impression', {
       ad_platform: 'applovin_max',
       ad_unit_id: adInfo.adUnitId,
       ad_format: adInfo.adFormat,
       network_name: adInfo.networkName,
-      revenue: adInfo.revenue,
+      revenue: adInfo.revenue || 0,
       currency: 'USD',
-      placement: adInfo.placement || 'default',
-      country: adInfo.countryCode || 'unknown',
-      precision: adInfo.precision || 'estimated'
+      placement: adInfo.placement || 'default'
     });
     
-    // Track paid revenue separately for better dashboard filtering
     if (adInfo.revenue > 0) {
       this.logEvent('ad_revenue_paid', {
         value: adInfo.revenue,
@@ -72,30 +64,17 @@ class AnalyticsService {
     this.logEvent(eventName, { ad_format: type, error_message: error });
   }
 
-  // --- IAP ANALYTICS ---
-
+  // IAP METRICS
   public logPurchaseFlow(step: 'started' | 'success' | 'failed' | 'restored', product: any, error?: string) {
-    const name = `purchase_${step}`;
-    this.logEvent(name, {
+    this.logEvent(`purchase_${step}`, {
       product_id: product?.id || 'unknown',
       price: product?.price || 0,
-      currency: product?.currency || 'USD',
       error_message: error,
       store: 'google_play'
     });
   }
 
-  // --- REVIEW & FEEDBACK ---
-
-  public logReviewAction(step: 'prompt_shown' | 'completed' | 'failed', rating: number = 0) {
-    this.logEvent(`review_${step}`, {
-      star_rating: rating,
-      app_version: ENV.version
-    });
-  }
-
-  // --- USER BEHAVIOR ---
-
+  // USER ENGAGEMENT
   public logScreenView(screenName: string) {
     if (this.isNative) {
       FirebaseAnalytics.setScreenName({ screenName }).catch(() => {});
@@ -103,12 +82,8 @@ class AnalyticsService {
     this.logEvent('screen_view', { screen_name: screenName });
   }
 
-  public logOnboardingComplete() {
-    this.logEvent('onboarding_completed');
-  }
-
   public logUserAction(action: string, category: string) {
-    this.logEvent('button_click', { action, category });
+    this.logEvent('user_interaction', { action, category });
   }
 }
 

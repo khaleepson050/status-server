@@ -3,26 +3,26 @@
 -keep  class **.R$* {
     <fields>;
 }
--keep public class * extends com.getcapacitor.BridgeActivity
 -keep public class * extends com.getcapacitor.Plugin
 
-# AppLovin MAX ProGuard Rules
+# AppLovin MAX
 -keep class com.applovin.** { *; }
 -keep class com.google.android.gms.ads.** { *; }
+
+# Firebase
+-keep class com.google.firebase.** { *; }
+-keep class com.google.android.gms.measurement.** { *; }
+
+# Google Play Billing / Fovea Purchase
+-keep class com.android.billingclient.** { *; }
+-keep class cc.fovea.** { *; }
+
+# RevenueCat
+-keep class com.revenuecat.** { *; }
+
+# General optimizations
 -dontwarn com.applovin.**
 -dontwarn com.google.android.gms.ads.**
-
-# Firebase Analytics ProGuard Rules
--keep class com.google.firebase.** { *; }
--dontwarn com.google.firebase.**
-
-# Cordova Purchase Plugin Rules
--keep class cc.fovea.** { *; }
--keep class com.android.billingclient.** { *; }
--dontwarn cc.fovea.**
-
-# General Android Shrinkage Rules
--keepattributes Signature, InnerClasses, AnnotationDefault, EnclosingMethod
--keep class * extends java.lang.annotation.Annotation { *; }
--dontnote com.google.vending.billing.IInAppBillingService
--dontnote com.android.vending.billing.IInAppBillingService
+-dontwarn com.android.billingclient.**
+-dontwarn okhttp3.**
+-dontwarn retrofit2.**

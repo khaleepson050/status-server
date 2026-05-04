@@ -8,13 +8,13 @@
 	"plugins": {
 		"SplashScreen": {
 			"launchShowDuration": 0,
-			"backgroundColor": "#ffffff",
+			"backgroundColor": "#212329",
 			"showSpinner": false,
 			"androidScaleType": "CENTER_CROP"
 		},
 		"LocalNotifications": {
 			"smallIcon": "ic_stat_icon_config_sample",
-			"iconColor": "#00CC52",
+			"iconColor": "#66B3FF",
 			"sound": "beep.wav"
 		}
 	}

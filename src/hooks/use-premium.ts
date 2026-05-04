@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { StorageService } from '@/lib/storage-service';
 import { Capacitor } from '@capacitor/core';
-import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { PurchaseService } from '@/lib/purchase-service';
 import { analytics } from '@/lib/analytics-service';
 
@@ -11,6 +10,7 @@ export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
   const [rewardedExpiry, setRewardedExpiry] = useState<number | null>(null);
   const [adWatchCount, setAdWatchCount] = useState<Record<string, number>>({ '7h': 0, '24h': 0 });
+  const [isEntitlementLoaded, setIsEntitlementLoaded] = useState(false);
 
   const setPremiumActive = useCallback(async (productId: string) => {
     setIsPremium(true);
@@ -28,10 +28,11 @@ export function usePremium() {
       if (savedExpiry) setRewardedExpiry(savedExpiry);
       if (savedCounts) setAdWatchCount(savedCounts);
 
-      // Verify entitlement on launch
+      // Verify entitlement on native launch
       if (Capacitor.isNativePlatform()) {
-        PurchaseService.init(setPremiumActive);
+        await PurchaseService.init(setPremiumActive);
       }
+      setIsEntitlementLoaded(true);
     };
     
     loadState();
@@ -114,6 +115,7 @@ export function usePremium() {
     adWatchCount, 
     isAdsRemoved, 
     getRemainingRewardedTime,
-    rewardedExpiry
+    rewardedExpiry,
+    isEntitlementLoaded
   };
 }

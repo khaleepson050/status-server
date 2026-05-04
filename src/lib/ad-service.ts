@@ -15,10 +15,10 @@ declare global {
 class AdService {
   private static instance: AdService;
   private isInitialized: boolean = false;
-  private lastActionTime: number = 0;
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
   private isAdShowing: boolean = false;
+  private appOpenLoadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 
   private constructor() {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
@@ -41,7 +41,7 @@ class AdService {
     try {
       window.AppLovinMAX.initialize(AD_CONFIG.SDK_KEY, (configuration: any) => {
         this.isInitialized = true;
-        logger.info('Ad Engine: SDK Initialized and Ready.');
+        logger.info('Ad Engine: SDK Initialized (MAX)');
         this.setupAdListeners();
         this.preloadAds();
       });
@@ -53,6 +53,7 @@ class AdService {
   private setupAdListeners() {
     if (!window.AppLovinMAX) return;
 
+    // Interstitial Listeners
     window.addEventListener('OnInterstitialLoadedEvent', () => {
       analytics.logAdLoadStatus('interstitial', 'success');
     });
@@ -70,6 +71,7 @@ class AdService {
       this.preloadAds();
     });
 
+    // Rewarded Listeners
     window.addEventListener('OnRewardedAdLoadedEvent', () => {
       analytics.logAdLoadStatus('rewarded', 'success');
     });
@@ -81,14 +83,22 @@ class AdService {
       this.preloadAds();
     });
 
+    // App Open Ad Listeners
     window.addEventListener('OnAppOpenAdDisplayedEvent', (ad: any) => {
       this.isAdShowing = true;
       this.lastAppOpenTime = Date.now();
+      this.appOpenLoadState = 'idle';
       analytics.logAdImpression({ ...ad, adFormat: 'app_open' });
     });
     window.addEventListener('OnAppOpenAdHiddenEvent', () => {
       this.isAdShowing = false;
       this.preloadAds();
+    });
+    window.addEventListener('OnAppOpenAdLoadedEvent', () => {
+      this.appOpenLoadState = 'ready';
+    });
+    window.addEventListener('OnAppOpenAdLoadFailedEvent', () => {
+      this.appOpenLoadState = 'failed';
     });
   }
 
@@ -103,10 +113,11 @@ class AdService {
     
     window.AppLovinMAX.loadInterstitial(AD_CONFIG.UNIT_IDS.INTERSTITIAL);
     window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
-  }
-
-  public recordAction() {
-    this.lastActionTime = Date.now();
+    // Note: App Open usually preloads automatically if configured, but we can force it
+    if (window.AppLovinMAX.loadAppOpenAd) {
+      window.AppLovinMAX.loadAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN);
+      this.appOpenLoadState = 'loading';
+    }
   }
 
   public async triggerInterstitial(force: boolean = false): Promise<boolean> {
@@ -144,14 +155,20 @@ class AdService {
     if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
 
     return new Promise((resolve) => {
-      window.AppLovinMAX.isInterstitialReady(AD_CONFIG.UNIT_IDS.APP_OPEN, (ready: boolean) => {
-        if (ready) {
-          window.AppLovinMAX.showInterstitial(AD_CONFIG.UNIT_IDS.APP_OPEN);
-          resolve(true);
-        } else {
-          resolve(false);
-        }
-      });
+      // Use MAX App Open implementation if available
+      if (window.AppLovinMAX.showAppOpenAd) {
+        window.AppLovinMAX.isAppOpenAdReady(AD_CONFIG.UNIT_IDS.APP_OPEN, (ready: boolean) => {
+          if (ready) {
+            window.AppLovinMAX.showAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN);
+            resolve(true);
+          } else {
+            resolve(false);
+          }
+        });
+      } else {
+        // Fallback or skip if not supported
+        resolve(false);
+      }
     });
   }
 
@@ -168,6 +185,10 @@ class AdService {
         }
       });
     });
+  }
+
+  public getAppOpenState() {
+    return this.appOpenLoadState;
   }
 
   private async isAdsRemoved(): Promise<boolean> {
