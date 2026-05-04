@@ -1,22 +1,22 @@
-import type { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/core';
 
 const config: CapacitorConfig = {
   appId: 'com.qhaleelahmad.statusserver',
   appName: 'Status Server',
-  webDir: 'out', // Wannan ya dace da foldar da Next.js zai samar
+  webDir: 'out',
   server: {
     androidScheme: 'https'
   },
   plugins: {
     SplashScreen: {
       launchShowDuration: 0,
-      backgroundColor: "#ffffff",
+      backgroundColor: "#212329",
       showSpinner: false,
       androidScaleType: "CENTER_CROP"
     },
     LocalNotifications: {
       smallIcon: "ic_stat_icon_config_sample",
-      iconColor: "#00CC52",
+      iconColor: "#66B3FF",
       sound: "beep.wav"
     }
   }

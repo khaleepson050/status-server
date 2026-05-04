@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 
 /**
- * Environment Configuration Engine
+ * Global Environment Configuration
  * Manages Debug vs Release behavior for high-fidelity production.
  */
 export const IS_PRODUCTION = process.env.NODE_ENV === 'production';
@@ -21,18 +21,18 @@ export const ENV = {
   mandatoryUpdates: IS_PRODUCTION,
   
   // Build Metadata
-  version: '2.5.0-beta',
+  version: '2.5.0-release',
   appId: 'com.qhaleelahmad.statusserver'
 };
 
 export const logger = {
   log: (...args: any[]) => {
-    if (ENV.debugLogging) console.log('[DEBUG LOG]:', ...args);
+    if (ENV.debugLogging) console.log('[DEBUG]:', ...args);
   },
   error: (...args: any[]) => {
-    if (ENV.debugLogging) console.error('[DEBUG ERROR]:', ...args);
+    if (ENV.debugLogging) console.error('[ERROR]:', ...args);
   },
   info: (...args: any[]) => {
-    if (ENV.debugLogging) console.info('[DEBUG INFO]:', ...args);
+    if (ENV.debugLogging) console.info('[INFO]:', ...args);
   }
 };

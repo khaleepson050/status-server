@@ -13,9 +13,10 @@ declare global {
 
 class AdService {
   private static instance: AdService;
+  private isInitialized: boolean = false;
+  private lastActionTime: number = Date.now();
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
-  private isInitialized: boolean = false;
   private retryCounts: Record<string, number> = {};
 
   private constructor() {
@@ -37,75 +38,91 @@ class AdService {
     try {
       window.AppLovinMAX.initialize(AD_CONFIG.SDK_KEY, (configuration: any) => {
         this.isInitialized = true;
-        logger.info('AppLovin MAX SDK Initialized', configuration);
+        logger.info('Ad Engine: SDK Initialized', configuration);
+        
+        if (ENV.useTestAds) {
+          window.AppLovinMAX.setVerboseLogging(true);
+        }
+        
         this.preloadAds();
       });
     } catch (e) {
-      logger.error('Failed to initialize AppLovin MAX', e);
+      logger.error('Ad Engine: Init failed', e);
     }
   }
 
   private preloadAds() {
+    if (!this.isInitialized) return;
     this.loadInterstitial();
     this.loadRewarded();
+    this.loadAppOpen();
   }
 
   public loadInterstitial() {
-    if (!this.isInitialized) return;
     window.AppLovinMAX.loadInterstitial(AD_CONFIG.UNIT_IDS.INTERSTITIAL);
   }
 
   public loadRewarded() {
-    if (!this.isInitialized) return;
     window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
   }
 
-  public async showInterstitial(): Promise<boolean> {
-    const isPremium = await this.isAdFree();
-    if (isPremium || !this.isInitialized) return false;
+  public loadAppOpen() {
+    window.AppLovinMAX.loadAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN);
+  }
+
+  public async isAdFree(): Promise<boolean> {
+    const premium = await StorageService.get('premium_status_v3');
+    const expiry = await StorageService.get('ad_bypass_expiry_v3');
+    return premium === true || (expiry && expiry > Date.now());
+  }
+
+  public recordAction() {
+    this.lastActionTime = Date.now();
+  }
+
+  public async canShowAppOpen(): Promise<boolean> {
+    const isFree = await this.isAdFree();
+    if (isFree) return false;
+    
+    const now = Date.now();
+    if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
+    return true;
+  }
+
+  public async triggerIdleInterstitial(): Promise<boolean> {
+    const isFree = await this.isAdFree();
+    if (isFree) return false;
+
+    const idleTime = Date.now() - this.lastActionTime;
+    const cooldownTime = Date.now() - this.lastInterstitialTime;
+
+    // Trigger if user has been idle for 5 minutes and cooldown passed
+    if (idleTime > 300000 && cooldownTime > AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN) {
+      return this.shouldShowInterstitial();
+    }
+    return false;
+  }
+
+  public async shouldShowInterstitial(): Promise<boolean> {
+    const isFree = await this.isAdFree();
+    if (isFree) return false;
 
     const now = Date.now();
     if (now - this.lastInterstitialTime < AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN) return false;
 
-    return new Promise((resolve) => {
-      window.AppLovinMAX.isInterstitialReady(AD_CONFIG.UNIT_IDS.INTERSTITIAL, (ready: boolean) => {
-        if (ready) {
-          window.AppLovinMAX.showInterstitial(AD_CONFIG.UNIT_IDS.INTERSTITIAL);
-          this.lastInterstitialTime = Date.now();
-          resolve(true);
-        } else {
-          this.loadInterstitial();
-          resolve(false);
-        }
-      });
-    });
+    return true;
   }
 
-  public async showRewarded(onReward: () => void): Promise<boolean> {
-    if (!this.isInitialized) return false;
-
+  public async loadRewardedAd(): Promise<boolean> {
     return new Promise((resolve) => {
       window.AppLovinMAX.isRewardedAdReady(AD_CONFIG.UNIT_IDS.REWARDED, (ready: boolean) => {
-        if (ready) {
-          // Set listener for reward
-          window.addEventListener('OnRewardedAdReceivedRewardEvent', () => {
-             onReward();
-          }, { once: true });
-
-          window.AppLovinMAX.showRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
-          resolve(true);
-        } else {
+        if (ready) resolve(true);
+        else {
           this.loadRewarded();
           resolve(false);
         }
       });
     });
-  }
-
-  private async isAdFree(): Promise<boolean> {
-    const premium = await StorageService.get('premium_status_v3');
-    const expiry = await StorageService.get('ad_bypass_expiry_v3');
-    return premium === true || (expiry && expiry > Date.now());
   }
 }
 
