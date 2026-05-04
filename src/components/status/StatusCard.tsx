@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -56,14 +57,14 @@ export function StatusCard({
     }
   };
 
-  const logDownload = async (type: string) => {
+  const logStatusSaved = async (method: string) => {
     if (Capacitor.isNativePlatform()) {
       await FirebaseAnalytics.logEvent({
-        name: 'status_downloaded',
+        name: 'status_saved',
         params: {
           status_id: id,
           media_type: isVideo ? 'video' : 'image',
-          source: type
+          method: method
         }
       });
     }
@@ -78,7 +79,7 @@ export function StatusCard({
       adService.recordAction();
     }
     await saveMedia({ id, imageUrl, imageHint, description: "Saved status" });
-    logDownload('button_click');
+    logStatusSaved('button_click');
   };
 
   const handleQuickSave = async (e: React.MouseEvent) => {
@@ -90,13 +91,19 @@ export function StatusCard({
       adService.recordAction();
     }
     await saveMedia({ id, imageUrl, imageHint, description: "Quick saved status" });
-    logDownload('quick_save');
+    logStatusSaved('quick_save');
   };
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
     adService.recordAction(); 
     await deleteMedia(id);
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'status_deleted',
+        params: { status_id: id }
+      });
+    }
   };
 
   const handleShare = async (e: React.MouseEvent) => {
@@ -109,6 +116,12 @@ export function StatusCard({
         url: imageUrl,
         dialogTitle: 'Share with friends',
       });
+      if (Capacitor.isNativePlatform()) {
+        await FirebaseAnalytics.logEvent({
+          name: 'media_shared',
+          params: { type: isVideo ? 'video' : 'image', origin: 'card' }
+        });
+      }
     } catch (e) {
       toast({ title: "Share Error", description: "Sharing protocol failed." });
     }
@@ -124,6 +137,12 @@ export function StatusCard({
         url: imageUrl,
         dialogTitle: 'Repost Status',
       });
+      if (Capacitor.isNativePlatform()) {
+        await FirebaseAnalytics.logEvent({
+          name: 'media_reposted',
+          params: { type: isVideo ? 'video' : 'image' }
+        });
+      }
       toast({ title: "Repost", description: "Opening repost protocol..." });
     } catch (e) {
       toast({ title: "Repost Error", description: "Could not initiate repost." });

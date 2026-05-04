@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -21,7 +22,7 @@ import { NativeMarket } from '@capacitor-community/native-market';
 /**
  * Global listener for app lifecycle events:
  * 1. Checks for app updates on launch.
- * 2. Logs device info and user returns to Firebase Analytics.
+ * 2. Logs device info and DAU metrics to Firebase Analytics.
  */
 export function AppLifecycleListener() {
   const [updateInfo, setUpdateInfo] = useState<{ available: boolean, version?: string } | null>(null);
@@ -31,24 +32,35 @@ export function AppLifecycleListener() {
       if (!Capacitor.isNativePlatform()) return;
 
       try {
-        // 1. Log Device Info to Firebase Analytics
+        // 1. Log Device & DAU info
         const deviceInfo = await Device.getInfo();
+        
+        // Track App Launch (DAU)
         await FirebaseAnalytics.logEvent({
-          name: 'device_initialization',
+          name: 'app_launch',
           params: {
             platform: deviceInfo.platform,
             os_version: deviceInfo.osVersion,
             model: deviceInfo.model,
-            manufacturer: deviceInfo.manufacturer
+            is_tablet: deviceInfo.isTablet ? 'yes' : 'no'
           }
         });
 
-        // 2. Track App Resumes (User Returns)
+        // Set User Properties for Retention Tracking
+        await FirebaseAnalytics.setUserProperty({
+          name: 'app_version',
+          value: '2.5.0-beta'
+        });
+
+        // 2. Track App Resumes (Returning Users)
         App.addListener('appStateChange', async ({ isActive }) => {
           if (isActive) {
             await FirebaseAnalytics.logEvent({
               name: 'user_return',
-              params: { timestamp: Date.now() }
+              params: { 
+                timestamp: Date.now(),
+                session_id: `session_${Math.floor(Date.now() / 1000)}`
+              }
             });
           }
         });
@@ -80,6 +92,11 @@ export function AppLifecycleListener() {
       if (Capacitor.isNativePlatform()) {
         await NativeMarket.openStoreListing({
           appId: 'com.statussrv.app' 
+        });
+        
+        await FirebaseAnalytics.logEvent({
+          name: 'update_button_clicked',
+          params: { target_version: updateInfo?.version }
         });
       }
     } catch (e) {

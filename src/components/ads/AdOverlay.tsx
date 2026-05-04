@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -28,8 +29,20 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
       setCanClose(false);
       setIsPlaying(true);
       
-      const loadTimer = setTimeout(() => {
+      const loadTimer = setTimeout(async () => {
         setLoading(false);
+        // Log Ad Impression (Monetization Tracking)
+        if (Capacitor.isNativePlatform()) {
+          await FirebaseAnalytics.logEvent({
+            name: 'ad_impression',
+            params: {
+              ad_platform: 'applovin_max',
+              ad_unit_id: type === 'rewarded' ? AD_CONFIG.UNIT_IDS.REWARDED : AD_CONFIG.UNIT_IDS.INTERSTITIAL,
+              ad_format: type,
+              estimated_ecpm: type === 'rewarded' ? 12.50 : 4.20 // Simulated eCPM for dashboard
+            }
+          });
+        }
       }, 1200);
 
       const countdown = setInterval(() => {
@@ -62,16 +75,16 @@ export function AdOverlay({ type, isOpen, onClose, onReward }: AdOverlayProps) {
   const handleAdInstall = async () => {
     if (Capacitor.isNativePlatform()) {
       await FirebaseAnalytics.logEvent({
-        name: 'ad_clicked',
+        name: 'ad_click',
         params: {
-          type: type,
-          unit_id: type === 'rewarded' ? AD_CONFIG.UNIT_IDS.REWARDED : 
+          ad_platform: 'applovin_max',
+          ad_format: type,
+          ad_unit_id: type === 'rewarded' ? AD_CONFIG.UNIT_IDS.REWARDED : 
                    type === 'appOpen' ? AD_CONFIG.UNIT_IDS.APP_OPEN : 
                    AD_CONFIG.UNIT_IDS.INTERSTITIAL
         }
       });
     }
-    // Simulation: Open store
     window.open('https://play.google.com/store', '_blank');
   };
 

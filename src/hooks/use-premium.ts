@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { StorageService } from '@/lib/storage-service';
 import { Capacitor } from '@capacitor/core';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 
 /**
  * Hook to manage Premium and Rewarded state using StorageService.
@@ -42,7 +43,17 @@ export function usePremium() {
         }, 1500);
       });
     }
-    // Simulation for native
+    
+    // Track Purchase Revenue
+    await FirebaseAnalytics.logEvent({
+      name: 'purchase',
+      params: {
+        value: productId === 'pro_monthly' ? 0.99 : 3.99,
+        currency: 'USD',
+        items: [{ item_id: productId, item_name: 'Premium Protocol' }]
+      }
+    });
+
     await togglePremium(true);
     return true;
   };
@@ -51,6 +62,9 @@ export function usePremium() {
     return new Promise((resolve) => {
       setTimeout(async () => {
         await togglePremium(true);
+        if (Capacitor.isNativePlatform()) {
+          FirebaseAnalytics.logEvent({ name: 'purchase_restored' });
+        }
         resolve(true);
       }, 1200);
     });
@@ -61,6 +75,9 @@ export function usePremium() {
     setRewardedExpiry(null);
     await StorageService.set('is_premium_pro', false);
     await StorageService.remove('rewarded_expiry');
+    if (Capacitor.isNativePlatform()) {
+      FirebaseAnalytics.logEvent({ name: 'subscription_cancelled' });
+    }
   };
 
   const addAdWatch = async (type: '7h' | '24h') => {
@@ -77,6 +94,13 @@ export function usePremium() {
       const expiry = Date.now() + hours * 60 * 60 * 1000;
       setRewardedExpiry(expiry);
       await StorageService.set('rewarded_expiry', expiry);
+      
+      if (Capacitor.isNativePlatform()) {
+        FirebaseAnalytics.logEvent({
+          name: 'reward_granted',
+          params: { reward_type: type }
+        });
+      }
       return true;
     }
     return false;

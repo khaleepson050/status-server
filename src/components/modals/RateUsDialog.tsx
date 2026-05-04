@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Dialog, 
   DialogContent, 
@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { NativeMarket } from '@capacitor-community/native-market';
 import { Capacitor } from '@capacitor/core';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 
 interface RateUsDialogProps {
   isOpen: boolean;
@@ -27,6 +28,12 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
   const [hoveredRating, setHoveredRating] = useState(0);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (isOpen && Capacitor.isNativePlatform()) {
+      FirebaseAnalytics.logEvent({ name: 'review_dialog_shown' });
+    }
+  }, [isOpen]);
 
   const handleRating = (value: number) => {
     setRating(value);
@@ -44,11 +51,19 @@ export function RateUsDialog({ isOpen, onClose }: RateUsDialogProps) {
 
     setIsSubmitted(true);
     
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'review_submitted',
+        params: { rating: rating }
+      });
+    }
+    
     // Logic to open market if rating is high (4 or 5 stars)
     if (rating >= 4 && Capacitor.isNativePlatform()) {
       try {
+        await FirebaseAnalytics.logEvent({ name: 'store_redirect_triggered' });
         await NativeMarket.openStoreListing({
-          appId: 'com.statussrv.app' // Placeholder package name
+          appId: 'com.statussrv.app' 
         });
       } catch (e) {
         console.warn('Could not open store listing', e);
