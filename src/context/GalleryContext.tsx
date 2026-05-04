@@ -8,6 +8,7 @@ import { ImagePlaceholder } from '@/lib/placeholder-images';
 import { Capacitor } from '@capacitor/core';
 import { StorageService } from '@/lib/storage-service';
 import { WhatsAppService } from '@/lib/whatsapp-service';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
@@ -28,7 +29,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const loadSaved = async () => {
-      const saved = await StorageService.get('status_saver_gallery');
+      const saved = await StorageService.get('status_saver_gallery_v2');
       if (saved) {
         setSavedMedia(saved);
       }
@@ -39,11 +40,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     const setupNativeServices = async () => {
       if (Capacitor.isNativePlatform()) {
         try {
-          // Request permissions
           await LocalNotifications.requestPermissions();
           await Filesystem.requestPermissions();
 
-          // Schedule daily reminder if not already set
           const scheduled = await LocalNotifications.getPending();
           const hasDailyReminder = scheduled.notifications.some(n => n.id === 101);
 
@@ -51,11 +50,10 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
             await LocalNotifications.schedule({
               notifications: [
                 {
-                  title: "Duba sabbin Statuses",
-                  body: "Akwai sabbin statuses da abokanka suka dora. Shigo ka ajiye su kafin su bace!",
+                  title: "New Statuses Detected",
+                  body: "Your friends have posted new updates. Archive them before they vanish!",
                   id: 101,
                   schedule: { on: { hour: 10, minute: 0 }, repeats: true, allowWhileIdle: true },
-                  sound: 'beep.wav',
                 }
               ]
             });
@@ -70,7 +68,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    StorageService.set('status_saver_gallery', savedMedia);
+    StorageService.set('status_saver_gallery_v2', savedMedia);
   }, [savedMedia]);
 
   const scanForNewStatuses = useCallback(async () => {
@@ -78,60 +76,76 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       const newItems = await WhatsAppService.scanStatuses();
       if (newItems.length > 0) {
         toast({
-          title: "An ga sabbin statuses",
-          description: `An gano guda ${newItems.length} da za a iya ajiye su.`,
+          title: "New Statuses Detected",
+          description: `${newItems.length} new items found for archival.`,
         });
         
-        await WhatsAppService.markAsSeen(newItems.map(i => i.id));
-
         if (Capacitor.isNativePlatform()) {
+          await FirebaseAnalytics.logEvent({
+            name: 'statuses_detected',
+            params: { count: newItems.length }
+          });
+
           await LocalNotifications.schedule({
             notifications: [
               {
-                title: "New statuses detected",
-                body: `An gano statuses guda ${newItems.length} da kake bukatar gani.`,
+                title: "Neural Scan Complete",
+                body: `${newItems.length} new statuses are ready to be preserved.`,
                 id: Math.floor(Math.random() * 1000),
-                schedule: { at: new Date(Date.now() + 1000) }
+                schedule: { at: new Date(Date.now() + 500) }
               }
             ]
           });
         }
-      } else if (Capacitor.isNativePlatform()) {
+      } else {
         toast({
-          title: "System check",
-          description: "Duk komai yana nan yadda ya kamata.",
+          title: "System Optimized",
+          description: "All status protocols are up to date.",
         });
       }
     } catch (e) {
-      console.error('Scan failed', e);
+      console.error('Scan protocol error', e);
     }
   }, [toast]);
 
   const saveMedia = useCallback(async (item: ImagePlaceholder) => {
     try {
-      if (Capacitor.isNativePlatform()) {
-        await WhatsAppService.savePermanently(item.id, item.imageUrl);
+      const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
+      
+      if (success) {
+        setSavedMedia(prev => {
+          if (prev.find(m => m.id === item.id)) return prev;
+          return [item, ...prev];
+        });
+        
+        if (Capacitor.isNativePlatform()) {
+          await FirebaseAnalytics.logEvent({
+            name: 'status_saved',
+            params: { id: item.id, type: item.imageUrl.includes('video') ? 'video' : 'image' }
+          });
+        }
+
+        toast({
+          title: "Archive Successful",
+          description: "Media has been indexed in your neural vault.",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Archive Failed",
+          description: "Could not establish a permanent link to the media.",
+        });
       }
-      
-      setSavedMedia(prev => {
-        if (prev.find(m => m.id === item.id)) return prev;
-        return [item, ...prev];
-      });
-      
-      toast({
-        title: "An ajiye a gallery",
-        description: "Yanzu zaka iya ganin wannan hoton koda babu internet.",
-      });
     } catch (e) {
-      console.error('Save failed', e);
+      console.error('Save operation failed', e);
     }
   }, [toast]);
 
   const saveMultipleMedia = useCallback(async (items: ImagePlaceholder[]) => {
-    if (Capacitor.isNativePlatform()) {
-      for (const item of items) {
-        await WhatsAppService.savePermanently(item.id, item.imageUrl);
-      }
+    let savedCount = 0;
+    for (const item of items) {
+      const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
+      if (success) savedCount++;
     }
 
     setSavedMedia(prev => {
@@ -139,25 +153,48 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       return [...newItems, ...prev];
     });
     
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'bulk_archive_complete',
+        params: { count: savedCount }
+      });
+    }
+
     toast({
-      title: "An ajiye duka",
-      description: `An ajiye hotuna guda ${items.length} a archive dinka.`,
+      title: "Bulk Archive Complete",
+      description: `${savedCount} protocols have been permanently preserved.`,
     });
   }, [toast]);
 
   const deleteMedia = useCallback(async (id: string) => {
     setSavedMedia(prev => prev.filter(m => m.id !== id));
+    
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'status_deleted',
+        params: { id }
+      });
+    }
+
     toast({
-      title: "An goge",
-      description: "An cire wannan daga ma'ajiyar wayar ka.",
+      title: "Archive Purged",
+      description: "Media has been removed from your local vault.",
     });
   }, [toast]);
 
   const deleteMultipleMedia = useCallback(async (ids: string[]) => {
     setSavedMedia(prev => prev.filter(m => !ids.includes(m.id)));
+    
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'bulk_purge_complete',
+        params: { count: ids.length }
+      });
+    }
+
     toast({
-      title: "Bulk delete",
-      description: `An goge hotuna guda ${ids.length} daga archive.`,
+      title: "Vault Cleanup Complete",
+      description: `${ids.length} entries have been purged.`,
     });
   }, [toast]);
 

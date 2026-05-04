@@ -24,18 +24,32 @@ export function AppLifecycleListener() {
 
     const init = async () => {
       const device = await Device.getInfo();
+      const battery = await Device.getBatteryInfo();
+      
       await FirebaseAnalytics.logEvent({
         name: 'app_launch',
-        params: { platform: device.platform, version: device.osVersion }
+        params: { 
+          platform: device.platform, 
+          version: device.osVersion,
+          model: device.model,
+          battery_level: battery.batteryLevel
+        }
       });
 
       App.addListener('appStateChange', ({ isActive }) => {
-        if (isActive) FirebaseAnalytics.logEvent({ name: 'user_return' });
+        if (isActive) {
+          FirebaseAnalytics.logEvent({ name: 'user_return' });
+          checkForUpdates();
+        }
       });
 
+      checkForUpdates();
+    };
+
+    const checkForUpdates = async () => {
       try {
         const info = await AppUpdate.getAppUpdateInfo();
-        if (info.updateAvailability === 2) {
+        if (info.updateAvailability === 2) { // 2 = UPDATE_AVAILABLE
           setUpdateInfo({ available: true, version: info.availableVersionName });
         }
       } catch (e) {}
@@ -47,6 +61,7 @@ export function AppLifecycleListener() {
 
   const handleUpdate = async () => {
     if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({ name: 'update_flow_initiated' });
       await NativeMarket.openStoreListing({ appId: 'com.statussrv.app' });
     }
     setUpdateInfo(null);
@@ -62,7 +77,7 @@ export function AppLifecycleListener() {
           <div className="space-y-1">
             <DialogTitle className="text-sm font-black tracking-tight">Update Available</DialogTitle>
             <DialogDescription className="text-[9px] text-muted-foreground leading-tight px-4">
-              A new version of Status Server is ready for deployment. Upgrade now for peak performance.
+              A new firmware version (v{updateInfo?.version}) is ready. Upgrade for peak performance.
             </DialogDescription>
           </div>
           <div className="w-full space-y-1.5 pt-2">

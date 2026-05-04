@@ -2,10 +2,12 @@
 
 import { AD_CONFIG } from '@/config/ad-config';
 import { StorageService } from './storage-service';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { Capacitor } from '@capacitor/core';
 
 /**
- * Optimized AdService for AppLovin MAX Simulation.
- * Manages ad states, cooldowns, and rewarded logic with precision.
+ * High-Fidelity AdService for AppLovin MAX Simulation.
+ * Manages ad states, cooldowns, and monetization analytics.
  */
 class AdService {
   private static instance: AdService;
@@ -27,7 +29,8 @@ class AdService {
 
   public async init() {
     if (this.isInitialized) return;
-    this.lastInterstitialTime = Date.now(); // 5-min initial cooldown
+    // Set initial cooldown to prevent immediate ads on cold start
+    this.lastInterstitialTime = Date.now() - (AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN / 2);
     this.isInitialized = true;
   }
 
@@ -88,6 +91,14 @@ class AdService {
 
   public async loadRewardedAd(): Promise<boolean> {
     if (await this.isAdFree()) return false;
+    
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAnalytics.logEvent({
+        name: 'ad_request',
+        params: { ad_type: 'rewarded', provider: 'applovin_max' }
+      });
+    }
+
     // Simulate real SDK loading delay
     return new Promise((resolve) => setTimeout(() => resolve(true), 1200));
   }
