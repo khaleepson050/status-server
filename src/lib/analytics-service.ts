@@ -38,16 +38,11 @@ class AnalyticsService {
     this.logEvent(success ? 'purchase_success' : 'purchase_failed', { product_id: id });
   }
 
-  public logScreen(screenName: string) {
+  public logScreenView(screenName: string) {
     if (Capacitor.isNativePlatform()) {
       FirebaseAnalytics.setScreenName({ screenName }).catch(() => {});
     }
     this.logEvent('screen_view', { screen_name: screenName });
-  }
-
-  // Alias for backward compatibility and missing method fix
-  public logScreenView(screenName: string) {
-    this.logScreen(screenName);
   }
 
   public logUserAction(action: string, value: any) {

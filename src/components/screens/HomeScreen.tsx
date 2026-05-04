@@ -29,6 +29,10 @@ export function HomeScreen() {
     setSelectedIds([]);
   };
 
+  const handleSelectAll = () => {
+    setSelectedIds(activeMedia.map(m => m.id));
+  };
+
   return (
     <PullToRefresh onRefresh={scanForNewStatuses}>
       <div className="px-1.5 pt-0.5 pb-24 bg-white min-h-screen">
@@ -40,13 +44,16 @@ export function HomeScreen() {
               exit={{ height: 0, opacity: 0 }}
               className="flex items-center justify-between mb-1.5 glass-card p-1 border-primary/20 bg-primary/5"
             >
-              <span className="text-[6px] font-black tracking-widest px-2 uppercase">{selectedIds.length} Marked</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[7px] font-black tracking-widest px-2 uppercase">{selectedIds.length} Marked</span>
+                <Button variant="ghost" className="h-5 text-[6px] font-bold p-0 px-2" onClick={handleSelectAll}>All</Button>
+              </div>
               <div className="flex gap-1">
-                <Button size="sm" className="h-5 text-[6px] font-black uppercase px-2" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                  <Download className="w-2 h-2 mr-1" /> Save
+                <Button size="sm" className="h-6 text-[7px] font-black uppercase px-3" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                  <Download className="w-2.5 h-2.5 mr-1" /> Keep
                 </Button>
-                <Button size="icon" variant="ghost" className="h-5 w-5" onClick={() => setSelectionMode(false)}>
-                  <RefreshCcw className="w-2 h-2 rotate-45" />
+                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => setSelectionMode(false)}>
+                  <RefreshCcw className="w-2.5 h-2.5 rotate-45" />
                 </Button>
               </div>
             </motion.div>
@@ -81,7 +88,7 @@ export function HomeScreen() {
                     isSelected={selectedIds.includes(item.id)}
                     onToggleSelect={(id) => setSelectedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id])}
                   />
-                  {!isAdsRemoved() && index > 0 && index % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
+                  {!isAdsRemoved() && index > 0 && (index + 1) % AD_CONFIG.SETTINGS.NATIVE_DENSITY === 0 && <NativeAd />}
                 </React.Fragment>
               ))}
             </div>
