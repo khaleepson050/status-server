@@ -17,10 +17,14 @@ export const AD_CONFIG = {
   },
   
   SETTINGS: {
-    INTERSTITIAL_COOLDOWN: 120000, // 2 minutes
-    APP_OPEN_COOLDOWN: 30000,
+    // 5 minutes cooldown between interstitial ads
+    INTERSTITIAL_COOLDOWN: 5 * 60 * 1000, 
+    // Minimum time between app open ads to avoid spam
+    APP_OPEN_COOLDOWN: 30 * 1000,
     RETRY_DELAY: 5000,
     MAX_RETRIES: 5,
-    ADS_ENABLED: true
+    ADS_ENABLED: true,
+    // Native ad every 8 items
+    NATIVE_DENSITY: 8 
   }
 };

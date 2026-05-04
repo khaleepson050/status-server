@@ -5,6 +5,7 @@ import { StorageService } from '@/lib/storage-service';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { PurchaseService } from '@/lib/purchase-service';
+import { analytics } from '@/lib/analytics-service';
 
 export function usePremium() {
   const [isPremium, setIsPremium] = useState(false);
@@ -14,12 +15,7 @@ export function usePremium() {
   const setPremiumActive = useCallback(async (productId: string) => {
     setIsPremium(true);
     await StorageService.set('premium_status_v3', true);
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'purchase_success',
-        params: { product_id: productId }
-      });
-    }
+    analytics.logPurchaseFlow('success', { id: productId });
   }, []);
 
   useEffect(() => {
@@ -32,7 +28,7 @@ export function usePremium() {
       if (savedExpiry) setRewardedExpiry(savedExpiry);
       if (savedCounts) setAdWatchCount(savedCounts);
 
-      // Initialize real store
+      // Verify entitlement on launch
       if (Capacitor.isNativePlatform()) {
         PurchaseService.init(setPremiumActive);
       }
@@ -42,6 +38,7 @@ export function usePremium() {
   }, [setPremiumActive]);
 
   const purchasePremium = async (productId: string) => {
+    analytics.logPurchaseFlow('started', { id: productId });
     if (Capacitor.isNativePlatform()) {
       PurchaseService.order(productId);
       return true;
@@ -52,6 +49,7 @@ export function usePremium() {
   };
 
   const restorePremium = async () => {
+    analytics.logPurchaseFlow('restored', { id: 'all' });
     if (Capacitor.isNativePlatform()) {
       PurchaseService.restore();
       return true;
@@ -64,6 +62,7 @@ export function usePremium() {
     setRewardedExpiry(null);
     await StorageService.set('premium_status_v3', false);
     await StorageService.remove('ad_bypass_expiry_v3');
+    analytics.logEvent('subscription_cancelled');
   };
 
   const addAdWatch = async (type: '7h' | '24h') => {
@@ -76,12 +75,18 @@ export function usePremium() {
       const expiry = Date.now() + hours * 60 * 60 * 1000;
       setRewardedExpiry(expiry);
       setAdWatchCount(prev => ({ ...prev, [type]: 0 }));
+      
       await StorageService.set('ad_bypass_expiry_v3', expiry);
       await StorageService.set('ad_stream_progress_v3', { ...adWatchCount, [type]: 0 });
+      
+      analytics.logEvent('rewarded_ad_free_activated', { duration: type });
       return true;
     } else {
-      setAdWatchCount(prev => ({ ...prev, [type]: nextCount }));
-      await StorageService.set('ad_stream_progress_v3', { ...adWatchCount, [type]: nextCount });
+      const updatedCounts = { ...adWatchCount, [type]: nextCount };
+      setAdWatchCount(updatedCounts);
+      await StorageService.set('ad_stream_progress_v3', updatedCounts);
+      
+      analytics.logEvent('rewarded_progress', { type, current: nextCount, target: threshold });
       return false;
     }
   };
@@ -97,7 +102,7 @@ export function usePremium() {
     const diff = rewardedExpiry - Date.now();
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    return `${hours}h ${mins}m left`;
+    return `${hours}h ${mins}m ad-free left`;
   }, [rewardedExpiry]);
 
   return { 

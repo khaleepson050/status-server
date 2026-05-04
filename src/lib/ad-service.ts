@@ -1,4 +1,3 @@
-
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
@@ -19,6 +18,7 @@ class AdService {
   private lastActionTime: number = Date.now();
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
+  private isAdShowing: boolean = false;
 
   private constructor() {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
@@ -39,13 +39,13 @@ class AdService {
     try {
       window.AppLovinMAX.initialize(AD_CONFIG.SDK_KEY, (configuration: any) => {
         this.isInitialized = true;
-        logger.info('Ad Engine: SDK Initialized');
+        logger.info('Ad Engine: SDK Initialized and Ready.');
         
         this.setupAdListeners();
         this.preloadAds();
       });
     } catch (e) {
-      logger.error('Ad Engine: Init failed', e);
+      logger.error('Ad Engine: Initialization failed', e);
     }
   }
 
@@ -53,18 +53,21 @@ class AdService {
     if (!window.AppLovinMAX) return;
 
     // Interstitial Listeners
-    window.addEventListener('OnInterstitialLoadedEvent', (ad: any) => {
+    window.addEventListener('OnInterstitialLoadedEvent', () => {
       analytics.logAdLoadStatus('interstitial', 'success');
     });
     window.addEventListener('OnInterstitialLoadFailedEvent', (error: any) => {
       analytics.logAdLoadStatus('interstitial', 'failed', error.message);
-    });
-    window.addEventListener('OnInterstitialClickedEvent', (ad: any) => {
-      analytics.logAdClick('interstitial', ad.adUnitId);
+      this.retryAd('interstitial');
     });
     window.addEventListener('OnInterstitialDisplayedEvent', (ad: any) => {
-      analytics.logAdImpression({ ...ad, adFormat: 'interstitial' });
+      this.isAdShowing = true;
       this.lastInterstitialTime = Date.now();
+      analytics.logAdImpression({ ...ad, adFormat: 'interstitial' });
+    });
+    window.addEventListener('OnInterstitialHiddenEvent', () => {
+      this.isAdShowing = false;
+      this.preloadAds();
     });
 
     // Rewarded Listeners
@@ -74,43 +77,89 @@ class AdService {
     window.addEventListener('OnRewardedAdReceivedRewardEvent', (ad: any) => {
       analytics.logEvent('rewarded_completed', { ad_unit_id: ad.adUnitId });
     });
-    window.addEventListener('OnRewardedAdDisplayedEvent', (ad: any) => {
-      analytics.logAdImpression({ ...ad, adFormat: 'rewarded' });
+    window.addEventListener('OnRewardedAdHiddenEvent', () => {
+      this.isAdShowing = false;
+      this.preloadAds();
     });
 
     // App Open Listeners
     window.addEventListener('OnAppOpenAdDisplayedEvent', (ad: any) => {
-      analytics.logAdImpression({ ...ad, adFormat: 'app_open' });
+      this.isAdShowing = true;
       this.lastAppOpenTime = Date.now();
-      analytics.logEvent('app_open_ad_shown');
+      analytics.logAdImpression({ ...ad, adFormat: 'app_open' });
+    });
+    window.addEventListener('OnAppOpenAdHiddenEvent', () => {
+      this.isAdShowing = false;
+      this.preloadAds();
     });
   }
 
-  private preloadAds() {
-    if (!this.isInitialized) return;
+  private retryAd(type: 'interstitial' | 'rewarded' | 'appOpen') {
+    setTimeout(() => {
+      this.preloadAds();
+    }, AD_CONFIG.SETTINGS.RETRY_DELAY);
+  }
+
+  public preloadAds() {
+    if (!this.isInitialized || !window.AppLovinMAX) return;
+    
     window.AppLovinMAX.loadInterstitial(AD_CONFIG.UNIT_IDS.INTERSTITIAL);
     window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
-    // window.AppLovinMAX.loadAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN); // If supported in your plugin version
   }
 
   public recordAction() {
     this.lastActionTime = Date.now();
   }
 
-  public async canShowAppOpen(): Promise<boolean> {
-    const premium = await StorageService.get('premium_status_v3');
-    if (premium) return false;
-    
+  /**
+   * Policy compliant Interstitial trigger.
+   * Checks for premium status and 5-minute cooldown.
+   * @param force - If true, bypasses the 5-minute cooldown (used for bulk actions).
+   */
+  public async triggerInterstitial(force: boolean = false): Promise<boolean> {
+    const premium = await this.isAdsRemoved();
+    if (premium || this.isAdShowing || !window.AppLovinMAX) return false;
+
     const now = Date.now();
-    return (now - this.lastAppOpenTime > AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN);
+    const isCooldownOver = now - this.lastInterstitialTime > AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
+
+    if (force || isCooldownOver) {
+      return new Promise((resolve) => {
+        window.AppLovinMAX.isInterstitialReady(AD_CONFIG.UNIT_IDS.INTERSTITIAL, (ready: boolean) => {
+          if (ready) {
+            window.AppLovinMAX.showInterstitial(AD_CONFIG.UNIT_IDS.INTERSTITIAL);
+            resolve(true);
+          } else {
+            this.preloadAds();
+            resolve(false);
+          }
+        });
+      });
+    }
+    return false;
   }
 
-  public async shouldShowInterstitial(): Promise<boolean> {
-    const premium = await StorageService.get('premium_status_v3');
-    if (premium) return false;
+  /**
+   * Safe App Open Ad trigger for Splash and App Resume.
+   */
+  public async triggerAppOpen(): Promise<boolean> {
+    const premium = await this.isAdsRemoved();
+    if (premium || this.isAdShowing || !window.AppLovinMAX) return false;
 
     const now = Date.now();
-    return (now - this.lastInterstitialTime > AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN);
+    if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
+
+    return new Promise((resolve) => {
+      // In Capacitor MAX plugin, App Open is often handled via Interstitial ID or specific App Open ID
+      window.AppLovinMAX.isInterstitialReady(AD_CONFIG.UNIT_IDS.APP_OPEN, (ready: boolean) => {
+        if (ready) {
+          window.AppLovinMAX.showInterstitial(AD_CONFIG.UNIT_IDS.APP_OPEN);
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      });
+    });
   }
 
   public async loadRewardedAd(): Promise<boolean> {
@@ -124,6 +173,12 @@ class AdService {
         }
       });
     });
+  }
+
+  private async isAdsRemoved(): Promise<boolean> {
+    const isPremium = await StorageService.get('premium_status_v3');
+    const rewardedExpiry = await StorageService.get('ad_bypass_expiry_v3');
+    return !!isPremium || (!!rewardedExpiry && rewardedExpiry > Date.now());
   }
 }
 

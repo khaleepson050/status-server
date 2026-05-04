@@ -8,11 +8,12 @@ import { Filesystem } from '@capacitor/filesystem';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { useGallery } from '@/context/GalleryContext';
+import { adService } from '@/lib/ad-service';
 
-export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDark?: boolean }) {
+export function SplashScreen({ onFinish }: { onFinish: () => void }) {
   const { scanForNewStatuses, isInitialScanComplete } = useGallery();
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState('Initializing...');
+  const [status, setStatus] = useState('Initializing Matrix...');
 
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
@@ -21,14 +22,26 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
 
     const initSequence = async () => {
       if (Capacitor.isNativePlatform()) {
-        setStatus('Syncing Protocols');
+        setStatus('Syncing Neural Protocols');
         await Filesystem.requestPermissions().catch(() => {});
         await LocalNotifications.requestPermissions().catch(() => {});
-        // Trigger initial scan and wait for it
-        await scanForNewStatuses(true);
+        
+        // Parallel: Scan media and attempt App Open load
+        const scanPromise = scanForNewStatuses(true);
+        const adPromise = adService.triggerAppOpen();
+        
+        // Set a safety timeout for the splash screen (max 6 seconds)
+        const timeout = new Promise(resolve => setTimeout(resolve, 6000));
+        
+        await Promise.race([
+          Promise.all([scanPromise, adPromise]),
+          timeout
+        ]);
+        
+        setProgress(100);
       } else {
         // Fallback for browser
-        setTimeout(() => setProgress(100), 1000);
+        setTimeout(() => setProgress(100), 2000);
       }
     };
 
@@ -36,53 +49,53 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
   }, [scanForNewStatuses]);
 
   useEffect(() => {
-    if (isInitialScanComplete || progress >= 100) {
+    if (progress >= 100) {
       const timer = setTimeout(onFinish, 500);
       return () => clearTimeout(timer);
     }
     
     const interval = setInterval(() => {
       setProgress(prev => {
-        if (prev >= 90) return prev;
-        return prev + 2;
+        if (prev >= 95) return prev;
+        return prev + 1;
       });
-    }, 50);
+    }, 40);
 
     return () => clearInterval(interval);
-  }, [isInitialScanComplete, progress, onFinish]);
+  }, [progress, onFinish]);
 
   return (
     <motion.div 
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.1 }}
-      transition={{ duration: 0.6 }}
+      exit={{ opacity: 0, scale: 1.05 }}
+      transition={{ duration: 0.5 }}
       className="fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-background"
     >
       <div className="relative mb-12">
         <motion.div
-          animate={{ scale: [1, 1.05, 1], opacity: [0.8, 1, 0.8] }}
-          transition={{ duration: 2, repeat: Infinity }}
+          animate={{ scale: [1, 1.05, 1], opacity: [0.9, 1, 0.9] }}
+          transition={{ duration: 3, repeat: Infinity }}
         >
-          <Logo size={90} />
+          <Logo size={80} />
         </motion.div>
-        <div className="absolute -inset-4 border border-primary/20 rounded-full animate-ping opacity-20" />
+        <div className="absolute -inset-6 border border-primary/10 rounded-full animate-pulse" />
       </div>
 
-      <div className="w-48 space-y-3">
+      <div className="w-56 space-y-4">
         <div className="flex justify-between items-end px-1">
-          <span className="text-[7px] font-black tracking-widest text-primary/60 uppercase">{status}</span>
-          <span className="text-[10px] font-mono text-primary">{Math.round(isInitialScanComplete ? 100 : progress)}%</span>
+          <span className="text-[8px] font-black tracking-[0.2em] text-primary/60 uppercase">{status}</span>
+          <span className="text-[10px] font-mono text-primary">{Math.round(progress)}%</span>
         </div>
-        <div className="h-0.5 w-full bg-primary/10 rounded-full overflow-hidden">
+        <div className="h-0.5 w-full bg-primary/5 rounded-full overflow-hidden">
           <motion.div 
-            className="h-full bg-primary shadow-[0_0_8px_rgba(0,204,82,0.5)]"
-            animate={{ width: isInitialScanComplete ? "100%" : `${progress}%` }}
+            className="h-full bg-primary shadow-[0_0_10px_rgba(0,204,82,0.4)]"
+            animate={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      <div className="absolute bottom-12 text-center opacity-30">
-        <p className="text-[6px] font-bold tracking-[0.5em] uppercase">Powered by Status Server Core</p>
+      <div className="absolute bottom-12 text-center opacity-40">
+        <p className="text-[7px] font-bold tracking-[0.6em] uppercase">Status Server Release v2.5</p>
       </div>
     </motion.div>
   );
