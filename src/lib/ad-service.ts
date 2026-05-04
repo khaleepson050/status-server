@@ -3,7 +3,6 @@
 
 import { AD_CONFIG } from '@/config/ad-config';
 import { logger } from '@/config/env';
-import { StorageService } from './storage-service';
 import { analytics } from './analytics-service';
 import { Capacitor } from '@capacitor/core';
 
@@ -19,6 +18,7 @@ class AdService {
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
   private isAdShowing: boolean = false;
+  private actionCount: number = 0;
 
   private constructor() {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
@@ -139,6 +139,13 @@ class AdService {
 
   public showRewardedAd() {
     if (window.AppLovinMAX) window.AppLovinMAX.showRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
+  }
+
+  public recordAction() {
+    this.actionCount++;
+    if (this.actionCount % 5 === 0) {
+      this.triggerInterstitial();
+    }
   }
 
   private canShowAds(): boolean {
