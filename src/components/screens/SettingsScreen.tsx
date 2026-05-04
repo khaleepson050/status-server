@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -172,214 +171,148 @@ export function SettingsScreen({ onGoPremium }: SettingsScreenProps) {
   };
 
   return (
-    <div className="px-6 max-w-4xl mx-auto min-h-screen pt-2">
+    <div className="px-3 max-w-4xl mx-auto min-h-screen pt-1">
       {/* Dynamic Premium Header: CTA vs Active Status */}
       {isAdsRemoved() ? (
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative p-8 mb-8 rounded-[2.5rem] overflow-hidden glass border border-primary/20 bg-primary/5 shadow-[0_0_30px_rgba(0,204,82,0.05)]"
+          className="relative p-4 mb-4 rounded-[1.5rem] overflow-hidden glass border border-primary/20 bg-primary/5"
         >
           <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-primary" />
-                <h2 className="text-2xl font-black tracking-tight text-foreground">Pro active</h2>
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-primary" />
+                <h2 className="text-sm font-black tracking-tight text-foreground">Pro active</h2>
               </div>
-              <p className="text-muted-foreground text-[10px] font-bold tracking-widest uppercase">
-                {isPremium ? "Lifetime subscription active" : getRemainingRewardedTime() || "Premium enabled"}
+              <p className="text-muted-foreground text-[7px] font-bold tracking-widest uppercase">
+                {isPremium ? "Lifetime active" : getRemainingRewardedTime() || "Premium enabled"}
               </p>
             </div>
-            <div className="p-4 bg-primary/10 rounded-2xl border border-primary/20 text-primary">
-              <Crown className="w-10 h-10 fill-current" />
+            <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20 text-primary">
+              <Crown className="w-6 h-6 fill-current" />
             </div>
           </div>
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl rounded-full -mr-10 -mt-10" />
         </motion.div>
       ) : (
         <motion.div 
           whileTap={{ scale: 0.98 }}
           onClick={onGoPremium}
-          className="relative p-6 mb-8 rounded-[2.5rem] overflow-hidden group cursor-pointer"
+          className="relative p-4 mb-4 rounded-[1.5rem] overflow-hidden group cursor-pointer"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-blue-500 animate-gradient-x opacity-90" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-blue-500 opacity-90" />
           <div className="relative z-10 flex items-center justify-between">
-            <div className="space-y-1 text-white">
-              <h2 className="text-2xl font-bold tracking-tight">Go pro</h2>
-              <p className="text-white/70 text-[10px] font-bold tracking-widest uppercase">Unlock premium features</p>
+            <div className="space-y-0.5 text-white">
+              <h2 className="text-sm font-bold tracking-tight">Go pro</h2>
+              <p className="text-white/70 text-[7px] font-bold tracking-widest uppercase">Unlock premium features</p>
             </div>
-            <div className="p-3 bg-white/20 backdrop-blur-md rounded-2xl border border-white/30 text-white">
-              <Crown className="w-8 h-8 fill-current" />
+            <div className="p-2.5 bg-white/20 backdrop-blur-md rounded-xl border border-white/30 text-white">
+              <Crown className="w-6 h-6 fill-current" />
             </div>
           </div>
         </motion.div>
       )}
 
-      <div className="space-y-10">
+      <div className="space-y-4">
         <section>
-          <h3 className="text-[10px] font-bold text-primary tracking-[0.4em] mb-4 ml-2 uppercase">Core behavior</h3>
-          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Bell className="w-6 h-6" />
+          <h3 className="text-[8px] font-bold text-primary tracking-[0.3em] mb-2 ml-2 uppercase">Core behavior</h3>
+          <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            {[
+              { label: 'Status notifications', sub: 'New detection alerts', icon: Bell, checked: notifications, onChange: toggleNotifications },
+              { label: 'Auto-save media', sub: 'Automatic backup', icon: Shield, checked: false, onChange: () => {} },
+              { label: 'Dark mode', sub: 'OLED visual matrix', icon: Moon, checked: isDarkMode, onChange: toggleDarkMode },
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors group">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-primary transition-colors">
+                    <item.icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-bold text-[10px] block leading-none">{item.label}</span>
+                    <span className="text-[7px] text-muted-foreground">{item.sub}</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="font-bold text-sm block">Status notifications</span>
-                  <span className="text-[10px] text-muted-foreground">Notify when new status detected</span>
-                </div>
+                <Switch checked={item.checked} onCheckedChange={item.onChange} className="scale-75 origin-right" />
               </div>
-              <Switch checked={notifications} onCheckedChange={toggleNotifications} />
-            </div>
-
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Shield className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-sm block">Auto-save media</span>
-                  <span className="text-[10px] text-muted-foreground">Automatic backup protocols</span>
-                </div>
-              </div>
-              <Switch defaultChecked={false} />
-            </div>
-
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-accent transition-colors">
-                  <Moon className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-sm block">Dark mode</span>
-                  <span className="text-[10px] text-muted-foreground">OLED optimized visual matrix</span>
-                </div>
-              </div>
-              <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} />
-            </div>
+            ))}
           </div>
         </section>
 
         <section>
-          <h3 className="text-[10px] font-bold text-accent tracking-[0.4em] mb-4 ml-2 uppercase">Neural intelligence</h3>
-          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-accent transition-colors">
-                  <Trash2 className="w-6 h-6" />
+          <h3 className="text-[8px] font-bold text-accent tracking-[0.3em] mb-2 ml-2 uppercase">Neural intelligence</h3>
+          <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            {[
+              { label: 'Smart cleaning', sub: 'Auto-purge older than 24h', icon: Trash2, checked: smartCleaning, onChange: toggleSmartCleaning, color: 'accent' },
+              { label: 'High fidelity engine', sub: 'Priority quality logic', icon: Cpu, checked: true, onChange: () => {}, color: 'primary' },
+              { label: 'Keep screen on', sub: 'Force device awake', icon: Zap, checked: keepScreenOn, onChange: toggleWakeLock, color: 'primary', active: isWakeLockActive || keepScreenOn },
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors group">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-accent transition-colors">
+                    <item.icon className={cn("w-4 h-4", item.active && "text-primary animate-pulse")} />
+                  </div>
+                  <div>
+                    <span className="font-bold text-[10px] block leading-none">{item.label}</span>
+                    <span className="text-[7px] text-muted-foreground">{item.sub}</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="font-bold text-sm block">Smart cleaning</span>
-                  <span className="text-[10px] text-muted-foreground">Auto-purge media older than 24h</span>
-                </div>
+                <Switch checked={item.checked} onCheckedChange={item.onChange} className="scale-75 origin-right" />
               </div>
-              <Switch checked={smartCleaning} onCheckedChange={toggleSmartCleaning} />
-            </div>
-
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Cpu className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-sm block">High fidelity engine</span>
-                  <span className="text-[10px] text-muted-foreground">Prioritize original quality compression</span>
-                </div>
-              </div>
-              <Switch defaultChecked={true} />
-            </div>
-
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Zap className={cn("w-6 h-6", (isWakeLockActive || keepScreenOn) && "text-primary animate-pulse")} />
-                </div>
-                <div>
-                  <span className="font-bold text-sm block">Keep screen on</span>
-                  <span className="text-[10px] text-muted-foreground">Force device to stay awake</span>
-                </div>
-              </div>
-              <Switch checked={keepScreenOn} onCheckedChange={toggleWakeLock} />
-            </div>
+            ))}
           </div>
         </section>
 
         <section>
-          <h3 className="text-[10px] font-bold text-muted-foreground tracking-[0.4em] mb-4 ml-2 uppercase">System matrix</h3>
-          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
-            <div 
-              onClick={handleCheckUpdates}
-              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
-            >
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-accent transition-colors">
-                  <RefreshCcw className={cn("w-6 h-6", isCheckingUpdates && "animate-spin")} />
+          <h3 className="text-[8px] font-bold text-muted-foreground tracking-[0.3em] mb-2 ml-2 uppercase">System matrix</h3>
+          <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            <div onClick={handleCheckUpdates} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors cursor-pointer group">
+              <div className="flex items-center gap-3">
+                <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-accent transition-colors">
+                  <RefreshCcw className={cn("w-4 h-4", isCheckingUpdates && "animate-spin")} />
                 </div>
                 <div>
-                  <span className="font-bold text-sm block">Check for updates</span>
-                  <span className="text-[10px] text-muted-foreground">Sync with latest neural firmware</span>
+                  <span className="font-bold text-[10px] block leading-none">Firmware sync</span>
+                  <span className="text-[7px] text-muted-foreground">Check for neural updates</span>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
             </div>
 
-            <div 
-              onClick={handleRateApp}
-              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
-            >
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Star className="w-6 h-6" />
+            <div onClick={handleClearCache} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors cursor-pointer group">
+              <div className="flex items-center gap-3">
+                <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-primary transition-colors">
+                  <HardDrive className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="font-bold text-sm block">Rate on store</span>
-                  <span className="text-[10px] text-muted-foreground">Support the neural network</span>
+                  <span className="font-bold text-[10px] block leading-none">Purge cache</span>
+                  <span className="text-[7px] text-muted-foreground">Clear temporary archive</span>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-            </div>
-
-            <div 
-              onClick={handleClearCache}
-              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
-            >
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <HardDrive className="w-6 h-6" />
-                </div>
-                <div>
-                  <span className="font-bold text-sm block">Clear cache</span>
-                  <span className="text-[10px] text-muted-foreground">Purge temporary archive files</span>
-                </div>
-              </div>
-              <span className="text-[10px] font-mono text-muted-foreground">12.4 MB</span>
+              <span className="text-[7px] font-mono text-muted-foreground">12.4 MB</span>
             </div>
           </div>
         </section>
 
-        <section>
-          <h3 className="text-[10px] font-bold text-muted-foreground tracking-[0.4em] mb-4 ml-2 uppercase">Deployment info</h3>
-          <div className="glass rounded-[2.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
-            <div 
-              onClick={handleShareApp}
-              className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors cursor-pointer group"
-            >
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Share2 className="w-6 h-6" />
+        <section className="pb-10">
+          <h3 className="text-[8px] font-bold text-muted-foreground tracking-[0.3em] mb-2 ml-2 uppercase">Deployment</h3>
+          <div className="glass rounded-[1.5rem] overflow-hidden border border-black/5 divide-y divide-black/5">
+            <div onClick={handleShareApp} className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors cursor-pointer group">
+              <div className="flex items-center gap-3">
+                <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-primary transition-colors">
+                  <Share2 className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-sm">Spread the protocol</span>
+                <span className="font-bold text-[10px]">Spread protocol</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
             </div>
-            <div className="flex items-center justify-between p-6 hover:bg-black/5 transition-colors group">
-              <div className="flex items-center gap-4">
-                <div className="p-3 glass rounded-2xl text-muted-foreground group-hover:text-primary transition-colors">
-                  <Info className="w-6 h-6" />
+            <div className="flex items-center justify-between p-3 hover:bg-black/5 transition-colors group">
+              <div className="flex items-center gap-3">
+                <div className="p-2 glass rounded-lg text-muted-foreground group-hover:text-primary transition-colors">
+                  <Info className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-sm">Build manifest</span>
+                <span className="font-bold text-[10px]">Build manifest</span>
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase">v2.5.0-beta</span>
+              <span className="text-[7px] font-mono text-muted-foreground tracking-widest uppercase">v2.5.0-beta</span>
             </div>
           </div>
         </section>

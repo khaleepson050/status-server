@@ -102,137 +102,137 @@ export function PremiumScreen() {
   const activeTab = isAdsRemoved() ? "manage" : "rewarded";
 
   return (
-    <div className="px-5 max-w-4xl mx-auto min-h-screen flex flex-col pt-1">
+    <div className="px-3 max-w-4xl mx-auto min-h-screen flex flex-col pt-1">
       <Tabs defaultValue={activeTab} className="w-full">
         <TabsList className={cn(
-          "grid w-full mb-6 h-10 p-1 glass rounded-xl border-black/5",
+          "grid w-full mb-3 h-8 p-0.5 glass rounded-lg border-black/5",
           isAdsRemoved() ? "grid-cols-3" : "grid-cols-2"
         )}>
-          <TabsTrigger value="rewarded" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[8px] tracking-widest uppercase">Rewarded</TabsTrigger>
-          <TabsTrigger value="payment" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[8px] tracking-widest uppercase">Payment</TabsTrigger>
+          <TabsTrigger value="rewarded" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] tracking-widest uppercase">Rewarded</TabsTrigger>
+          <TabsTrigger value="payment" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] tracking-widest uppercase">Payment</TabsTrigger>
           {isAdsRemoved() && (
-            <TabsTrigger value="manage" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[8px] tracking-widest uppercase">Manage</TabsTrigger>
+            <TabsTrigger value="manage" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] tracking-widest uppercase">Manage</TabsTrigger>
           )}
         </TabsList>
 
-        <TabsContent value="rewarded" className="space-y-3 outline-none">
-          <div className="glass-card p-4 border-black/5 overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-1.5 bg-accent/10 rounded-bl-lg">
-              <Gift className="w-3 h-3 text-accent" />
+        <TabsContent value="rewarded" className="space-y-2 outline-none">
+          <div className="glass-card p-3 border-black/5 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-1 bg-accent/10 rounded-bl-lg">
+              <Gift className="w-2.5 h-2.5 text-accent" />
             </div>
-            <h3 className="text-sm font-bold mb-0.5">Standard bypass</h3>
-            <p className="text-[9px] text-muted-foreground mb-3">Watch 1 video to disable ads for 7 hours</p>
-            <div className="space-y-1.5 mb-3">
-              <div className="flex justify-between text-[8px] font-bold tracking-widest">
+            <h3 className="text-[11px] font-bold mb-0.5 leading-none">Standard bypass</h3>
+            <p className="text-[8px] text-muted-foreground mb-2">7 hours ad-free for 1 video</p>
+            <div className="space-y-1 mb-2">
+              <div className="flex justify-between text-[7px] font-bold tracking-widest uppercase opacity-60">
                 <span>Progress</span>
                 <span>{adWatchCount['7h']}/1</span>
               </div>
               <Progress value={(adWatchCount['7h'] / 1) * 100} className="h-1 bg-black/5" />
             </div>
             <Button 
-              className="w-full h-10 rounded-lg font-bold gap-1.5 glass-button bg-primary/10 border-primary/20 text-primary text-[9px]"
+              className="w-full h-8 rounded-lg font-bold gap-1.5 glass-button bg-primary/10 border-primary/20 text-primary text-[8px]"
               onClick={() => handleWatchAd('7h')}
               disabled={loadingType === '7h' || isAdsRemoved()}
             >
-              <PlayCircle className="w-4 h-4" />
+              <PlayCircle className="w-3.5 h-3.5" />
               Watch video
             </Button>
           </div>
 
-          <div className="glass-card p-4 border-black/5 overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-1.5 bg-primary/10 rounded-bl-lg">
-              <Zap className="w-3 h-3 text-primary" />
+          <div className="glass-card p-3 border-black/5 overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-1 bg-primary/10 rounded-bl-lg">
+              <Zap className="w-2.5 h-2.5 text-primary" />
             </div>
-            <h3 className="text-sm font-bold mb-0.5">Elite bypass</h3>
-            <p className="text-[9px] text-muted-foreground mb-3">Watch 3 videos to disable ads for 24 hours</p>
-            <div className="space-y-1.5 mb-3">
-              <div className="flex justify-between text-[8px] font-bold tracking-widest">
+            <h3 className="text-[11px] font-bold mb-0.5 leading-none">Elite bypass</h3>
+            <p className="text-[8px] text-muted-foreground mb-2">24 hours ad-free for 3 videos</p>
+            <div className="space-y-1 mb-2">
+              <div className="flex justify-between text-[7px] font-bold tracking-widest uppercase opacity-60">
                 <span>Progress</span>
                 <span>{adWatchCount['24h']}/3</span>
               </div>
               <Progress value={(adWatchCount['24h'] / 3) * 100} className="h-1 bg-black/5" />
             </div>
             <Button 
-              className="w-full h-10 rounded-lg font-bold gap-1.5 glass-button bg-accent/10 border-accent/20 text-accent text-[9px]"
+              className="w-full h-8 rounded-lg font-bold gap-1.5 glass-button bg-accent/10 border-accent/20 text-accent text-[8px]"
               onClick={() => handleWatchAd('24h')}
               disabled={loadingType === '24h' || isAdsRemoved()}
             >
-              <PlayCircle className="w-4 h-4" />
+              <PlayCircle className="w-3.5 h-3.5" />
               Watch video
             </Button>
           </div>
         </TabsContent>
 
-        <TabsContent value="payment" className="space-y-3 outline-none pb-10">
-          <div className="glass-card p-6 border-primary/20 text-center relative overflow-hidden">
-            <div className="text-[8px] text-primary font-black tracking-[0.2em] mb-1">Monthly</div>
-            <div className="text-3xl font-black mb-0.5 tracking-tighter">$0.99</div>
-            <div className="text-[8px] text-muted-foreground tracking-widest mb-4 uppercase">Archive access</div>
+        <TabsContent value="payment" className="space-y-2 outline-none pb-10">
+          <div className="glass-card p-4 border-primary/20 text-center relative overflow-hidden">
+            <div className="text-[7px] text-primary font-black tracking-[0.2em] mb-1">Monthly</div>
+            <div className="text-xl font-black mb-0.5 tracking-tighter leading-none">$0.99</div>
+            <div className="text-[7px] text-muted-foreground tracking-widest mb-3 uppercase">Archive access</div>
             <Button 
               onClick={() => handlePurchase('Monthly')}
               disabled={isPremium || loadingType === 'Monthly'}
-              className="w-full h-11 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg text-[10px]"
+              className="w-full h-9 rounded-lg font-bold bg-primary text-primary-foreground text-[8px]"
             >
-              {isPremium ? "Active" : "Activate monthly"}
+              {isPremium ? "Active" : "Activate"}
             </Button>
           </div>
 
-          <div className="glass-card p-6 border-accent/20 text-center relative">
-            <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-3 py-0.5 rounded-full text-[7px] font-bold tracking-widest uppercase">Best value</div>
-            <div className="text-3xl font-black mb-0.5 tracking-tighter">$3.99</div>
-            <div className="text-[8px] text-muted-foreground tracking-widest mb-4 uppercase">Yearly access</div>
+          <div className="glass-card p-4 border-accent/20 text-center relative">
+            <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-2 py-0.5 rounded-full text-[6px] font-bold tracking-widest uppercase">Best value</div>
+            <div className="text-xl font-black mb-0.5 tracking-tighter leading-none">$3.99</div>
+            <div className="text-[7px] text-muted-foreground tracking-widest mb-3 uppercase">Yearly access</div>
             <Button 
               onClick={() => handlePurchase('Yearly')}
               disabled={isPremium || loadingType === 'Yearly'}
-              className="w-full h-11 rounded-xl font-bold glass-button border-accent/30 text-accent text-[10px]"
+              className="w-full h-9 rounded-lg font-bold glass-button border-accent/30 text-accent text-[8px]"
             >
-              {isPremium ? "Active" : "Activate yearly"}
+              {isPremium ? "Active" : "Activate"}
             </Button>
           </div>
 
-          <div className="pt-4 text-center">
+          <div className="pt-2 text-center">
             <Button 
               variant="ghost" 
               onClick={handleRestore}
               disabled={isPremium || loadingType === 'Restore'}
-              className="w-full h-10 rounded-lg border border-black/5 glass-button gap-1.5 text-[8px] font-bold tracking-widest uppercase"
+              className="w-full h-8 rounded-lg border border-black/5 glass-button gap-1.5 text-[7px] font-bold tracking-widest uppercase"
             >
-              <RefreshCcw className={cn("w-3 h-3", loadingType === 'Restore' && "animate-spin")} />
+              <RefreshCcw className={cn("w-2.5 h-2.5", loadingType === 'Restore' && "animate-spin")} />
               Restore protocol
             </Button>
           </div>
         </TabsContent>
 
-        <TabsContent value="manage" className="space-y-3 outline-none">
-          <div className="glass-card p-6 border-primary/20 text-center relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-3 opacity-10">
-              <Crown className="w-14 h-14 text-primary" />
+        <TabsContent value="manage" className="space-y-2 outline-none">
+          <div className="glass-card p-4 border-primary/20 text-center relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-2 opacity-10">
+              <Crown className="w-8 h-8 text-primary" />
             </div>
-            <h3 className="text-lg font-black mb-1 tracking-tight">Pro active</h3>
-            <p className="text-[10px] text-muted-foreground mb-4 leading-tight">Your neural archive is currently bypassing all advertising protocols.</p>
+            <h3 className="text-sm font-black mb-1 tracking-tight">Pro active</h3>
+            <p className="text-[9px] text-muted-foreground mb-3 leading-tight">Your neural archive is currently bypassing all protocols.</p>
             
             {rewardedExpiry && (
-              <div className="p-3 bg-primary/5 rounded-xl border border-primary/10 mb-5">
-                <div className="text-[7px] font-bold text-primary tracking-[0.2em] uppercase mb-0.5">Remaining</div>
-                <div className="text-xl font-mono font-bold text-foreground">
+              <div className="p-2 bg-primary/5 rounded-lg border border-primary/10 mb-4">
+                <div className="text-[6px] font-bold text-primary tracking-[0.2em] uppercase mb-0.5">Remaining</div>
+                <div className="text-sm font-mono font-bold text-foreground">
                   {getRemainingRewardedTime() || "Expiring soon"}
                 </div>
               </div>
             )}
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 p-3 glass rounded-xl border-black/5">
-                <ShieldAlert className="w-4 h-4 text-primary" />
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 p-2 glass rounded-lg border-black/5">
+                <ShieldAlert className="w-3.5 h-3.5 text-primary" />
                 <div className="text-left">
-                  <div className="text-[10px] font-bold leading-tight">Priority Support</div>
-                  <div className="text-[7px] text-muted-foreground uppercase">Neural core team</div>
+                  <div className="text-[9px] font-bold leading-none">Priority Support</div>
+                  <div className="text-[6px] text-muted-foreground uppercase">Neural core team</div>
                 </div>
               </div>
-              <div className="flex items-center gap-2 p-3 glass rounded-xl border-black/5">
-                <History className="w-4 h-4 text-primary" />
+              <div className="flex items-center gap-2 p-2 glass rounded-lg border-black/5">
+                <History className="w-3.5 h-3.5 text-primary" />
                 <div className="text-left">
-                  <div className="text-[10px] font-bold leading-tight">Infinite History</div>
-                  <div className="text-[7px] text-muted-foreground uppercase">No archive limits</div>
+                  <div className="text-[9px] font-bold leading-none">Infinite History</div>
+                  <div className="text-[6px] text-muted-foreground uppercase">No archive limits</div>
                 </div>
               </div>
             </div>
@@ -241,15 +241,16 @@ export function PremiumScreen() {
               variant="ghost" 
               onClick={handleCancelPremium}
               disabled={loadingType === 'Cancel'}
-              className="w-full mt-8 text-destructive hover:bg-destructive/10 gap-1.5 font-bold text-[8px] tracking-widest uppercase h-10 rounded-lg"
+              className="w-full mt-6 text-destructive hover:bg-destructive/10 gap-1.5 font-bold text-[7px] tracking-widest uppercase h-8 rounded-lg"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-3 h-3" />
               Cancel protocol
             </Button>
           </div>
         </TabsContent>
       </Tabs>
-
+      <div className="h-16" />
+      
       {adOverlay && (
         <AdOverlay 
           type={adOverlay.type} 
