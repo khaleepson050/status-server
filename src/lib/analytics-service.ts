@@ -38,9 +38,9 @@ class AnalyticsService {
     this.logEvent(success ? 'purchase_success' : 'purchase_failed', { product_id: id });
   }
 
-  public logScreenView(screenName: string) {
-    if (Capacitor.isNativePlatform()) {
-      FirebaseAnalytics.setScreenName({ screenName }).catch(() => {});
+  public async logScreenView(screenName: string) {
+    if (Capacitor.isNativePlatform() && ENV.enableAnalytics) {
+      await FirebaseAnalytics.setScreenName({ screenName }).catch(() => {});
     }
     this.logEvent('screen_view', { screen_name: screenName });
   }
