@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -5,17 +6,18 @@ import { StorageService } from './storage-service';
 import { Capacitor } from '@capacitor/core';
 
 /**
- * Optimized WhatsApp Status Service.
- * Handles filesystem operations for scanning and preserving media across different Android versions.
+ * Advanced WhatsApp Status Protocol.
+ * Supports multi-path scanning for modern Android partitions and Business variants.
  */
 export class WhatsAppService {
   private static WHATSAPP_PATHS = [
     'Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     'WhatsApp/Media/.Statuses',
     'Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    'WhatsApp Business/Media/.Statuses'
+    'WhatsApp Business/Media/.Statuses',
+    'Android/media/com.whatsapp/WhatsApp/Media/.Links' // Experimental fallback
   ];
-  private static ARCHIVE_FOLDER = 'StatusArchive';
+  private static VAULT_DIR = 'NeuralArchive';
 
   public static async scanStatuses(): Promise<any[]> {
     if (!Capacitor.isNativePlatform()) return [];
@@ -24,7 +26,7 @@ export class WhatsAppService {
       const perms = await Filesystem.requestPermissions();
       if (perms.publicStorage !== 'granted') return [];
 
-      let allFiles: any[] = [];
+      let discovered: any[] = [];
       
       for (const path of this.WHATSAPP_PATHS) {
         try {
@@ -32,28 +34,26 @@ export class WhatsAppService {
             path,
             directory: Directory.External
           });
-          // Map files with their full path for easier copying later
-          const mappedFiles = result.files.map(f => ({
-            ...f,
-            fullSourcePath: `${path}/${f.name}`
-          }));
-          allFiles = [...allFiles, ...mappedFiles];
+          
+          const filtered = result.files
+            .filter(f => f.name.endsWith('.jpg') || f.name.endsWith('.mp4'))
+            .map(f => ({
+              id: f.name,
+              name: f.name,
+              isVideo: f.name.endsWith('.mp4'),
+              fullPath: `${path}/${f.name}`
+            }));
+            
+          discovered = [...discovered, ...filtered];
         } catch (e) {
-          // Path might not exist on this specific device or WhatsApp version
+          // Path likely doesn't exist for this variant
         }
       }
 
-      const seenStatuses = await StorageService.get('seen_statuses_archive') || [];
-      return allFiles
-        .filter(f => (f.name.endsWith('.jpg') || f.name.endsWith('.mp4')) && !seenStatuses.includes(f.name))
-        .map(f => ({
-          id: f.name,
-          name: f.name,
-          isVideo: f.name.endsWith('.mp4'),
-          sourcePath: f.fullSourcePath
-        }));
+      const seen = await StorageService.get('seen_status_index_v3') || [];
+      return discovered.filter(f => !seen.includes(f.id));
     } catch (e) {
-      console.error('Scan protocol failure:', e);
+      console.error('Neural Scan Error:', e);
       return [];
     }
   }
@@ -62,10 +62,10 @@ export class WhatsAppService {
     if (!Capacitor.isNativePlatform()) return true;
 
     try {
-      // Ensure the archive directory exists
+      // Ensure Vault Directory
       try {
         await Filesystem.mkdir({
-          path: this.ARCHIVE_FOLDER,
+          path: this.VAULT_DIR,
           directory: Directory.Documents,
           recursive: true
         });
@@ -73,24 +73,24 @@ export class WhatsAppService {
 
       await Filesystem.copy({
         from: sourcePath,
-        to: `${this.ARCHIVE_FOLDER}/${id}`,
+        to: `${this.VAULT_DIR}/${id}`,
         directory: Directory.External,
         toDirectory: Directory.Documents
       });
 
-      const seen = await StorageService.get('seen_statuses_archive') || [];
+      const seen = await StorageService.get('seen_status_index_v3') || [];
       if (!seen.includes(id)) {
-        await StorageService.set('seen_statuses_archive', [...seen, id]);
+        await StorageService.set('seen_status_index_v3', [...seen, id]);
       }
       return true;
     } catch (e) {
-      console.error('Save operation failed:', e);
+      console.error('Archival Failure:', e);
       return false;
     }
   }
 
   public static async markAsSeen(ids: string[]): Promise<void> {
-    const seen = await StorageService.get('seen_statuses_archive') || [];
-    await StorageService.set('seen_statuses_archive', Array.from(new Set([...seen, ...ids])));
+    const seen = await StorageService.get('seen_status_index_v3') || [];
+    await StorageService.set('seen_status_index_v3', Array.from(new Set([...seen, ...ids])));
   }
 }
