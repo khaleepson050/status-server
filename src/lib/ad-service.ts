@@ -17,6 +17,7 @@ class AdService {
   private isInitialized: boolean = false;
   private lastInterstitialTime: number = 0;
   private lastAppOpenTime: number = 0;
+  private lastActionTime: number = 0;
   private isAdShowing: boolean = false;
   private appOpenLoadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 
@@ -116,6 +117,13 @@ class AdService {
       window.AppLovinMAX.loadAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN);
       this.appOpenLoadState = 'loading';
     }
+  }
+
+  /**
+   * Records a user action to help manage ad frequency.
+   */
+  public recordAction() {
+    this.lastActionTime = Date.now();
   }
 
   public async triggerInterstitial(force: boolean = false): Promise<boolean> {
