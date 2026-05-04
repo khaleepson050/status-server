@@ -6,128 +6,71 @@ import { Device } from '@capacitor/device';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { NativeMarket } from '@capacitor-community/native-market';
 import { 
   Dialog, 
   DialogContent, 
-  DialogHeader, 
   DialogTitle, 
-  DialogDescription,
-  DialogFooter
+  DialogDescription
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { RefreshCcw, ArrowUpCircle, Sparkles } from 'lucide-react';
-import { NativeMarket } from '@capacitor-community/native-market';
+import { RefreshCcw, ArrowUpCircle } from 'lucide-react';
 
 export function AppLifecycleListener() {
   const [updateInfo, setUpdateInfo] = useState<{ available: boolean, version?: string } | null>(null);
 
   useEffect(() => {
-    const initializeApp = async () => {
-      if (!Capacitor.isNativePlatform()) return;
+    if (!Capacitor.isNativePlatform()) return;
+
+    const init = async () => {
+      const device = await Device.getInfo();
+      await FirebaseAnalytics.logEvent({
+        name: 'app_launch',
+        params: { platform: device.platform, version: device.osVersion }
+      });
+
+      App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) FirebaseAnalytics.logEvent({ name: 'user_return' });
+      });
 
       try {
-        const deviceInfo = await Device.getInfo();
-        
-        await FirebaseAnalytics.logEvent({
-          name: 'app_launch',
-          params: {
-            platform: deviceInfo.platform,
-            os_version: deviceInfo.osVersion,
-            model: deviceInfo.model,
-            is_tablet: deviceInfo.isTablet ? 'yes' : 'no'
-          }
-        });
-
-        await FirebaseAnalytics.setUserProperty({
-          name: 'app_version',
-          value: '2.5.0-beta'
-        });
-
-        App.addListener('appStateChange', async ({ isActive }) => {
-          if (isActive) {
-            await FirebaseAnalytics.logEvent({
-              name: 'user_return',
-              params: { 
-                timestamp: Date.now(),
-                session_id: `session_${Math.floor(Date.now() / 1000)}`
-              }
-            });
-          }
-        });
-
         const info = await AppUpdate.getAppUpdateInfo();
         if (info.updateAvailability === 2) {
-          setUpdateInfo({ 
-            available: true, 
-            version: info.availableVersionName 
-          });
+          setUpdateInfo({ available: true, version: info.availableVersionName });
         }
-      } catch (error) {
-        console.error('Initialization listener failed:', error);
-      }
+      } catch (e) {}
     };
 
-    initializeApp();
-    
-    return () => {
-      if (Capacitor.isNativePlatform()) {
-        App.removeAllListeners();
-      }
-    };
+    init();
+    return () => { App.removeAllListeners(); };
   }, []);
 
   const handleUpdate = async () => {
-    try {
-      if (Capacitor.isNativePlatform()) {
-        await NativeMarket.openStoreListing({
-          appId: 'com.statussrv.app' 
-        });
-        
-        await FirebaseAnalytics.logEvent({
-          name: 'update_button_clicked',
-          params: { target_version: updateInfo?.version }
-        });
-      }
-    } catch (e) {
-      window.open('https://play.google.com/store/apps/details?id=com.statussrv.app', '_blank');
+    if (Capacitor.isNativePlatform()) {
+      await NativeMarket.openStoreListing({ appId: 'com.statussrv.app' });
     }
     setUpdateInfo(null);
   };
 
   return (
     <Dialog open={!!updateInfo?.available} onOpenChange={() => setUpdateInfo(null)}>
-      <DialogContent className="sm:max-w-xs rounded-[2rem] border-none glass-card p-6">
-        <div className="flex flex-col items-center text-center space-y-5">
-          <div className="relative">
-            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
-              <ArrowUpCircle className="w-7 h-7 text-primary animate-bounce" />
-            </div>
-            <div className="absolute -top-1 -right-1 p-1 bg-accent rounded-full shadow-lg">
-              <Sparkles className="w-3 h-3 text-accent-foreground" />
-            </div>
+      <DialogContent className="sm:max-w-xs rounded-[1.5rem] border-none glass-card p-5 text-center">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+            <ArrowUpCircle className="w-6 h-6 text-primary animate-bounce" />
           </div>
-          
           <div className="space-y-1">
-            <DialogTitle className="text-lg font-black tracking-tight">Sabon update ya sauka!</DialogTitle>
-            <DialogDescription className="text-[10px] text-muted-foreground leading-tight">
-              Mun samar da sabon sigar Status Server {updateInfo?.version ? `v${updateInfo.version}` : ''} domin kara sauri da ingancin aiki.
+            <DialogTitle className="text-sm font-black tracking-tight">Update Available</DialogTitle>
+            <DialogDescription className="text-[9px] text-muted-foreground leading-tight px-4">
+              A new version of Status Server is ready for deployment. Upgrade now for peak performance.
             </DialogDescription>
           </div>
-
-          <div className="w-full space-y-2 pt-2">
-            <Button 
-              onClick={handleUpdate}
-              className="w-full h-11 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg flex items-center justify-center gap-1.5 text-[10px]"
-            >
-              <RefreshCcw className="w-3.5 h-3.5" />
-              Sabunta manhajar
+          <div className="w-full space-y-1.5 pt-2">
+            <Button onClick={handleUpdate} className="w-full h-10 rounded-xl font-bold bg-primary text-primary-foreground text-[9px] gap-1.5">
+              <RefreshCcw className="w-3 h-3" /> Update Now
             </Button>
-            <Button 
-              variant="ghost" 
-              onClick={() => setUpdateInfo(null)}
-              className="w-full text-[8px] font-bold tracking-widest text-muted-foreground uppercase h-8"
-            >
-              Daga baya
+            <Button variant="ghost" onClick={() => setUpdateInfo(null)} className="w-full text-[7px] font-bold tracking-widest text-muted-foreground uppercase h-7">
+              Later
             </Button>
           </div>
         </div>

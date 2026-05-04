@@ -1,35 +1,52 @@
-
 "use client"
 
 import { Preferences } from '@capacitor/preferences';
 
 /**
- * Professional storage service using Capacitor Preferences.
- * Replaces standard localStorage for better native performance and stability.
+ * Enhanced Storage Service using Capacitor Preferences.
+ * Provides a robust interface for persistent state management.
  */
 export class StorageService {
   public static async set(key: string, value: any): Promise<void> {
-    await Preferences.set({
-      key,
-      value: JSON.stringify(value),
-    });
+    try {
+      await Preferences.set({
+        key,
+        value: typeof value === 'string' ? value : JSON.stringify(value),
+      });
+    } catch (error) {
+      console.error(`Storage set error for key ${key}:`, error);
+    }
   }
 
   public static async get(key: string): Promise<any> {
-    const { value } = await Preferences.get({ key });
-    if (!value) return null;
     try {
-      return JSON.parse(value);
-    } catch (e) {
-      return value;
+      const { value } = await Preferences.get({ key });
+      if (value === null) return null;
+      
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    } catch (error) {
+      console.error(`Storage get error for key ${key}:`, error);
+      return null;
     }
   }
 
   public static async remove(key: string): Promise<void> {
-    await Preferences.remove({ key });
+    try {
+      await Preferences.remove({ key });
+    } catch (error) {
+      console.error(`Storage remove error for key ${key}:`, error);
+    }
   }
 
   public static async clear(): Promise<void> {
-    await Preferences.clear();
+    try {
+      await Preferences.clear();
+    } catch (error) {
+      console.error('Storage clear error:', error);
+    }
   }
 }

@@ -1,17 +1,15 @@
-
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
 import { StorageService } from './storage-service';
 
 /**
- * Centralized AdService for AppLovin MAX simulation
- * Handles initialization, loading, and strict trigger logic for full-screen ads.
+ * Optimized AdService for AppLovin MAX Simulation.
+ * Manages ad states, cooldowns, and rewarded logic with precision.
  */
 class AdService {
   private static instance: AdService;
-  // Initialize to now to prevent any interstitial for the first 5 minutes of app use
-  private lastInterstitialTime: number = Date.now(); 
+  private lastInterstitialTime: number = 0; 
   private lastAppOpenTime: number = 0;
   private lastActionTime: number = Date.now();
   private isInitialized: boolean = false;
@@ -29,53 +27,37 @@ class AdService {
 
   public async init() {
     if (this.isInitialized) return;
-    const isPremium = await this.checkPremium();
-    if (isPremium) return;
+    this.lastInterstitialTime = Date.now(); // 5-min initial cooldown
     this.isInitialized = true;
-    console.log('Ad Engine: Protocols initialized. 5-minute cooldown active from start.');
   }
 
-  private async checkPremium(): Promise<boolean> {
+  private async isAdFree(): Promise<boolean> {
     const premium = await StorageService.get('is_premium_pro');
     const expiry = await StorageService.get('rewarded_expiry');
     return premium === true || (expiry && expiry > Date.now());
   }
 
-  /**
-   * Resets the 5-minute idle timer. Call this on Save, Back, or Bulk actions.
-   */
   public recordAction(): void {
     this.lastActionTime = Date.now();
-    console.log('Ad Engine: User activity recorded. Idle timer reset.');
   }
 
-  /**
-   * Logic for manual triggers (Save or Back).
-   * Returns true ONLY if enough time has passed since the last full-screen ad.
-   */
   public async shouldShowInterstitial(): Promise<boolean> {
-    const isPremium = await this.checkPremium();
-    if (isPremium) return false;
+    if (await this.isAdFree()) return false;
 
     const now = Date.now();
     const cooldown = AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
 
-    // Strict 5-minute cooldown check since LAST FULL-SCREEN AD
     if (now - this.lastInterstitialTime >= cooldown) {
-      // IMPORTANT: Update timestamp immediately to prevent rapid firing
       this.lastInterstitialTime = now;
       this.recordAction(); 
       return true;
     }
-    
     return false;
   }
 
-  /**
-   * Specifically for the idle background listener.
-   * Checks if user has been inactive for 5 minutes AND if no ad has shown recently.
-   */
   public async triggerIdleInterstitial(): Promise<boolean> {
+    if (await this.isAdFree()) return false;
+
     const now = Date.now();
     const cooldown = AD_CONFIG.SETTINGS.INTERSTITIAL_COOLDOWN;
     
@@ -83,9 +65,6 @@ class AdService {
     const isCooldownOver = (now - this.lastInterstitialTime) >= cooldown;
 
     if (isIdle && isCooldownOver) {
-      const isPremium = await this.checkPremium();
-      if (isPremium) return false;
-      
       this.lastInterstitialTime = now;
       this.recordAction();
       return true;
@@ -93,20 +72,14 @@ class AdService {
     return false;
   }
 
-  /**
-   * Logic for App Open ads with its own cooldown to prevent showing every second.
-   */
   public async canShowAppOpen(): Promise<boolean> {
-    const isPremium = await this.checkPremium();
-    if (isPremium) return false;
+    if (await this.isAdFree()) return false;
 
     const now = Date.now();
-    // Use 60 second cooldown for App Open to be less intrusive
-    const appOpenCooldown = 60000; 
+    const cooldown = AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN;
     
-    if (now - this.lastAppOpenTime >= appOpenCooldown) {
+    if (now - this.lastAppOpenTime >= cooldown) {
       this.lastAppOpenTime = now;
-      // Also mark as a full-screen ad to respect interstitial cooldown
       this.lastInterstitialTime = now;
       return true;
     }
@@ -114,9 +87,9 @@ class AdService {
   }
 
   public async loadRewardedAd(): Promise<boolean> {
-    const isPremium = await this.checkPremium();
-    if (isPremium) return false;
-    return new Promise((resolve) => setTimeout(() => resolve(true), 800));
+    if (await this.isAdFree()) return false;
+    // Simulate real SDK loading delay
+    return new Promise((resolve) => setTimeout(() => resolve(true), 1200));
   }
 }
 
