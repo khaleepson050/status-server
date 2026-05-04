@@ -11,6 +11,7 @@ import { ImagePlaceholder, PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface ExtendedMedia extends ImagePlaceholder {
   nativePath?: string;
+  type?: 'image' | 'video';
 }
 
 interface GalleryContextType {
@@ -29,7 +30,7 @@ const GalleryContext = createContext<GalleryContextType | undefined>(undefined);
 
 export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [savedMedia, setSavedMedia] = useState<ImagePlaceholder[]>([]);
-  const [activeMedia, setActiveMedia] = useState<ExtendedMedia[]>(PlaceHolderImages);
+  const [activeMedia, setActiveMedia] = useState<ExtendedMedia[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialScanComplete, setIsInitialScanComplete] = useState(false);
   const { toast } = useToast();
@@ -56,6 +57,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
             });
           }
         } catch (e) {}
+      } else {
+        // simulation for browser
+        setActiveMedia(PlaceHolderImages.map(p => ({ ...p, type: p.imageUrl.includes('.mp4') ? 'video' : 'image' })));
       }
     };
     init();
@@ -82,17 +86,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         if (!isInitial) {
           toast({ title: "Scan Complete", description: `Discovered ${discovered.length} items.` });
         }
-      } else {
-        // Fallback to placeholders if native scan returns nothing (like on browser)
-        if (!Capacitor.isNativePlatform()) {
-           setActiveMedia(PlaceHolderImages);
-        }
-        if (!isInitial) {
-          toast({ title: "System Ready", description: "All statuses are up to date." });
-        }
       }
       
-      if (isInitial) setIsInitialScanComplete(true);
+      if (isInitial) {
+        setTimeout(() => setIsInitialScanComplete(true), 500);
+      }
       return true;
     } catch (e) {
       console.error(e);

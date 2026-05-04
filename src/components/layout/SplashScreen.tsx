@@ -11,7 +11,7 @@ import { useGallery } from '@/context/GalleryContext';
 import { adService } from '@/lib/ad-service';
 
 export function SplashScreen({ onFinish }: { onFinish: () => void }) {
-  const { scanForNewStatuses } = useGallery();
+  const { scanForNewStatuses, isInitialScanComplete } = useGallery();
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState('Initializing Matrix...');
 
@@ -27,46 +27,47 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
         await LocalNotifications.requestPermissions().catch(() => {});
         
         // Scan media
-        const scanPromise = scanForNewStatuses(true);
-        
-        // Wait for scan AND a safe buffer for App Open Ad
-        // We give App Open ad 4 seconds to try and load/show
-        await scanPromise;
-        
+        await scanForNewStatuses(true);
         setStatus('Optimizing Experience');
         
         // Final attempt to trigger App Open Ad during splash transition
-        const adShown = await adService.triggerAppOpen();
-        
-        // If ad shown, the ad lifecycle will handle UI overlay. 
-        // We can safely finish splash after a tiny delay or wait for ad hidden.
-        // For simplicity, we complete the progress bar.
-        setProgress(100);
+        await adService.triggerAppOpen();
       } else {
-        // Simulation for web preview
         setStatus('Browser Simulator Active');
-        setTimeout(() => setProgress(100), 1000);
+        await scanForNewStatuses(true);
       }
+      setProgress(100);
     };
 
     initSequence();
   }, [scanForNewStatuses]);
 
   useEffect(() => {
-    if (progress >= 100) {
+    // Safety check: if scan takes too long, finish anyway after 8 seconds
+    const safetyTimer = setTimeout(() => {
+      if (progress < 100) setProgress(100);
+    }, 8000);
+
+    if (progress >= 100 && isInitialScanComplete) {
       const timer = setTimeout(onFinish, 600);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(safetyTimer);
+      };
     }
     
     const interval = setInterval(() => {
       setProgress(prev => {
-        if (prev >= 95) return prev;
-        return prev + 2;
+        if (prev >= 98) return prev;
+        return prev + 1;
       });
-    }, 50);
+    }, 40);
 
-    return () => clearInterval(interval);
-  }, [progress, onFinish]);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(safetyTimer);
+    };
+  }, [progress, isInitialScanComplete, onFinish]);
 
   return (
     <motion.div 
@@ -99,7 +100,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
       </div>
 
       <div className="absolute bottom-12 text-center opacity-30">
-        <p className="text-[7px] font-bold tracking-[0.8em] uppercase">v{process.env.NEXT_PUBLIC_APP_VERSION || '2.5.0'} Release</p>
+        <p className="text-[7px] font-bold tracking-[0.8em] uppercase">v2.5.0 Release</p>
       </div>
     </motion.div>
   );

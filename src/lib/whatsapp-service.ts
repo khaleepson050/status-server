@@ -18,12 +18,13 @@ export class WhatsAppService {
   private static VAULT_DIR = 'StatusServer_Vault';
 
   public static async scanStatuses(): Promise<any[]> {
+    // Tabbatar cewa preview yana aiki a browser
     if (!Capacitor.isNativePlatform()) {
-      // Return placeholders for web preview simulation
       return PlaceHolderImages.map(item => ({
         ...item,
         nativePath: '',
-        description: 'Web Preview Simulator'
+        description: 'Web Preview Simulator',
+        type: item.imageUrl.includes('.mp4') ? 'video' : 'image'
       }));
     }
 
@@ -50,6 +51,7 @@ export class WhatsAppService {
                 description: `Discovered in ${path.includes('w4b') ? 'WhatsApp Business' : 'WhatsApp'}`,
                 imageUrl: Capacitor.convertFileSrc(fullPath),
                 nativePath: fullPath,
+                type: f.name.endsWith('.mp4') ? 'video' : 'image',
                 imageHint: f.name.endsWith('.mp4') ? 'video status' : 'image status'
               };
             });
@@ -71,7 +73,6 @@ export class WhatsAppService {
     if (!Capacitor.isNativePlatform()) return true;
 
     try {
-      // Create vault directory if it doesn't exist
       try {
         await Filesystem.mkdir({
           path: this.VAULT_DIR,
@@ -80,7 +81,6 @@ export class WhatsAppService {
         });
       } catch (e) {}
 
-      // Copy file from status folder to internal vault
       await Filesystem.copy({
         from: nativePath,
         to: `${this.VAULT_DIR}/${id}`,

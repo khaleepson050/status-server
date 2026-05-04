@@ -35,6 +35,7 @@ class AdService {
 
   public async init() {
     if (!Capacitor.isNativePlatform() || this.isInitialized || !window.AppLovinMAX) {
+      this.isInitialized = Capacitor.isNativePlatform() ? false : true; // Mark initialized for web to bypass
       return;
     }
 
@@ -53,7 +54,6 @@ class AdService {
   private setupAdListeners() {
     if (!window.AppLovinMAX) return;
 
-    // Interstitial Listeners
     window.addEventListener('OnInterstitialLoadedEvent', () => {
       analytics.logAdLoadStatus('interstitial', 'success');
     });
@@ -71,7 +71,6 @@ class AdService {
       this.preloadAds();
     });
 
-    // Rewarded Listeners
     window.addEventListener('OnRewardedAdLoadedEvent', () => {
       analytics.logAdLoadStatus('rewarded', 'success');
     });
@@ -83,7 +82,6 @@ class AdService {
       this.preloadAds();
     });
 
-    // App Open Ad Listeners
     window.addEventListener('OnAppOpenAdDisplayedEvent', (ad: any) => {
       this.isAdShowing = true;
       this.lastAppOpenTime = Date.now();
@@ -103,17 +101,17 @@ class AdService {
   }
 
   private retryAd(type: 'interstitial' | 'rewarded' | 'appOpen') {
+    if (!Capacitor.isNativePlatform()) return;
     setTimeout(() => {
       this.preloadAds();
     }, AD_CONFIG.SETTINGS.RETRY_DELAY);
   }
 
   public preloadAds() {
-    if (!this.isInitialized || !window.AppLovinMAX) return;
+    if (!this.isInitialized || !window.AppLovinMAX || !Capacitor.isNativePlatform()) return;
     
     window.AppLovinMAX.loadInterstitial(AD_CONFIG.UNIT_IDS.INTERSTITIAL);
     window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
-    // Note: App Open usually preloads automatically if configured, but we can force it
     if (window.AppLovinMAX.loadAppOpenAd) {
       window.AppLovinMAX.loadAppOpenAd(AD_CONFIG.UNIT_IDS.APP_OPEN);
       this.appOpenLoadState = 'loading';
@@ -155,7 +153,6 @@ class AdService {
     if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
 
     return new Promise((resolve) => {
-      // Use MAX App Open implementation if available
       if (window.AppLovinMAX.showAppOpenAd) {
         window.AppLovinMAX.isAppOpenAdReady(AD_CONFIG.UNIT_IDS.APP_OPEN, (ready: boolean) => {
           if (ready) {
@@ -166,7 +163,6 @@ class AdService {
           }
         });
       } else {
-        // Fallback or skip if not supported
         resolve(false);
       }
     });
