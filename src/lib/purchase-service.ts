@@ -1,7 +1,9 @@
+
 "use client"
 
 import { Capacitor } from '@capacitor/core';
 import { logger, ENV } from '@/config/env';
+import { analytics } from './analytics-service';
 
 declare global {
   interface Window {
@@ -9,10 +11,6 @@ declare global {
   }
 }
 
-/**
- * Production-ready In-App Purchase Service.
- * Implements full validation and lifecycle hooks for cc.fovea.cordova.purchase.
- */
 export class PurchaseService {
   private static isInitialized = false;
 
@@ -21,70 +19,44 @@ export class PurchaseService {
 
     logger.info('IAP Engine: Initializing Purchase protocols...');
 
-    // 1. Setup Validation (Use a real validator URL for production)
-    if (ENV.isProduction) {
-      // window.store.validator = "https://your-validator-endpoint.com/validate";
-    }
+    window.store.register({ id: 'pro_monthly', type: window.store.PAID_SUBSCRIPTION });
+    window.store.register({ id: 'pro_yearly', type: window.store.PAID_SUBSCRIPTION });
 
-    // 2. Register Licenses
-    window.store.register({
-      id: 'pro_monthly',
-      type: window.store.PAID_SUBSCRIPTION,
-    });
-
-    window.store.register({
-      id: 'pro_yearly',
-      type: window.store.PAID_SUBSCRIPTION,
-    });
-
-    // 3. Define Lifecycle Hooks
-    window.store.when('product').updated((p: any) => {
-      logger.info(`IAP: Product ${p.id} status updated to ${p.state}`);
-    });
-
-    // Handle 'approved' state - start validation or finishing
     window.store.when('pro_monthly').approved((p: any) => {
-      logger.info('IAP: Monthly license approved, verifying...');
+      analytics.logPurchaseFlow('started', { id: p.id, price: p.price });
       p.verify();
     });
 
     window.store.when('pro_yearly').approved((p: any) => {
-      logger.info('IAP: Yearly license approved, verifying...');
+      analytics.logPurchaseFlow('started', { id: p.id, price: p.price });
       p.verify();
     });
 
-    // Handle 'verified' state - grant access and finish transaction
-    window.store.when('pro_monthly').verified((p: any) => {
-      logger.info('IAP: Monthly license verified!');
+    window.store.when('product').verified((p: any) => {
+      logger.info('IAP: License verified!');
+      analytics.logPurchaseFlow('success', { id: p.id, price: p.price });
       p.finish();
-      onPurchaseSuccess('pro_monthly');
+      onPurchaseSuccess(p.id);
     });
 
-    window.store.when('pro_yearly').verified((p: any) => {
-      logger.info('IAP: Yearly license verified!');
-      p.finish();
-      onPurchaseSuccess('pro_yearly');
-    });
-
-    // Handle Errors
     window.store.error((error: any) => {
-      logger.error(`IAP Engine Error [${error.code}]: ${error.message}`);
+      logger.error(`IAP Engine Error: ${error.message}`);
+      analytics.logPurchaseFlow('failed', null, error.message);
     });
 
-    // 4. Refresh & Startup
     window.store.refresh();
     this.isInitialized = true;
   }
 
   public static order(productId: string) {
     if (!window.store) return;
-    logger.info(`IAP: Initiating order for ${productId}`);
+    analytics.logEvent('purchase_initiate', { product_id: productId });
     window.store.order(productId);
   }
 
   public static restore() {
     if (!window.store) return;
-    logger.info('IAP: Requesting license restoration...');
+    analytics.logPurchaseFlow('restored', { id: 'all' });
     window.store.refresh();
   }
 }

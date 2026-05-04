@@ -11,8 +11,7 @@ import { HelpCenterScreen } from '@/components/screens/HelpCenterScreen';
 import { Header } from '@/components/layout/Header';
 import { BottomNav } from '@/components/status/BottomNav';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { Capacitor } from '@capacitor/core';
+import { analytics } from '@/lib/analytics-service';
 
 export type TabType = 'home' | 'saved' | 'premium' | 'settings' | 'about' | 'help';
 
@@ -21,26 +20,13 @@ export default function AppMain() {
 
   useEffect(() => {
     // Log initial screen view
-    if (Capacitor.isNativePlatform()) {
-      FirebaseAnalytics.setScreenName({ screenName: 'Home' }).catch(() => {});
-      FirebaseAnalytics.logEvent({
-        name: 'user_location_change',
-        params: { location: 'home' }
-      }).catch(() => {});
-    }
+    analytics.logScreenView('Home');
   }, []);
 
-  const handleTabChange = async (tab: TabType) => {
+  const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
-    if (Capacitor.isNativePlatform()) {
-      try {
-        await FirebaseAnalytics.setScreenName({ screenName: tab.charAt(0).toUpperCase() + tab.slice(1) });
-        await FirebaseAnalytics.logEvent({
-          name: 'user_location_change',
-          params: { location: tab }
-        });
-      } catch (e) {}
-    }
+    analytics.logScreenView(tab.charAt(0).toUpperCase() + tab.slice(1));
+    analytics.logUserAction('tab_change', tab);
   };
 
   const renderScreen = () => {

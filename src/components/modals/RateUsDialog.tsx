@@ -5,13 +5,13 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Star, Heart, MessageSquareText } from 'lucide-react';
+import { Star, Heart } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { NativeMarket } from '@capacitor-community/native-market';
 import { Capacitor } from '@capacitor/core';
-import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { analytics } from '@/lib/analytics-service';
 
 export function RateUsDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [rating, setRating] = useState(0);
@@ -19,16 +19,22 @@ export function RateUsDialog({ isOpen, onClose }: { isOpen: boolean; onClose: ()
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
 
+  React.useEffect(() => {
+    if (isOpen) analytics.logReviewAction('prompt_shown');
+  }, [isOpen]);
+
   const handleSubmit = async () => {
     if (rating === 0) return;
     setIsSubmitted(true);
     
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'review_submitted',
-        params: { rating, has_comment: !!comment }
-      });
-      if (rating >= 4) await NativeMarket.openStoreListing({ appId: 'com.qhaleelahmad.statusserver' });
+    analytics.logReviewAction('completed', rating);
+
+    if (Capacitor.isNativePlatform() && rating >= 4) {
+      try {
+        await NativeMarket.openStoreListing({ appId: 'com.qhaleelahmad.statusserver' });
+      } catch (e) {
+        analytics.logReviewAction('failed');
+      }
     }
 
     setTimeout(() => {
