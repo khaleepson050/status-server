@@ -8,7 +8,7 @@ interface LogoProps {
   size?: number;
 }
 
-export function Logo({ className, size = 32 }: LogoProps) {
+export function Logo({ className, size = 24 }: LogoProps) {
   return (
     <div className={cn("relative flex items-center justify-center", className)}>
       <svg 
@@ -24,36 +24,15 @@ export function Logo({ className, size = 32 }: LogoProps) {
             <stop offset="30%" stopColor="#F1F5F9" />
             <stop offset="100%" stopColor="#64748B" />
           </linearGradient>
-          
           <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="2" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
         </defs>
-        
-        <circle 
-          cx="50" 
-          cy="50" 
-          r="46" 
-          stroke="url(#chromeGradient)" 
-          strokeWidth="3" 
-          fill="rgba(255, 255, 255, 0.05)"
-        />
-        
+        <circle cx="50" cy="50" r="46" stroke="url(#chromeGradient)" strokeWidth="3" fill="rgba(255, 255, 255, 0.05)" />
         <g filter="url(#neonGlow)">
-          <path 
-            d="M50 25V60M50 60L35 45M50 60L65 45" 
-            stroke="#00CC52" 
-            strokeWidth="8" 
-            strokeLinecap="round" 
-            strokeLinejoin="round"
-          />
-          <path 
-            d="M30 75H70" 
-            stroke="#00CC52" 
-            strokeWidth="8" 
-            strokeLinecap="round"
-          />
+          <path d="M50 25V60M50 60L35 45M50 60L65 45" stroke="#00CC52" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M30 75H70" stroke="#00CC52" strokeWidth="10" strokeLinecap="round" />
         </g>
       </svg>
     </div>

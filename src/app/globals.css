@@ -23,7 +23,7 @@
     --border: 210 15% 90%;
     --input: 210 15% 90%;
     --ring: 144 100% 40%;
-    --radius: 1rem;
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -53,7 +53,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground selection:bg-primary/20 antialiased overflow-x-hidden text-[13px];
+    @apply bg-background text-foreground selection:bg-primary/20 antialiased overflow-x-hidden text-[11px];
     font-family: 'Space Grotesk', sans-serif;
   }
 }
@@ -63,18 +63,12 @@
     @apply bg-white/10 backdrop-blur-xl border border-white/5 shadow-sm;
   }
   .glass-card {
-    @apply backdrop-blur-lg border border-black/5 dark:border-white/5 shadow-sm rounded-2xl bg-card/80;
+    @apply backdrop-blur-lg border border-black/5 dark:border-white/5 shadow-sm rounded-xl bg-card/80;
   }
   .glass-button {
     @apply bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md border border-black/5 transition-all active:scale-95;
   }
   .neon-glow {
-    box-shadow: 0 0 10px hsla(var(--primary) / 0.15);
-  }
-  .safe-area-top {
-    padding-top: env(safe-area-inset-top);
-  }
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 0 10px hsla(var(--primary) / 0.1);
   }
 }

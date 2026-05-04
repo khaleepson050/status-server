@@ -15,8 +15,6 @@ import { adService } from '@/lib/ad-service';
 import { AdOverlay } from '@/components/ads/AdOverlay';
 import { usePremium } from '@/hooks/use-premium';
 import { Share } from '@capacitor/share';
-import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { Capacitor } from '@capacitor/core';
 
 interface StatusCardProps {
   id: string;
@@ -37,7 +35,6 @@ export function StatusCard({
   isSelected, 
   onToggleSelect 
 }: StatusCardProps) {
-  const { toast } = useToast();
   const { saveMedia, deleteMedia } = useGallery();
   const { isAdsRemoved } = usePremium();
   const pathname = usePathname();
@@ -82,57 +79,46 @@ export function StatusCard({
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
     adService.recordAction();
-    try {
-      await Share.share({
-        title: 'Status Server',
-        url: imageUrl,
-      });
-    } catch (e) {}
+    try { await Share.share({ url: imageUrl }); } catch (e) {}
   };
 
   const handleRepost = async (e: React.MouseEvent) => {
     e.stopPropagation();
     adService.recordAction();
-    try {
-      await Share.share({
-        url: imageUrl,
-      });
-    } catch (e) {}
+    try { await Share.share({ url: imageUrl }); } catch (e) {}
   };
 
   return (
     <>
       <motion.div 
         layout
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         className={cn(
-          "relative mb-3 break-inside-avoid group cursor-pointer",
-          isSelected && "ring-2 ring-primary rounded-xl"
+          "relative mb-2 break-inside-avoid group cursor-pointer",
+          isSelected && "ring-1.5 ring-primary rounded-lg"
         )}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleClick}
       >
-        <div className="relative overflow-hidden glass-card rounded-xl">
-          {!isLoaded && (
-            <Skeleton className="absolute inset-0 w-full h-full bg-white/5 animate-pulse" />
-          )}
+        <div className="relative overflow-hidden glass-card rounded-lg">
+          {!isLoaded && <Skeleton className="absolute inset-0 w-full h-full bg-white/5 animate-pulse" />}
           
           <Image
             src={imageUrl}
             alt={imageHint}
-            width={300}
-            height={500}
-            className={`w-full h-auto object-cover transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+            width={200}
+            height={300}
+            className={`w-full h-auto object-cover transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => setIsLoaded(true)}
             data-ai-hint={imageHint}
           />
           
           {isVideo && isLoaded && (
-            <div className="absolute top-2 right-2 z-10">
-              <div className="w-6 h-6 glass flex items-center justify-center rounded-full text-white/80">
-                <Play className="fill-current w-2.5 h-2.5 ml-0.5" />
+            <div className="absolute top-1.5 right-1.5 z-10">
+              <div className="w-5 h-5 glass flex items-center justify-center rounded-full text-white/80">
+                <Play className="fill-current w-2 h-2 ml-0.5" />
               </div>
             </div>
           )}
@@ -140,10 +126,10 @@ export function StatusCard({
           {selectionMode && isLoaded && (
             <div className="absolute inset-0 bg-black/10 flex items-center justify-center z-20">
               <div className={cn(
-                  "p-1.5 rounded-full",
+                  "p-1 rounded-full",
                   isSelected ? "bg-primary text-primary-foreground" : "bg-white/20 text-white"
                 )}>
-                {isSelected ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+                {isSelected ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
               </div>
             </div>
           )}
@@ -154,55 +140,32 @@ export function StatusCard({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-black/30 backdrop-blur-[1px] flex flex-col justify-between p-2 z-10"
+                className="absolute inset-0 bg-black/40 backdrop-blur-[0.5px] flex flex-col justify-between p-1.5 z-10"
               >
-                <div className="flex justify-end gap-1.5">
-                  <Button 
-                    size="icon" 
-                    variant="ghost" 
-                    className="glass-button w-7 h-7 rounded-lg text-primary"
-                    onClick={handleRepost}
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
+                <div className="flex justify-end gap-1">
+                  <Button size="icon" variant="ghost" className="glass-button w-6 h-6 rounded-md text-primary" onClick={handleRepost}>
+                    <RefreshCw className="w-3 h-3" />
                   </Button>
                   {!isSavedPage ? (
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      className="glass-button w-7 h-7 rounded-lg text-white"
-                      onClick={handleQuickSave}
-                    >
-                      <Bookmark className="w-3.5 h-3.5 fill-current" />
+                    <Button size="icon" variant="ghost" className="glass-button w-6 h-6 rounded-md text-white" onClick={handleQuickSave}>
+                      <Bookmark className="w-3 h-3 fill-current" />
                     </Button>
                   ) : (
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
-                      className="glass-button w-7 h-7 rounded-lg text-destructive"
-                      onClick={handleDelete}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
+                    <Button size="icon" variant="ghost" className="glass-button w-6 h-6 rounded-md text-destructive" onClick={handleDelete}>
+                      <Trash2 className="w-3 h-3" />
                     </Button>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   {!isSavedPage && (
-                    <Button 
-                      className="flex-1 h-8 glass-button rounded-lg font-bold text-[9px] uppercase gap-1 bg-primary/20 text-primary"
-                      onClick={handleDownload}
-                    >
-                      <Download className="w-3 h-3" />
+                    <Button className="flex-1 h-7 glass-button rounded-md font-bold text-[7px] uppercase gap-1 bg-primary/20 text-primary" onClick={handleDownload}>
+                      <Download className="w-2.5 h-2.5" />
                       Save
                     </Button>
                   )}
-                  <Button 
-                    size="icon" 
-                    variant="ghost" 
-                    className={cn("glass-button w-8 h-8 rounded-lg text-accent", isSavedPage && "flex-1 w-full")}
-                    onClick={handleShare}
-                  >
-                    <Share2 className="w-3 h-3" />
+                  <Button size="icon" variant="ghost" className={cn("glass-button w-7 h-7 rounded-md text-accent", isSavedPage && "flex-1 w-full")} onClick={handleShare}>
+                    <Share2 className="w-2.5 h-2.5" />
                   </Button>
                 </div>
               </motion.div>
@@ -212,20 +175,9 @@ export function StatusCard({
       </motion.div>
 
       {!selectionMode && (
-        <MediaViewer 
-          isOpen={isViewerOpen}
-          onClose={() => setIsViewerOpen(false)}
-          mediaUrl={imageUrl}
-          isVideo={isVideo}
-          imageHint={imageHint}
-        />
+        <MediaViewer isOpen={isViewerOpen} onClose={() => setIsViewerOpen(false)} mediaUrl={imageUrl} isVideo={isVideo} imageHint={imageHint} />
       )}
-
-      <AdOverlay 
-        type="interstitial" 
-        isOpen={showInterstitial} 
-        onClose={() => setShowInterstitial(false)} 
-      />
+      <AdOverlay type="interstitial" isOpen={showInterstitial} onClose={() => setShowInterstitial(false)} />
     </>
   );
 }

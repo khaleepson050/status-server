@@ -31,22 +31,13 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
   const [isRateOpen, setIsRateOpen] = useState(false);
 
   const handleLinkClick = (tab: TabType, name: string) => {
-    if (onNavigate) {
-      onNavigate(tab);
-    } else {
-      toast({
-        title: name,
-        description: `Protocol: Redirecting to ${name} page...`,
-      });
-    }
+    onNavigate?.(tab);
   };
 
   const handleRateApp = async () => {
     if (Capacitor.isNativePlatform()) {
       try {
-        await NativeMarket.openStoreListing({
-          appId: 'com.statussrv.app' 
-        });
+        await NativeMarket.openStoreListing({ appId: 'com.statussrv.app' });
       } catch (e) {
         setIsRateOpen(true);
       }
@@ -59,50 +50,42 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
     try {
       await Browser.open({ url });
     } catch (e) {
-      toast({
-        title: name,
-        description: `Could not open ${name} portal.`,
-        variant: "destructive"
-      });
+      toast({ title: name, description: `Could not open ${name} portal.`, variant: "destructive" });
     }
   };
 
   return (
     <>
-      <header className="sticky top-2 left-0 right-0 z-50 px-4 py-2 glass backdrop-blur-xl border-b border-black/5 mb-4 mx-3 rounded-full">
-        <div className="max-w-5xl mx-auto flex justify-between items-center h-10">
+      <header className="sticky top-1 left-0 right-0 z-50 px-2 py-1 glass backdrop-blur-xl border-b border-black/5 mx-2 rounded-full h-9 flex items-center">
+        <div className="w-full max-w-5xl mx-auto flex justify-between items-center px-2">
           <div 
             onClick={onLogoClick}
-            className="flex items-center gap-2 active:scale-95 transition-transform cursor-pointer"
+            className="flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
           >
-            <Logo size={28} />
-            <div>
-              <h1 className="text-sm font-black tracking-tight flex items-center gap-1">
-                Status <span className="text-primary">Server</span>
-              </h1>
-            </div>
+            <Logo size={20} />
+            <h1 className="text-[12px] font-black tracking-tight leading-none">
+              Status <span className="text-primary">Server</span>
+            </h1>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {isAdsRemoved() ? (
               <motion.div 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full"
+                className="flex items-center gap-1 px-2 py-0.5 bg-primary/10 border border-primary/20 rounded-full"
               >
-                <Crown className="w-3 h-3 text-primary fill-primary" />
-                <span className="text-[8px] font-black text-primary tracking-widest uppercase">Pro</span>
+                <Crown className="w-2.5 h-2.5 text-primary fill-primary" />
+                <span className="text-[7px] font-black text-primary tracking-widest uppercase">Pro</span>
               </motion.div>
             ) : (
               <Button 
                 size="sm" 
                 onClick={() => onNavigate?.('premium')}
-                className="h-8 px-3 rounded-full bg-primary text-primary-foreground font-bold text-[9px] tracking-widest uppercase group relative overflow-hidden"
+                className="h-6 px-2.5 rounded-full bg-primary text-primary-foreground font-bold text-[7px] tracking-widest uppercase"
               >
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <Zap className="w-2.5 h-2.5 fill-current" />
-                  Upgrade
-                </span>
+                <Zap className="w-2 h-2 fill-current mr-1" />
+                Upgrade
               </Button>
             )}
             
@@ -111,48 +94,26 @@ export function Header({ onLogoClick, onNavigate }: HeaderProps) {
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="w-8 h-8 glass rounded-full flex items-center justify-center text-accent"
+                  className="w-7 h-7 rounded-full text-accent"
                 >
-                  <MoreVertical className="w-4 h-4" />
+                  <MoreVertical className="w-3.5 h-3.5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 glass-card border-black/5 rounded-xl p-1 mt-2">
-                <DropdownMenuItem 
-                  onClick={() => handleLinkClick('about', "About us")}
-                  className="text-[9px] font-bold tracking-widest py-2 rounded-lg cursor-pointer"
-                >
-                  About us
+              <DropdownMenuContent align="end" className="w-40 glass-card border-black/5 rounded-lg p-1">
+                <DropdownMenuItem onClick={() => handleLinkClick('about', "About us")} className="text-[8px] font-bold tracking-widest py-1.5 rounded-md">About us</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleRateApp} className="text-[8px] font-bold tracking-widest py-1.5 rounded-md flex items-center justify-between">
+                  Rate us <Star className="w-2.5 h-2.5 text-primary fill-current" />
                 </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={handleRateApp}
-                  className="text-[9px] font-bold tracking-widest py-2 rounded-lg cursor-pointer flex items-center justify-between"
-                >
-                  Rate us
-                  <Star className="w-2.5 h-2.5 text-primary fill-current" />
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={() => handleLinkClick('help', "Help center")}
-                  className="text-[9px] font-bold tracking-widest py-2 rounded-lg cursor-pointer"
-                >
-                  Help center
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-black/5 my-1" />
-                <DropdownMenuItem 
-                  onClick={() => openExternalUrl('https://statussrv.io/privacy', "Privacy")}
-                  className="text-[9px] font-bold tracking-widest py-2 rounded-lg cursor-pointer"
-                >
-                  Privacy
-                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleLinkClick('help', "Help center")} className="text-[8px] font-bold tracking-widest py-1.5 rounded-md">Help center</DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-black/5 my-0.5" />
+                <DropdownMenuItem onClick={() => openExternalUrl('https://statussrv.io/privacy', "Privacy")} className="text-[8px] font-bold tracking-widest py-1.5 rounded-md">Privacy</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </div>
       </header>
 
-      <RateUsDialog 
-        isOpen={isRateOpen} 
-        onClose={() => setIsRateOpen(false)} 
-      />
+      <RateUsDialog isOpen={isRateOpen} onClose={() => setIsRateOpen(false)} />
     </>
   );
 }
