@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -21,22 +22,24 @@ export default function AppMain() {
   useEffect(() => {
     // Log initial screen view
     if (Capacitor.isNativePlatform()) {
-      FirebaseAnalytics.setScreenName({ screenName: 'Home' });
+      FirebaseAnalytics.setScreenName({ screenName: 'Home' }).catch(() => {});
       FirebaseAnalytics.logEvent({
         name: 'user_location_change',
         params: { location: 'home' }
-      });
+      }).catch(() => {});
     }
   }, []);
 
   const handleTabChange = async (tab: TabType) => {
     setActiveTab(tab);
     if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.setScreenName({ screenName: tab.charAt(0).toUpperCase() + tab.slice(1) });
-      await FirebaseAnalytics.logEvent({
-        name: 'user_location_change',
-        params: { location: tab }
-      });
+      try {
+        await FirebaseAnalytics.setScreenName({ screenName: tab.charAt(0).toUpperCase() + tab.slice(1) });
+        await FirebaseAnalytics.logEvent({
+          name: 'user_location_change',
+          params: { location: tab }
+        });
+      } catch (e) {}
     }
   };
 
@@ -59,14 +62,14 @@ export default function AppMain() {
         onNavigate={(tab) => handleTabChange(tab)}
       />
       
-      <main className="flex-1 pb-32 overflow-y-auto">
+      <main className="flex-1 pb-24 overflow-y-auto overflow-x-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, x: 10 }}
+            initial={{ opacity: 0, x: 5 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, x: -5 }}
+            transition={{ duration: 0.15 }}
             className="w-full h-full"
           >
             {renderScreen()}

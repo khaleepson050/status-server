@@ -21,8 +21,10 @@ export default function RootLayout({
 }>) {
   const [showSplash, setShowSplash] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     // Initial native setup
     if (Capacitor.isNativePlatform()) {
       NativeSplashScreen.hide().catch(() => {});
@@ -45,8 +47,10 @@ export default function RootLayout({
     }
   }, [showSplash]);
 
+  if (!mounted) return null;
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
