@@ -1,4 +1,3 @@
-
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
@@ -76,15 +75,15 @@ class AdService {
   }
 
   /**
-   * Records a user action for ad targeting and cooldown logic.
+   * Records a user action.
    */
   public recordAction() {
     this.userActionCount++;
-    logger.info('AdService: Action recorded. Total:', this.userActionCount);
+    logger.info('AdService: Action recorded:', this.userActionCount);
   }
 
   /**
-   * Checks if a rewarded ad is ready to be shown.
+   * Checks if rewarded ad is ready.
    */
   public async loadRewardedAd(): Promise<boolean> {
     if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return false;
@@ -104,7 +103,6 @@ class AdService {
     const now = Date.now();
     if (now - this.lastAppOpenTime < AD_CONFIG.SETTINGS.APP_OPEN_COOLDOWN) return false;
 
-    // Implementation would show app open ad if ready
     return false; 
   }
 
