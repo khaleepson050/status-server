@@ -37,17 +37,13 @@ export function SavedScreen() {
     setSelectedIds(savedMedia.map(m => m.id));
   };
 
-  const handleUnmarkAll = () => {
-    setSelectedIds([]);
-  };
-
   const handleBulkDelete = () => {
     deleteMultipleMedia(selectedIds);
     toggleSelectMode();
   };
 
-  const imageMedia = savedMedia.filter(m => !m.imageUrl.includes('video')); 
-  const videoMedia = savedMedia.filter(m => m.imageUrl.includes('video')); 
+  const imageMedia = savedMedia.filter(m => !m.imageUrl.toLowerCase().endsWith('.mp4')); 
+  const videoMedia = savedMedia.filter(m => m.imageUrl.toLowerCase().endsWith('.mp4')); 
 
   return (
     <div className="px-2 max-w-5xl mx-auto pt-1">
@@ -107,6 +103,8 @@ export function SavedScreen() {
                       id={item.id} 
                       imageUrl={item.imageUrl} 
                       imageHint={item.imageHint} 
+                      isVideo={item.imageUrl.toLowerCase().endsWith('.mp4')}
+                      isSaved={true}
                       selectionMode={selectionMode}
                       isSelected={selectedIds.includes(item.id)}
                       onToggleSelect={toggleItemSelection}
@@ -126,6 +124,7 @@ export function SavedScreen() {
                   id={item.id} 
                   imageUrl={item.imageUrl} 
                   imageHint={item.imageHint} 
+                  isSaved={true}
                   selectionMode={selectionMode}
                   isSelected={selectedIds.includes(item.id)}
                   onToggleSelect={toggleItemSelection}
@@ -142,7 +141,8 @@ export function SavedScreen() {
                   id={item.id} 
                   imageUrl={item.imageUrl} 
                   imageHint={item.imageHint} 
-                  isVideo
+                  isVideo={true}
+                  isSaved={true}
                   selectionMode={selectionMode}
                   isSelected={selectedIds.includes(item.id)}
                   onToggleSelect={toggleItemSelection}
