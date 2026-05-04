@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -5,45 +6,60 @@ import { motion } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
 import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
 import { Filesystem } from '@capacitor/filesystem';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { useGallery } from '@/context/GalleryContext';
 import { adService } from '@/lib/ad-service';
+import { logger } from '@/config/env';
 
+/**
+ * Enhanced SplashScreen with Ad synchronization.
+ * Prevents app from showing content until App Open ad is handled or timeout occurs.
+ */
 export function SplashScreen({ onFinish }: { onFinish: () => void }) {
   const { scanForNewStatuses, isInitialScanComplete } = useGallery();
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState('Starting up...');
+  const [status, setStatus] = useState('Checking files...');
 
   useEffect(() => {
     const initSequence = async () => {
       if (Capacitor.isNativePlatform()) {
         try {
           await NativeSplashScreen.hide();
-        } catch (e) {}
-        
-        setStatus('Checking Files...');
-        await Filesystem.requestPermissions().catch(() => {});
-        await LocalNotifications.requestPermissions().catch(() => {});
-        
-        await scanForNewStatuses(true);
-        setStatus('Ready!');
-        
-        await adService.triggerAppOpen();
+          await Filesystem.requestPermissions().catch(() => {});
+          
+          setStatus('Syncing with WhatsApp...');
+          await scanForNewStatuses(true);
+          
+          setStatus('Preparing ads...');
+          // Give AdService a moment to initialize if needed
+          await new Promise(r => setTimeout(r, 1000));
+          
+          const adShown = await adService.triggerAppOpen();
+          logger.info(`Splash: App Open Ad shown: ${adShown}`);
+          
+          setStatus('Ready!');
+          setProgress(100);
+        } catch (e) {
+          logger.error('Splash: Initialization failure', e);
+          setProgress(100);
+        }
       } else {
-        setStatus('Web View Active');
         await scanForNewStatuses(true);
+        setProgress(100);
       }
-      setProgress(100);
     };
 
     initSequence();
   }, [scanForNewStatuses]);
 
   useEffect(() => {
+    // Safety timeout to ensure splash doesn't hang forever
     const safetyTimer = setTimeout(() => {
-      if (progress < 100) setProgress(100);
-    }, 8000);
+      if (progress < 100) {
+        setProgress(100);
+        setStatus('Forcing startup...');
+      }
+    }, 7000);
 
     if (progress >= 100 && isInitialScanComplete) {
       const timer = setTimeout(onFinish, 600);
@@ -54,11 +70,8 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
     }
     
     const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 98) return prev;
-        return prev + 1;
-      });
-    }, 40);
+      setProgress(prev => (prev < 95 ? prev + 1 : prev));
+    }, 50);
 
     return () => {
       clearInterval(interval);
@@ -96,7 +109,7 @@ export function SplashScreen({ onFinish }: { onFinish: () => void }) {
       </div>
 
       <div className="absolute bottom-12 text-center opacity-40">
-        <p className="text-[9px] font-bold tracking-widest uppercase">Version 2.5.0</p>
+        <p className="text-[9px] font-bold tracking-widest uppercase">High Fidelity Protocol v2.5</p>
       </div>
     </motion.div>
   );

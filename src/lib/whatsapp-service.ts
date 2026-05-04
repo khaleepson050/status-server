@@ -1,29 +1,30 @@
+
 "use client"
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { PlaceHolderImages } from './placeholder-images';
+import { analytics } from './analytics-service';
 
 /**
- * Advanced WhatsApp Status Protocol.
- * Supports multi-path scanning for modern Android partitions and Business variants.
+ * Robust WhatsApp Status Service.
+ * Handles permissions, multiple storage paths, and safe file operations.
  */
 export class WhatsAppService {
   private static WHATSAPP_PATHS = [
     'Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     'WhatsApp/Media/.Statuses',
     'Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    'WhatsApp Business/Media/.Statuses'
+    'WhatsApp Business/Media/.Statuses',
+    'Android/media/com.gbwhatsapp/GBWhatsApp/Media/.Statuses'
   ];
-  private static VAULT_DIR = 'StatusServer_Vault';
+  private static VAULT_DIR = 'StatusServer_Archive';
 
   public static async scanStatuses(): Promise<any[]> {
-    // Tabbatar cewa preview yana aiki a browser
     if (!Capacitor.isNativePlatform()) {
       return PlaceHolderImages.map(item => ({
         ...item,
         nativePath: '',
-        description: 'Web Preview Simulator',
         type: item.imageUrl.includes('.mp4') ? 'video' : 'image'
       }));
     }
@@ -48,23 +49,23 @@ export class WhatsAppService {
               return {
                 id: f.name,
                 name: f.name,
-                description: `Discovered in ${path.includes('w4b') ? 'WhatsApp Business' : 'WhatsApp'}`,
                 imageUrl: Capacitor.convertFileSrc(fullPath),
                 nativePath: fullPath,
                 type: f.name.endsWith('.mp4') ? 'video' : 'image',
-                imageHint: f.name.endsWith('.mp4') ? 'video status' : 'image status'
+                imageHint: 'status media'
               };
             });
             
           discovered = [...discovered, ...filtered];
         } catch (e) {
-          // Path likely doesn't exist on this device
+          // Path likely doesn't exist, skip safely
         }
       }
 
-      return discovered;
+      // Deduplicate by name
+      return Array.from(new Map(discovered.map(item => [item.id, item])).values());
     } catch (e) {
-      console.error('Scan Protocol Error:', e);
+      console.error('WhatsAppService: Scan failure', e);
       return [];
     }
   }
@@ -73,6 +74,7 @@ export class WhatsAppService {
     if (!Capacitor.isNativePlatform()) return true;
 
     try {
+      // Ensure directory exists
       try {
         await Filesystem.mkdir({
           path: this.VAULT_DIR,
@@ -88,9 +90,10 @@ export class WhatsAppService {
         toDirectory: Directory.Documents
       });
 
+      analytics.logUserAction('save_success', id);
       return true;
     } catch (e) {
-      console.error('Vault Archival Failure:', e);
+      console.error('WhatsAppService: Copy failure', e);
       return false;
     }
   }

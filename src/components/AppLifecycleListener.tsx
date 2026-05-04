@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect } from 'react';
@@ -6,17 +7,17 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { App } from '@capacitor/app';
 import { Device } from '@capacitor/device';
 import { ENV, logger } from '@/config/env';
+import { adService } from '@/lib/ad-service';
 
+/**
+ * Handles Global App Lifecycle Events.
+ * Coordinates updates, analytics, and resume-based ads.
+ */
 export function AppLifecycleListener() {
   useEffect(() => {
     if (!ENV.isNative) return;
 
     const logLaunchMetrics = async () => {
-      if (!ENV.enableAnalytics) {
-        logger.info('Analytics disabled in debug mode.');
-        return;
-      }
-
       try {
         const device = await Device.getInfo();
         const battery = await Device.getBatteryInfo();
@@ -30,39 +31,35 @@ export function AppLifecycleListener() {
             battery_level: battery.batteryLevel
           }
         });
-      } catch (e) {
-        logger.error('Failed to log launch metrics:', e);
-      }
+      } catch (e) {}
     };
 
     const checkUpdates = async () => {
-      if (ENV.bypassUpdateCheck) {
-        logger.info('Update check bypassed in debug mode.');
-        return;
-      }
-
       try {
         const info = await AppUpdate.getAppUpdateInfo();
         if (info.updateAvailability === 2) { 
-          logger.info('Update available: ' + info.availableVersionName);
-          // Only perform mandatory updates logic in production
-          if (ENV.mandatoryUpdates) {
-            // Future logic for mandatory update dialog
-          }
+          logger.info('AppUpdate: New version detected: ' + info.availableVersionName);
+          // Potential logic to show an update dialog
         }
       } catch (e) {
-        logger.error('AppUpdate sync error:', e);
+        logger.error('AppUpdate: Sync failed', e);
       }
     };
 
     logLaunchMetrics();
     checkUpdates();
 
+    // Listen for resume
     const stateListener = App.addListener('appStateChange', ({ isActive }) => {
       if (isActive) {
-        logger.info('App resumed. Syncing protocols.');
-        if (ENV.enableAnalytics) FirebaseAnalytics.logEvent({ name: 'app_resume' });
+        logger.info('Lifecycle: App Resumed.');
+        FirebaseAnalytics.logEvent({ name: 'app_resume' }).catch(() => {});
         checkUpdates();
+        
+        // Safety delay to ensure ad is ready
+        setTimeout(() => {
+          adService.triggerAppOpen();
+        }, 800);
       }
     });
 

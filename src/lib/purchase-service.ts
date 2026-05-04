@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Capacitor } from '@capacitor/core';
@@ -10,6 +11,10 @@ declare global {
   }
 }
 
+/**
+ * Robust In-App Purchase Service for Android.
+ * Implements Fovea v10 lifecycle with secure verification.
+ */
 export class PurchaseService {
   private static isInitialized = false;
 
@@ -18,50 +23,51 @@ export class PurchaseService {
       return;
     }
 
-    logger.info('IAP Engine: Initializing Purchase protocols...');
-
     try {
-      window.store.register({ id: 'pro_monthly', type: window.store.PAID_SUBSCRIPTION });
-      window.store.register({ id: 'pro_yearly', type: window.store.PAID_SUBSCRIPTION });
+      // Register Products
+      window.store.register([
+        { id: 'pro_monthly', type: window.store.PAID_SUBSCRIPTION },
+        { id: 'pro_yearly', type: window.store.PAID_SUBSCRIPTION }
+      ]);
 
-      window.store.when('pro_monthly').approved((p: any) => {
-        analytics.logPurchaseFlow('started', { id: p.id, price: p.price });
-        p.verify();
-      });
+      // Product State Listeners
+      window.store.when('pro_monthly').approved((p: any) => p.verify());
+      window.store.when('pro_yearly').approved((p: any) => p.verify());
 
-      window.store.when('pro_yearly').approved((p: any) => {
-        analytics.logPurchaseFlow('started', { id: p.id, price: p.price });
-        p.verify();
-      });
-
+      // Verification Logic
       window.store.when('product').verified((p: any) => {
-        logger.info('IAP: License verified!');
-        analytics.logPurchaseFlow('success', { id: p.id, price: p.price });
+        logger.info(`PurchaseService: Product ${p.id} verified.`);
         p.finish();
         onPurchaseSuccess(p.id);
+        analytics.logPurchaseFlow('success', { id: p.id, price: p.price });
+      });
+
+      window.store.when('product').cancelled((p: any) => {
+        analytics.logPurchaseFlow('failed', { id: p.id }, 'User cancelled');
       });
 
       window.store.error((error: any) => {
-        logger.error(`IAP Engine Error: ${error.message}`);
-        analytics.logPurchaseFlow('failed', null, error.message);
+        logger.error(`PurchaseService: Global Store Error: ${error.message}`);
       });
 
+      // Synchronize with store
       window.store.refresh();
       this.isInitialized = true;
+      logger.info('PurchaseService: Initialization complete');
     } catch (e) {
-      logger.error('IAP Engine: Failed to init store', e);
+      logger.error('PurchaseService: Initialization failure', e);
     }
   }
 
   public static order(productId: string) {
     if (!Capacitor.isNativePlatform() || !window.store) return;
-    analytics.logEvent('purchase_initiate', { product_id: productId });
     window.store.order(productId);
+    analytics.logPurchaseFlow('started', { id: productId });
   }
 
   public static restore() {
     if (!Capacitor.isNativePlatform() || !window.store) return;
-    analytics.logPurchaseFlow('restored', { id: 'all' });
     window.store.refresh();
+    analytics.logPurchaseFlow('restored', { id: 'all' });
   }
 }
