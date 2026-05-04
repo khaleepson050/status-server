@@ -9,11 +9,15 @@ import { WhatsAppService } from '@/lib/whatsapp-service';
 import { useToast } from '@/hooks/use-toast';
 import { ImagePlaceholder, PlaceHolderImages } from '@/lib/placeholder-images';
 
+interface ExtendedMedia extends ImagePlaceholder {
+  nativePath?: string;
+}
+
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
-  activeMedia: ImagePlaceholder[];
-  saveMedia: (item: ImagePlaceholder) => Promise<void>;
-  saveMultipleMedia: (items: ImagePlaceholder[]) => Promise<void>;
+  activeMedia: ExtendedMedia[];
+  saveMedia: (item: ExtendedMedia) => Promise<void>;
+  saveMultipleMedia: (items: ExtendedMedia[]) => Promise<void>;
   deleteMedia: (id: string) => Promise<void>;
   deleteMultipleMedia: (ids: string[]) => Promise<void>;
   scanForNewStatuses: (isInitial?: boolean) => Promise<boolean>;
@@ -25,14 +29,14 @@ const GalleryContext = createContext<GalleryContextType | undefined>(undefined);
 
 export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [savedMedia, setSavedMedia] = useState<ImagePlaceholder[]>([]);
-  const [activeMedia, setActiveMedia] = useState<ImagePlaceholder[]>(PlaceHolderImages);
+  const [activeMedia, setActiveMedia] = useState<ExtendedMedia[]>(PlaceHolderImages);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialScanComplete, setIsInitialScanComplete] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
     const init = async () => {
-      const saved = await StorageService.get('status_saver_gallery_v3');
+      const saved = await StorageService.get('saved_vault_v4');
       if (saved) setSavedMedia(saved);
 
       if (Capacitor.isNativePlatform()) {
@@ -43,10 +47,10 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
             await LocalNotifications.schedule({
               notifications: [
                 {
-                  title: "Daily Status Update",
-                  body: "Check out new statuses from your friends before they disappear!",
+                  title: "Fresh Statuses Ready",
+                  body: "Preserve your friends' memories before they disappear in 24 hours!",
                   id: 101,
-                  schedule: { on: { hour: 10, minute: 0 }, repeats: true },
+                  schedule: { on: { hour: 9, minute: 30 }, repeats: true },
                 }
               ]
             });
@@ -58,7 +62,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    StorageService.set('status_saver_gallery_v3', savedMedia);
+    StorageService.set('saved_vault_v4', savedMedia);
   }, [savedMedia]);
 
   const scanForNewStatuses = useCallback(async (isInitial: boolean = false) => {
@@ -66,20 +70,26 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     try {
       const discovered = await WhatsAppService.scanStatuses();
       if (discovered.length > 0) {
-        setActiveMedia(prev => [...discovered, ...prev].slice(0, 100));
+        setActiveMedia(discovered);
         
         if (Capacitor.isNativePlatform()) {
           await FirebaseAnalytics.logEvent({
-            name: isInitial ? 'app_launch_sync_complete' : 'scan_complete',
+            name: isInitial ? 'app_launch_sync_complete' : 'manual_scan_complete',
             params: { count: discovered.length }
           });
         }
         
         if (!isInitial) {
-          toast({ title: "Scan Complete", description: `${discovered.length} new items found.` });
+          toast({ title: "Scan Complete", description: `Discovered ${discovered.length} items.` });
         }
-      } else if (!isInitial) {
-        toast({ title: "System Synced", description: "No new statuses detected." });
+      } else {
+        // Fallback to placeholders if native scan returns nothing (like on browser)
+        if (!Capacitor.isNativePlatform()) {
+           setActiveMedia(PlaceHolderImages);
+        }
+        if (!isInitial) {
+          toast({ title: "System Ready", description: "All statuses are up to date." });
+        }
       }
       
       if (isInitial) setIsInitialScanComplete(true);
@@ -93,45 +103,64 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     }
   }, [toast]);
 
-  const saveMedia = useCallback(async (item: ImagePlaceholder) => {
-    const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
+  const saveMedia = useCallback(async (item: ExtendedMedia) => {
+    if (!item.nativePath && Capacitor.isNativePlatform()) return;
+
+    const success = await WhatsAppService.savePermanently(item.id, item.nativePath || '');
     if (success) {
       const savedPath = await WhatsAppService.getSavedMediaPath(item.id);
-      const newItem = { ...item, imageUrl: savedPath || item.imageUrl };
-      setSavedMedia(prev => [newItem, ...prev]);
+      const newItem = { 
+        ...item, 
+        imageUrl: savedPath || item.imageUrl,
+        description: `Preserved: ${new Date().toLocaleDateString()}` 
+      };
+      
+      setSavedMedia(prev => {
+        if (prev.some(m => m.id === item.id)) return prev;
+        return [newItem, ...prev];
+      });
       
       if (Capacitor.isNativePlatform()) {
         await FirebaseAnalytics.logEvent({ 
-          name: 'media_download_success', 
+          name: 'status_preserved', 
           params: { id: item.id, type: item.imageUrl.includes('.mp4') ? 'video' : 'image' } 
         });
       }
       
-      toast({ title: "Archived", description: "Status saved to local vault." });
+      toast({ title: "Preserved", description: "Media archived in your local vault." });
     }
   }, [toast]);
 
-  const saveMultipleMedia = useCallback(async (items: ImagePlaceholder[]) => {
+  const saveMultipleMedia = useCallback(async (items: ExtendedMedia[]) => {
+    let count = 0;
     for (const item of items) {
-      await WhatsAppService.savePermanently(item.id, item.imageUrl);
+      const success = await WhatsAppService.savePermanently(item.id, item.nativePath || '');
+      if (success) {
+        const savedPath = await WhatsAppService.getSavedMediaPath(item.id);
+        const newItem = { ...item, imageUrl: savedPath || item.imageUrl };
+        setSavedMedia(prev => {
+          if (prev.some(m => m.id === item.id)) return prev;
+          return [newItem, ...prev];
+        });
+        count++;
+      }
     }
-    setSavedMedia(prev => [...items, ...prev]);
     
     if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({ name: 'bulk_save_complete', params: { count: items.length } });
+      await FirebaseAnalytics.logEvent({ name: 'bulk_archive_complete', params: { count } });
     }
     
-    toast({ title: "Bulk Saved", description: `${items.length} items archived.` });
+    toast({ title: "Archive Updated", description: `${count} items added to vault.` });
   }, [toast]);
 
   const deleteMedia = useCallback(async (id: string) => {
     setSavedMedia(prev => prev.filter(m => m.id !== id));
-    toast({ title: "Deleted", description: "Item removed from archive." });
+    toast({ title: "Removed", description: "Item purged from archive." });
   }, [toast]);
 
   const deleteMultipleMedia = useCallback(async (ids: string[]) => {
     setSavedMedia(prev => prev.filter(m => !ids.includes(m.id)));
-    toast({ title: "Purge Complete", description: `${ids.length} items removed.` });
+    toast({ title: "Vault Purged", description: `${ids.length} items removed permanently.` });
   }, [toast]);
 
   return (

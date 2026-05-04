@@ -4,29 +4,6 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 210 21% 6%;
-    --card: 0 0% 98%;
-    --card-foreground: 210 21% 6%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 21% 6%;
-    --primary: 144 100% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 210 21% 6%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 210 10% 40%;
-    --accent: 144 100% 40%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 210 15% 90%;
-    --input: 210 15% 90%;
-    --ring: 144 100% 40%;
-    --radius: 0.75rem;
-  }
-
-  .dark {
     --background: 210 21% 6%;
     --foreground: 0 0% 98%;
     --card: 210 21% 10%;
@@ -41,9 +18,12 @@
     --muted-foreground: 210 10% 60%;
     --accent: 144 100% 50%;
     --accent-foreground: 210 21% 6%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
     --border: 210 21% 20%;
     --input: 210 21% 20%;
     --ring: 144 100% 50%;
+    --radius: 1rem;
   }
 }
 
@@ -60,15 +40,15 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/10 backdrop-blur-xl border border-white/5 shadow-sm;
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-sm;
   }
   .glass-card {
-    @apply backdrop-blur-lg border border-black/5 dark:border-white/5 shadow-sm rounded-xl bg-card/80;
+    @apply backdrop-blur-lg border border-white/5 shadow-sm rounded-2xl bg-card/40;
   }
   .glass-button {
-    @apply bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 backdrop-blur-md border border-black/5 transition-all active:scale-95;
+    @apply bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 transition-all active:scale-95;
   }
   .neon-glow {
-    box-shadow: 0 0 10px hsla(var(--primary) / 0.1);
+    box-shadow: 0 0 15px hsla(var(--primary) / 0.15);
   }
 }

@@ -15,11 +15,8 @@ export class WhatsAppService {
     'Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
     'WhatsApp Business/Media/.Statuses'
   ];
-  private static VAULT_DIR = 'PreservedStatuses';
+  private static VAULT_DIR = 'StatusServer_Vault';
 
-  /**
-   * Smart Scan Feature: Automatically checks multiple potential paths for statuses.
-   */
   public static async scanStatuses(): Promise<any[]> {
     if (!Capacitor.isNativePlatform()) {
       return [];
@@ -39,33 +36,37 @@ export class WhatsAppService {
           });
           
           const filtered = result.files
-            .filter(f => f.name.endsWith('.jpg') || f.name.endsWith('.mp4'))
-            .map(f => ({
-              id: f.name,
-              name: f.name,
-              description: `Status from ${path.includes('w4b') ? 'Business' : 'WhatsApp'}`,
-              imageUrl: Capacitor.convertFileSrc(`${path}/${f.name}`),
-              imageHint: f.name.endsWith('.mp4') ? 'video status' : 'image status'
-            }));
+            .filter(f => f.name.endsWith('.jpg') || f.name.endsWith('.mp4') || f.name.endsWith('.png'))
+            .map(f => {
+              const fullPath = `${path}/${f.name}`;
+              return {
+                id: f.name,
+                name: f.name,
+                description: `Discovered in ${path.includes('w4b') ? 'WhatsApp Business' : 'WhatsApp'}`,
+                imageUrl: Capacitor.convertFileSrc(fullPath),
+                nativePath: fullPath,
+                imageHint: f.name.endsWith('.mp4') ? 'video status' : 'image status'
+              };
+            });
             
           discovered = [...discovered, ...filtered];
         } catch (e) {
-          // Path likely doesn't exist on this device partition
+          // Path likely doesn't exist on this device
         }
       }
 
-      const seen = await StorageService.get('seen_status_index_v3') || [];
-      return discovered.filter(f => !seen.includes(f.id));
+      return discovered;
     } catch (e) {
-      console.error('Neural Scan Error:', e);
+      console.error('Scan Protocol Error:', e);
       return [];
     }
   }
 
-  public static async savePermanently(id: string, sourcePath: string): Promise<boolean> {
+  public static async savePermanently(id: string, nativePath: string): Promise<boolean> {
     if (!Capacitor.isNativePlatform()) return true;
 
     try {
+      // Create vault directory if it doesn't exist
       try {
         await Filesystem.mkdir({
           path: this.VAULT_DIR,
@@ -74,20 +75,17 @@ export class WhatsAppService {
         });
       } catch (e) {}
 
+      // Copy file from status folder to internal vault
       await Filesystem.copy({
-        from: sourcePath,
+        from: nativePath,
         to: `${this.VAULT_DIR}/${id}`,
         directory: Directory.External,
         toDirectory: Directory.Documents
       });
 
-      const seen = await StorageService.get('seen_status_index_v3') || [];
-      if (!seen.includes(id)) {
-        await StorageService.set('seen_status_index_v3', [...seen, id]);
-      }
       return true;
     } catch (e) {
-      console.error('Archival Failure:', e);
+      console.error('Vault Archival Failure:', e);
       return false;
     }
   }

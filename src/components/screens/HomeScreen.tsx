@@ -1,9 +1,9 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusCard } from '@/components/status/StatusCard';
-import { Download, ListChecks, RefreshCcw, Loader2 } from 'lucide-react';
+import { Download, ListChecks, RefreshCcw, Loader2, Sparkles } from 'lucide-react';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 import { NativeAd } from '@/components/ads/NativeAd';
 import { Button } from '@/components/ui/button';
@@ -36,38 +36,36 @@ export function HomeScreen() {
   const handleBulkSave = async () => {
     const itemsToSave = activeMedia.filter(m => selectedIds.includes(m.id));
     await saveMultipleMedia(itemsToSave);
-    adService.recordAction(); 
+    
     const shouldShow = await adService.shouldShowInterstitial();
     if (shouldShow && !isAdsRemoved()) setShowInterstitial(true);
+    
     toggleSelectMode();
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.05 }
-    }
   };
 
   return (
     <>
       <PullToRefresh onRefresh={handleRefresh}>
-        <div className="px-2 max-w-5xl mx-auto pt-1 pb-10">
+        <div className="px-3 max-w-5xl mx-auto pt-2 pb-20">
           <AnimatePresence>
             {selectionMode && (
               <motion.div 
-                initial={{ opacity: 0, height: 0 }} 
-                animate={{ opacity: 1, height: 'auto' }} 
-                exit={{ opacity: 0, height: 0 }} 
-                className="flex items-center justify-between mb-2 glass-card p-1.5 border-primary/20 overflow-hidden"
+                initial={{ opacity: 0, scale: 0.95 }} 
+                animate={{ opacity: 1, scale: 1 }} 
+                exit={{ opacity: 0, scale: 0.95 }} 
+                className="flex items-center justify-between mb-4 glass-card p-2 border-primary/20"
               >
-                <span className="text-[7px] font-black tracking-widest pl-2 uppercase">{selectedIds.length} Marked</span>
-                <div className="flex gap-1">
-                  <Button size="sm" variant="ghost" className="h-6 text-[7px] font-bold px-2 uppercase" onClick={() => setSelectedIds(activeMedia.map(m => m.id))}>Select All</Button>
-                  <Button size="sm" variant="ghost" className="h-6 text-[7px] font-bold px-2 text-destructive uppercase" onClick={toggleSelectMode}>Cancel</Button>
-                  <Button size="sm" className="h-6 bg-primary text-primary-foreground rounded-md px-2 text-[7px] font-bold uppercase" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
-                    <Download className="w-2.5 h-2.5 mr-1" /> Preserve
+                <div className="flex items-center gap-2 pl-2">
+                  <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                  <span className="text-[8px] font-black tracking-widest uppercase">{selectedIds.length} Marked</span>
+                </div>
+                <div className="flex gap-1.5">
+                  <Button size="sm" variant="ghost" className="h-7 text-[8px] font-bold px-3 uppercase text-white/60" onClick={() => setSelectedIds(activeMedia.map(m => m.id))}>Select All</Button>
+                  <Button size="sm" className="h-7 bg-primary text-primary-foreground rounded-xl px-4 text-[8px] font-bold uppercase shadow-lg shadow-primary/20" onClick={handleBulkSave} disabled={selectedIds.length === 0}>
+                    <Download className="w-3 h-3 mr-1.5" /> Archive
+                  </Button>
+                  <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={toggleSelectMode}>
+                    <RefreshCcw className="w-3.5 h-3.5 rotate-45" />
                   </Button>
                 </div>
               </motion.div>
@@ -75,59 +73,105 @@ export function HomeScreen() {
           </AnimatePresence>
 
           <Tabs defaultValue="all" className="w-full">
-            <div className="flex items-center gap-1.5 mb-2">
-              <TabsList className="flex-1 grid grid-cols-3 h-8 p-0.5 glass rounded-lg">
-                <TabsTrigger value="all" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] uppercase tracking-tighter">Archive All</TabsTrigger>
-                <TabsTrigger value="images" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] uppercase tracking-tighter">Images</TabsTrigger>
-                <TabsTrigger value="videos" className="rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[7px] uppercase tracking-tighter">Videos</TabsTrigger>
+            <div className="flex items-center gap-2 mb-4">
+              <TabsList className="flex-1 grid grid-cols-3 h-9 p-1 glass rounded-2xl border-white/5">
+                <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black text-[8px] uppercase tracking-wider transition-all">Matrix</TabsTrigger>
+                <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black text-[8px] uppercase tracking-wider transition-all">Visuals</TabsTrigger>
+                <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-black text-[8px] uppercase tracking-wider transition-all">Streams</TabsTrigger>
               </TabsList>
               
-              <div className="flex gap-1 h-8">
-                <Button size="icon" onClick={toggleSelectMode} className={`h-full w-8 glass rounded-lg ${selectionMode ? 'bg-primary text-primary-foreground' : 'text-primary'}`}>
-                  <ListChecks className="w-3.5 h-3.5" />
+              <div className="flex gap-1.5 h-9">
+                <Button 
+                  size="icon" 
+                  onClick={toggleSelectMode} 
+                  className={cn(
+                    "h-full w-9 glass rounded-2xl transition-all",
+                    selectionMode ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'text-primary'
+                  )}
+                >
+                  <ListChecks className="w-4 h-4" />
                 </Button>
-                <Button size="icon" onClick={handleRefresh} disabled={isLoading} className="h-full w-8 glass rounded-lg text-primary">
-                  {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCcw className="w-3.5 h-3.5" />}
+                <Button 
+                  size="icon" 
+                  onClick={handleRefresh} 
+                  disabled={isLoading} 
+                  className="h-full w-9 glass rounded-2xl text-primary"
+                >
+                  {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCcw className="w-4 h-4" />}
                 </Button>
               </div>
             </div>
             
-            <motion.div variants={containerVariants} initial="hidden" animate="show">
-              <TabsContent value="all" className="mt-0">
-                <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-6 gap-2 space-y-2">
-                  <NativeAd />
-                  {activeMedia.map((item) => (
-                    <StatusCard 
-                      key={item.id} 
-                      id={item.id} 
-                      imageUrl={item.imageUrl} 
-                      imageHint={item.imageHint} 
-                      isVideo={item.imageUrl.includes('.mp4')} 
-                      selectionMode={selectionMode} 
-                      isSelected={selectedIds.includes(item.id)} 
-                      onToggleSelect={toggleItemSelection} 
-                    />
-                  ))}
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="images" className="mt-0">
-                <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-6 gap-2 space-y-2">
-                  {activeMedia.filter(m => !m.imageUrl.includes('.mp4')).map((img) => (
-                    <StatusCard key={img.id} id={img.id} imageUrl={img.imageUrl} imageHint={img.imageHint} selectionMode={selectionMode} isSelected={selectedIds.includes(img.id)} onToggleSelect={toggleItemSelection} />
-                  ))}
-                </div>
-              </TabsContent>
+            <TabsContent value="all" className="mt-0 outline-none">
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
+                <NativeAd />
+                {activeMedia.map((item) => (
+                  <StatusCard 
+                    key={item.id} 
+                    id={item.id} 
+                    imageUrl={item.imageUrl} 
+                    nativePath={item.nativePath}
+                    imageHint={item.imageHint} 
+                    isVideo={item.imageUrl.includes('.mp4')} 
+                    selectionMode={selectionMode} 
+                    isSelected={selectedIds.includes(item.id)} 
+                    onToggleSelect={toggleItemSelection} 
+                  />
+                ))}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="images" className="mt-0 outline-none">
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
+                {activeMedia.filter(m => !m.imageUrl.includes('.mp4')).map((img) => (
+                  <StatusCard 
+                    key={img.id} 
+                    id={img.id} 
+                    imageUrl={img.imageUrl} 
+                    nativePath={img.nativePath}
+                    imageHint={img.imageHint} 
+                    selectionMode={selectionMode} 
+                    isSelected={selectedIds.includes(img.id)} 
+                    onToggleSelect={toggleItemSelection} 
+                  />
+                ))}
+              </div>
+            </TabsContent>
 
-              <TabsContent value="videos" className="mt-0">
-                <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-6 gap-2 space-y-2">
-                  {activeMedia.filter(m => m.imageUrl.includes('.mp4')).map((vid) => (
-                    <StatusCard key={vid.id} id={vid.id} imageUrl={vid.imageUrl} imageHint={vid.imageHint} isVideo selectionMode={selectionMode} isSelected={selectedIds.includes(vid.id)} onToggleSelect={toggleItemSelection} />
-                  ))}
-                </div>
-              </TabsContent>
-            </motion.div>
+            <TabsContent value="videos" className="mt-0 outline-none">
+              <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-3 space-y-3">
+                {activeMedia.filter(m => m.imageUrl.includes('.mp4')).map((vid) => (
+                  <StatusCard 
+                    key={vid.id} 
+                    id={vid.id} 
+                    imageUrl={vid.imageUrl} 
+                    nativePath={vid.nativePath}
+                    imageHint={vid.imageHint} 
+                    isVideo 
+                    selectionMode={selectionMode} 
+                    isSelected={selectedIds.includes(vid.id)} 
+                    onToggleSelect={toggleItemSelection} 
+                  />
+                ))}
+              </div>
+            </TabsContent>
           </Tabs>
+          
+          {activeMedia.length === 0 && !isLoading && (
+            <motion.div 
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }} 
+              className="flex flex-col items-center justify-center py-20 text-center space-y-4"
+            >
+              <div className="w-16 h-16 glass rounded-full flex items-center justify-center text-primary/40">
+                <Sparkles className="w-8 h-8" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-[12px] font-black uppercase tracking-widest">No Protocols Detected</h3>
+                <p className="text-[9px] text-muted-foreground px-10 leading-tight">Please view statuses in WhatsApp first to trigger neural detection.</p>
+              </div>
+            </motion.div>
+          )}
         </div>
       </PullToRefresh>
       <AdOverlay type="interstitial" isOpen={showInterstitial} onClose={() => setShowInterstitial(false)} />
