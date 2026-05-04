@@ -23,6 +23,8 @@ export function HomeScreen() {
   
   const handleRefresh = async () => {
     await scanForNewStatuses();
+    // Record action for interstitial logic
+    adService.recordAction();
   };
 
   const toggleSelectMode = () => {
@@ -37,13 +39,15 @@ export function HomeScreen() {
   const handleBulkSave = async () => {
     const itemsToSave = activeMedia.filter(m => selectedIds.includes(m.id));
     await saveMultipleMedia(itemsToSave);
+    
+    // Significant action: trigger interstitial
     await adService.triggerInterstitial(true);
     toggleSelectMode();
   };
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-      <div className="px-3 max-w-5xl mx-auto pt-2 pb-20">
+      <div className="px-3 max-w-5xl mx-auto pt-2 pb-20 bg-white">
         <AnimatePresence>
           {selectionMode && (
             <motion.div 
@@ -71,7 +75,7 @@ export function HomeScreen() {
 
         <Tabs defaultValue="all" className="w-full">
           <div className="flex items-center gap-2 mb-4">
-            <TabsList className="flex-1 grid grid-cols-3 h-9 p-1 glass rounded-2xl border-black/5">
+            <TabsList className="flex-1 grid grid-cols-3 h-9 p-1 glass rounded-2xl border-black/5 bg-white">
               <TabsTrigger value="all" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-wide">All</TabsTrigger>
               <TabsTrigger value="images" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-wide">Photos</TabsTrigger>
               <TabsTrigger value="videos" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-wide">Videos</TabsTrigger>

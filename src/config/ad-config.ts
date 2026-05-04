@@ -19,11 +19,12 @@ export const AD_CONFIG = {
   },
   
   SETTINGS: {
-    INTERSTITIAL_COOLDOWN: 5 * 60 * 1000, 
-    APP_OPEN_COOLDOWN: 30 * 1000,
+    INTERSTITIAL_COOLDOWN: 3 * 60 * 1000, // 3 minutes
+    APP_OPEN_COOLDOWN: 30 * 1000, // 30 seconds
     RETRY_DELAY: 5000,
     MAX_RETRIES: 5,
     ADS_ENABLED: true,
-    NATIVE_DENSITY: 8 
+    NATIVE_DENSITY: 6, // Show native ad every 6 items
+    INTERSTITIAL_ACTION_THRESHOLD: 3 // Show ad after 3 significant actions
   }
 };
