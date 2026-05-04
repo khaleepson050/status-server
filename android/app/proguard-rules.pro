@@ -1,19 +1,28 @@
-# Capacitor Proguard Rules
+# Capacitor ProGuard Rules
 -keep class com.getcapacitor.** { *; }
--keep @interface com.getcapacitor.** { *; }
+-keep  class **.R$* {
+    <fields>;
+}
+-keep public class * extends com.getcapacitor.BridgeActivity
+-keep public class * extends com.getcapacitor.Plugin
 
-# AppLovin MAX
+# AppLovin MAX ProGuard Rules
 -keep class com.applovin.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
 -dontwarn com.applovin.**
+-dontwarn com.google.android.gms.ads.**
 
-# Firebase
+# Firebase Analytics ProGuard Rules
 -keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
 
-# Fovea Purchase
+# Cordova Purchase Plugin Rules
 -keep class cc.fovea.** { *; }
 -keep class com.android.billingclient.** { *; }
+-dontwarn cc.fovea.**
 
-# General Proguard Optimization
--optimizationpasses 5
--allowaccessmodification
--dontpreverify
+# General Android Shrinkage Rules
+-keepattributes Signature, InnerClasses, AnnotationDefault, EnclosingMethod
+-keep class * extends java.lang.annotation.Annotation { *; }
+-dontnote com.google.vending.billing.IInAppBillingService
+-dontnote com.android.vending.billing.IInAppBillingService

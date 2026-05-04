@@ -18,10 +18,14 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:requestLegacyExternalStorage="true"
-        android:hardwareAccelerated="true">
+        android:hardwareAccelerated="true"
+        android:fullBackupContent="true">
 
         <!-- AppLovin MAX SDK Key -->
         <meta-data android:name="applovin.sdk.key" android:value="YOUR_REAL_APPLOVIN_SDK_KEY_HERE"/>
+
+        <!-- Google Play Services version -->
+        <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version" />
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
@@ -30,7 +34,8 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTop"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

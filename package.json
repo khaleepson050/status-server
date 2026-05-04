@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "static": "next build && npx cap sync",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "release:prepare": "npm run build && npx cap sync android",
+    "release:build": "cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor-community/native-market": "^6.0.0",

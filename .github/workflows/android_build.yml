@@ -29,9 +29,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Sync Capacitor
+        run: npx cap sync android
+
       - name: Decode Keystore
+        if: env.RELEASE_KEYSTORE_BASE64 != ''
         run: |
           echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-key.keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
 
       - name: Build Android Bundle (AAB)
         run: |
@@ -43,15 +49,24 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
-      - name: Build Unsigned APK
+      - name: Build Signed APK
         run: |
           cd android
           ./gradlew assembleRelease
+        env:
+          RELEASE_KEYSTORE_PATH: "release-key.keystore"
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
-      - name: Upload Artifacts
+      - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: production-builds
-          path: |
-            android/app/build/outputs/bundle/release/*.aab
-            android/app/build/outputs/apk/release/*.apk
+          name: production-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-apk
+          path: android/app/build/outputs/apk/release/*.apk
