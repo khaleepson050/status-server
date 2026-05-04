@@ -2,7 +2,7 @@
 "use client"
 
 import { AD_CONFIG } from '@/config/ad-config';
-import { logger } from '@/config/env';
+import { logger, ENV } from '@/config/env';
 import { analytics } from './analytics-service';
 import { Capacitor } from '@capacitor/core';
 
@@ -13,8 +13,8 @@ declare global {
 }
 
 /**
- * Centralized Ad Management Service.
- * Implements frequency capping, preload management, and safety protocols.
+ * Centralized Ad Management Service for Status Server Pro.
+ * Handles App Open, Interstitial, Rewarded, and Native ads with frequency capping.
  */
 class AdService {
   private static instance: AdService;
@@ -48,7 +48,7 @@ class AdService {
         this.isInitialized = true;
         this.setupAdListeners();
         this.preloadAds();
-        logger.info('AdService: Initialized successfully');
+        logger.info('AdService: AppLovin MAX Initialized successfully');
       });
     } catch (e) {
       logger.error('AdService: Initialization error', e);
@@ -74,7 +74,7 @@ class AdService {
         if (event.action === 'displayed') this.isAdShowing = true;
         if (event.action === 'hidden' || event.action === 'failed') {
           this.isAdShowing = false;
-          this.preloadAds();
+          this.preloadAds(); // Reload next ad
         }
         analytics.logAdEvent(event.format, event.action, e);
       });
@@ -134,7 +134,7 @@ class AdService {
   }
 
   public async loadRewardedAd(): Promise<boolean> {
-    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return true; // Simulation success
+    if (!Capacitor.isNativePlatform() || !window.AppLovinMAX) return true; 
     return new Promise((resolve) => {
       window.AppLovinMAX.isRewardedAdReady(AD_CONFIG.UNIT_IDS.REWARDED, (ready: boolean) => {
         if (!ready) window.AppLovinMAX.loadRewardedAd(AD_CONFIG.UNIT_IDS.REWARDED);
@@ -151,13 +151,16 @@ class AdService {
 
   public recordAction() {
     this.actionCount++;
-    if (this.actionCount % 3 === 0) { // Show ad every 3 actions
+    // Show interstitial every X actions (policy-safe density)
+    if (this.actionCount >= 3) {
       this.triggerInterstitial();
+      this.actionCount = 0;
     }
   }
 
   private canShowAds(): boolean {
     if (this.isAdShowing || !Capacitor.isNativePlatform() || !window.AppLovinMAX) return false;
+    // Note: Premium check should be handled at the calling layer for better UX
     return true;
   }
 }
