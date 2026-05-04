@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Filesystem } from '@capacitor/filesystem';
 import { useToast } from '@/hooks/use-toast';
-import { ImagePlaceholder } from '@/lib/placeholder-images';
+import { ImagePlaceholder, PlaceHolderImages } from '@/lib/placeholder-images';
 import { Capacitor } from '@capacitor/core';
 import { StorageService } from '@/lib/storage-service';
 import { WhatsAppService } from '@/lib/whatsapp-service';
@@ -12,99 +12,90 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 
 interface GalleryContextType {
   savedMedia: ImagePlaceholder[];
+  activeMedia: ImagePlaceholder[];
   saveMedia: (item: ImagePlaceholder) => Promise<void>;
   saveMultipleMedia: (items: ImagePlaceholder[]) => Promise<void>;
   deleteMedia: (id: string) => Promise<void>;
   deleteMultipleMedia: (ids: string[]) => Promise<void>;
-  isMonitoring: boolean;
   scanForNewStatuses: () => Promise<void>;
+  isLoading: boolean;
 }
 
 const GalleryContext = createContext<GalleryContextType | undefined>(undefined);
 
 export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [savedMedia, setSavedMedia] = useState<ImagePlaceholder[]>([]);
-  const [isMonitoring, setIsMonitoring] = useState(false);
+  const [activeMedia, setActiveMedia] = useState<ImagePlaceholder[]>(PlaceHolderImages); // Start with placeholders for mock-feel
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    const loadSaved = async () => {
-      const saved = await StorageService.get('status_saver_gallery_v2');
-      if (saved) {
-        setSavedMedia(saved);
-      }
-    };
-    
-    loadSaved();
+    const init = async () => {
+      // 1. Load saved archive from Preferences
+      const saved = await StorageService.get('status_saver_gallery_v3');
+      if (saved) setSavedMedia(saved);
 
-    const setupNativeServices = async () => {
+      // 2. Setup native permissions and services
       if (Capacitor.isNativePlatform()) {
         try {
           await LocalNotifications.requestPermissions();
-          await Filesystem.requestPermissions();
-
+          
+          // Schedule daily reminder
           const scheduled = await LocalNotifications.getPending();
-          const hasDailyReminder = scheduled.notifications.some(n => n.id === 101);
-
-          if (!hasDailyReminder) {
+          if (!scheduled.notifications.some(n => n.id === 101)) {
             await LocalNotifications.schedule({
               notifications: [
                 {
-                  title: "New Statuses Detected",
-                  body: "Your friends have posted new updates. Archive them before they vanish!",
+                  title: "Archive Alert",
+                  body: "New statuses detected! Preserving them before they expire.",
                   id: 101,
-                  schedule: { on: { hour: 10, minute: 0 }, repeats: true, allowWhileIdle: true },
+                  schedule: { on: { hour: 9, minute: 0 }, repeats: true },
                 }
               ]
             });
           }
+          
+          // Initial scan
+          await scanForNewStatuses();
         } catch (e) {
-          console.warn('Native services setup failed:', e);
+          console.warn('Native service initialization error', e);
         }
       }
     };
     
-    setupNativeServices();
+    init();
   }, []);
 
   useEffect(() => {
-    StorageService.set('status_saver_gallery_v2', savedMedia);
+    StorageService.set('status_saver_gallery_v3', savedMedia);
   }, [savedMedia]);
 
   const scanForNewStatuses = useCallback(async () => {
+    setIsLoading(true);
     try {
-      const newItems = await WhatsAppService.scanStatuses();
-      if (newItems.length > 0) {
-        toast({
-          title: "New Statuses Detected",
-          description: `${newItems.length} new items found for archival.`,
-        });
+      const discovered = await WhatsAppService.scanStatuses();
+      if (discovered.length > 0) {
+        setActiveMedia(prev => [...discovered, ...prev].slice(0, 50)); // Keep it reasonable
         
-        if (Capacitor.isNativePlatform()) {
-          await FirebaseAnalytics.logEvent({
-            name: 'statuses_detected',
-            params: { count: newItems.length }
-          });
+        await FirebaseAnalytics.logEvent({
+          name: 'neural_scan_complete',
+          params: { new_items_count: discovered.length }
+        });
 
-          await LocalNotifications.schedule({
-            notifications: [
-              {
-                title: "Neural Scan Complete",
-                body: `${newItems.length} new statuses are ready to be preserved.`,
-                id: Math.floor(Math.random() * 1000),
-                schedule: { at: new Date(Date.now() + 500) }
-              }
-            ]
-          });
-        }
+        toast({
+          title: "Neural Scan Successful",
+          description: `${discovered.length} new protocols discovered.`,
+        });
       } else {
         toast({
-          title: "System Optimized",
-          description: "All status protocols are up to date.",
+          title: "System Synced",
+          description: "All status protocols are currently up to date.",
         });
       }
     } catch (e) {
       console.error('Scan protocol error', e);
+    } finally {
+      setIsLoading(false);
     }
   }, [toast]);
 
@@ -113,100 +104,74 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
       
       if (success) {
+        const permanentUrl = await WhatsAppService.getSavedMediaPath(item.id);
+        const newItem = { ...item, imageUrl: permanentUrl || item.imageUrl };
+        
         setSavedMedia(prev => {
           if (prev.find(m => m.id === item.id)) return prev;
-          return [item, ...prev];
+          return [newItem, ...prev];
         });
         
-        if (Capacitor.isNativePlatform()) {
-          await FirebaseAnalytics.logEvent({
-            name: 'status_saved',
-            params: { id: item.id, type: item.imageUrl.includes('video') ? 'video' : 'image' }
-          });
-        }
+        await FirebaseAnalytics.logEvent({
+          name: 'status_preserved',
+          params: { id: item.id, type: item.imageUrl.includes('video') ? 'video' : 'image' }
+        });
 
         toast({
-          title: "Archive Successful",
-          description: "Media has been indexed in your neural vault.",
-        });
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Archive Failed",
-          description: "Could not establish a permanent link to the media.",
+          title: "Protocol Archived",
+          description: "Entry permanently stored in the neural vault.",
         });
       }
     } catch (e) {
-      console.error('Save operation failed', e);
+      toast({ variant: "destructive", title: "Archive Error", description: "Could not establish a stable link." });
     }
   }, [toast]);
 
   const saveMultipleMedia = useCallback(async (items: ImagePlaceholder[]) => {
-    let savedCount = 0;
+    let saved = 0;
     for (const item of items) {
       const success = await WhatsAppService.savePermanently(item.id, item.imageUrl);
-      if (success) savedCount++;
+      if (success) saved++;
     }
 
     setSavedMedia(prev => {
-      const newItems = items.filter(item => !prev.find(p => p.id === item.id));
-      return [...newItems, ...prev];
+      const fresh = items.filter(it => !prev.find(p => p.id === it.id));
+      return [...fresh, ...prev];
     });
     
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'bulk_archive_complete',
-        params: { count: savedCount }
-      });
-    }
+    await FirebaseAnalytics.logEvent({
+      name: 'bulk_archive_complete',
+      params: { count: saved }
+    });
 
     toast({
-      title: "Bulk Archive Complete",
-      description: `${savedCount} protocols have been permanently preserved.`,
+      title: "Bulk Archive Success",
+      description: `${saved} protocols have been successfully indexed.`,
     });
   }, [toast]);
 
   const deleteMedia = useCallback(async (id: string) => {
     setSavedMedia(prev => prev.filter(m => m.id !== id));
-    
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'status_deleted',
-        params: { id }
-      });
-    }
-
-    toast({
-      title: "Archive Purged",
-      description: "Media has been removed from your local vault.",
-    });
+    await FirebaseAnalytics.logEvent({ name: 'archive_purged', params: { id } });
+    toast({ title: "Vault Updated", description: "Entry purged from local archive." });
   }, [toast]);
 
   const deleteMultipleMedia = useCallback(async (ids: string[]) => {
     setSavedMedia(prev => prev.filter(m => !ids.includes(m.id)));
-    
-    if (Capacitor.isNativePlatform()) {
-      await FirebaseAnalytics.logEvent({
-        name: 'bulk_purge_complete',
-        params: { count: ids.length }
-      });
-    }
-
-    toast({
-      title: "Vault Cleanup Complete",
-      description: `${ids.length} entries have been purged.`,
-    });
+    await FirebaseAnalytics.logEvent({ name: 'bulk_purge_complete', params: { count: ids.length } });
+    toast({ title: "Bulk Purge Complete", description: `${ids.length} entries removed.` });
   }, [toast]);
 
   return (
     <GalleryContext.Provider value={{ 
       savedMedia, 
+      activeMedia,
       saveMedia, 
       saveMultipleMedia, 
       deleteMedia, 
       deleteMultipleMedia, 
-      isMonitoring,
-      scanForNewStatuses
+      scanForNewStatuses,
+      isLoading
     }}>
       {children}
     </GalleryContext.Provider>
@@ -215,8 +180,6 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
 export function useGallery() {
   const context = useContext(GalleryContext);
-  if (context === undefined) {
-    throw new Error('useGallery must be used within a GalleryProvider');
-  }
+  if (context === undefined) throw new Error('useGallery must be used within a GalleryProvider');
   return context;
 }

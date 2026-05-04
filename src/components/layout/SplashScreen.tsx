@@ -1,32 +1,49 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
 import { SplashScreen as NativeSplashScreen } from '@capacitor/splash-screen';
+import { Filesystem } from '@capacitor/filesystem';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 
 export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDark?: boolean }) {
   const [progress, setProgress] = useState(0);
+  const [statusText, setStatusText] = useState('Initializing Core');
 
   useEffect(() => {
-    // Hide native splash screen immediately to show this custom one
     if (Capacitor.isNativePlatform()) {
       NativeSplashScreen.hide();
     }
 
-    const duration = 2000; // Increased to 2 seconds as requested
+    const duration = 2500;
     const interval = 20;
     const step = 100 / (duration / interval);
     
+    const checkPermissions = async () => {
+      if (Capacitor.isNativePlatform()) {
+        setStatusText('Requesting Protocols');
+        await Filesystem.requestPermissions();
+        await LocalNotifications.requestPermissions();
+        setStatusText('Neural Link Established');
+      }
+    };
+
+    checkPermissions();
+
     const timer = setInterval(() => {
       setProgress(prev => {
         if (prev >= 100) {
           clearInterval(timer);
-          setTimeout(onFinish, 400); // Slight delay for smooth exit
+          setTimeout(onFinish, 400);
           return 100;
         }
+        
+        if (prev > 30 && prev < 60) setStatusText('Scanning Local Media');
+        if (prev > 60 && prev < 90) setStatusText('Optimizing Archive');
+        if (prev > 90) setStatusText('System Ready');
+
         return prev + step;
       });
     }, interval);
@@ -46,7 +63,6 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
           : 'radial-gradient(circle at center, #F3F4F6 0%, #FFFFFF 100%)'
       }}
     >
-      {/* Centered Logo with Pulse */}
       <div className="relative mb-12">
         <motion.div
           animate={{ 
@@ -59,10 +75,9 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
             ease: "easeInOut" 
           }}
         >
-          <Logo size={120} />
+          <Logo size={100} />
         </motion.div>
         
-        {/* Decorative Ambient Ring */}
         <motion.div 
           className="absolute inset-0 rounded-full border border-primary/20"
           initial={{ scale: 0.8, opacity: 0 }}
@@ -71,10 +86,9 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         />
       </div>
 
-      {/* Smart Loading Bar */}
       <div className="w-64 space-y-3">
         <div className="flex justify-between items-end">
-          <span className="text-[10px] font-black tracking-[0.3em] text-primary/60">System initializing</span>
+          <span className="text-[8px] font-black tracking-[0.3em] text-primary/60 uppercase">{statusText}</span>
           <span className="text-[10px] font-mono text-primary">{Math.round(progress)}%</span>
         </div>
         <div className={`h-1 w-full rounded-full overflow-hidden border ${isDark ? 'bg-white/5 border-white/5' : 'bg-black/5 border-black/5'}`}>
@@ -86,26 +100,15 @@ export function SplashScreen({ onFinish, isDark }: { onFinish: () => void, isDar
         </div>
       </div>
 
-      {/* Futuristic Footer */}
       <div className="absolute bottom-12 text-center">
         <motion.p 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 0.4, y: 0 }}
           transition={{ delay: 0.5 }}
-          className={`text-[8px] font-light tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'}`}
+          className={`text-[7px] font-light tracking-[0.6em] ${isDark ? 'text-white' : 'text-black'} uppercase`}
         >
-          Powered by AI technology
+          Neural Status Preservation Protocol
         </motion.p>
-        <div className="mt-4 flex gap-1 justify-center">
-          {[1, 2, 3].map(i => (
-            <motion.div 
-              key={i}
-              className="w-1 h-1 rounded-full bg-primary/30"
-              animate={{ opacity: [0.2, 1, 0.2] }}
-              transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
-            />
-          ))}
-        </div>
       </div>
     </motion.div>
   );

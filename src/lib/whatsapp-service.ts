@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -14,13 +13,15 @@ export class WhatsAppService {
     'Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     'WhatsApp/Media/.Statuses',
     'Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    'WhatsApp Business/Media/.Statuses',
-    'Android/media/com.whatsapp/WhatsApp/Media/.Links' // Experimental fallback
+    'WhatsApp Business/Media/.Statuses'
   ];
-  private static VAULT_DIR = 'NeuralArchive';
+  private static VAULT_DIR = 'PreservedStatuses';
 
   public static async scanStatuses(): Promise<any[]> {
-    if (!Capacitor.isNativePlatform()) return [];
+    if (!Capacitor.isNativePlatform()) {
+      // Return empty or mock data for web
+      return [];
+    }
 
     try {
       const perms = await Filesystem.requestPermissions();
@@ -41,12 +42,14 @@ export class WhatsAppService {
               id: f.name,
               name: f.name,
               isVideo: f.name.endsWith('.mp4'),
-              fullPath: `${path}/${f.name}`
+              fullPath: `${path}/${f.name}`,
+              imageUrl: `/_capacitor_file_/${path}/${f.name}`, // Capacitor bridge URL
+              imageHint: f.name.endsWith('.mp4') ? 'video status' : 'image status'
             }));
             
           discovered = [...discovered, ...filtered];
         } catch (e) {
-          // Path likely doesn't exist for this variant
+          // Path likely doesn't exist for this device/variant
         }
       }
 
@@ -62,7 +65,7 @@ export class WhatsAppService {
     if (!Capacitor.isNativePlatform()) return true;
 
     try {
-      // Ensure Vault Directory
+      // Ensure Vault Directory exists
       try {
         await Filesystem.mkdir({
           path: this.VAULT_DIR,
@@ -71,6 +74,7 @@ export class WhatsAppService {
         });
       } catch (e) {}
 
+      // Copy file from source to internal vault
       await Filesystem.copy({
         from: sourcePath,
         to: `${this.VAULT_DIR}/${id}`,
@@ -78,6 +82,7 @@ export class WhatsAppService {
         toDirectory: Directory.Documents
       });
 
+      // Track that we've seen/saved this
       const seen = await StorageService.get('seen_status_index_v3') || [];
       if (!seen.includes(id)) {
         await StorageService.set('seen_status_index_v3', [...seen, id]);
@@ -89,8 +94,16 @@ export class WhatsAppService {
     }
   }
 
-  public static async markAsSeen(ids: string[]): Promise<void> {
-    const seen = await StorageService.get('seen_status_index_v3') || [];
-    await StorageService.set('seen_status_index_v3', Array.from(new Set([...seen, ...ids])));
+  public static async getSavedMediaPath(id: string): Promise<string> {
+    if (!Capacitor.isNativePlatform()) return '';
+    try {
+      const result = await Filesystem.getUri({
+        path: `${this.VAULT_DIR}/${id}`,
+        directory: Directory.Documents
+      });
+      return Capacitor.convertFileSrc(result.uri);
+    } catch (e) {
+      return '';
+    }
   }
 }
